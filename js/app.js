@@ -6,7 +6,7 @@ import { textoCompartir, dibujarTarjeta, canvasABlob, pct } from './share.js';
 const GUARDADO = 'socio-progreso-v2';
 const $app = document.getElementById('app');
 const $debug = document.getElementById('debug');
-const DEBUG = new URLSearchParams(location.search).has('debug');
+let DEBUG = new URLSearchParams(location.search).has('debug');
 const LIKERT = ['Totalmente en desacuerdo', 'En desacuerdo', 'Neutral', 'De acuerdo', 'Totalmente de acuerdo'];
 const LETRAS = 'ABCD';
 const PARTES = { 1: 'Parte 1: panorama general', 2: 'Parte 2: prueba de contraste', 3: 'Parte 3: segunda comprobación' };
@@ -280,11 +280,18 @@ function resultado() {
 function pintarDebug() {
   if (!DEBUG || !motor) return;
   $debug.hidden = false;
+  if (!$debug.querySelector('pre')) {
+    $debug.innerHTML = '<button type="button" class="cerrar-debug" aria-label="Cerrar el panel de depuración">Cerrar ✕</button><pre></pre>';
+    $debug.querySelector('button').onclick = () => { // se quita ?debug de la dirección y el panel desaparece
+      DEBUG = false; $debug.hidden = true;
+      const u = new URL(location.href); u.searchParams.delete('debug'); history.replaceState(null, '', u);
+    };
+  }
   const p = motor.probabilidades();
   const top = motor.ranking().slice(0, 6).map((i) => `${motor.modelo.codigos[i].padEnd(4)} ${motor.puntajes[i].toFixed(2).padStart(7)} ${pct(p[i]).padStart(4)}`).join('\n');
   const nom = (i) => (i == null ? '-' : motor.modelo.codigos[i]);
   const q = motor.actual;
-  $debug.textContent = `n=${motor.n} fase=${motor.fase} ruta=${motor.ruta ?? '-'} total=${motor.totalEstimado}\nprobado: parte2=${nom(motor.candidato)} parte3=${nom(motor.extraTipo)} fin=${motor.motivoFin ?? '-'}\npregunta=${q ? q.id : '-'}\n${top}\nJP=${motor.dicPuntaje.JP.toFixed(1)} contrad=${motor.modelo.codigos.map((c, i) => (motor.contradicciones[i] ? `${c}:${motor.contradicciones[i]}` : '')).filter(Boolean).join(',') || '-'}\nIME ${Object.entries(motor.ime).map(([k, v]) => `${k}:${v.toFixed(1)}`).join(' ')}`;
+  $debug.querySelector('pre').textContent = `n=${motor.n} fase=${motor.fase} ruta=${motor.ruta ?? '-'} total=${motor.totalEstimado}\nprobado: parte2=${nom(motor.candidato)} parte3=${nom(motor.extraTipo)} fin=${motor.motivoFin ?? '-'}\npregunta=${q ? q.id : '-'}\n${top}\nJP=${motor.dicPuntaje.JP.toFixed(1)} contrad=${motor.modelo.codigos.map((c, i) => (motor.contradicciones[i] ? `${c}:${motor.contradicciones[i]}` : '')).filter(Boolean).join(',') || '-'}\nIME ${Object.entries(motor.ime).map(([k, v]) => `${k}:${v.toFixed(1)}`).join(' ')}`;
 }
 
 // ---------- arranque ----------
