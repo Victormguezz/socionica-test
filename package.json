@@ -12,6 +12,7 @@
     "validar": "node tools/validar.mjs",
     "dummy": "node tools/generar-dummy.mjs",
     "simular": "node tools/simular.mjs",
-    "placeholder": "node tools/generar-placeholder.mjs"
+    "placeholder": "node tools/generar-placeholder.mjs",
+    "bustos": "node tools/encuadre-bustos.mjs"
   }
 }

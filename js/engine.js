@@ -205,6 +205,15 @@ export class Motor {
       else this._cerrar('completo');
       return this.siguiente();
     }
+    // Parte general con orden fijo: si hay preguntas con `orden`, se sirven por ese orden (sin adaptación).
+    if (fase === 'general') {
+      const fijas = pool.filter((q) => q.orden !== undefined);
+      if (fijas.length) {
+        const q = fijas.reduce((a, b) => (b.orden < a.orden ? b : a));
+        this.actual = { ...q, fase, parteNumero: NUMERO_PARTE[fase], numero: this.n + 1, total: this.totalEstimado };
+        return this.actual;
+      }
+    }
     // Cuota de subtipo: la división debe medir Base frente a Creativa en un mínimo de preguntas.
     let bonusSub = false;
     if (fase !== 'general') {

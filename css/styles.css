@@ -56,7 +56,7 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .av.falta { visibility: hidden; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; }
 .busto { position: relative; overflow: hidden; border-radius: 50%; aspect-ratio: 1; isolation: isolate; background: #fff; box-shadow: 0 0 0 3px var(--q, var(--borde)); }
-.busto .av { position: absolute; width: 190%; left: -45%; top: -6%; max-width: none; }
+.busto .av { position: absolute; width: calc(var(--bs, 190) * 1%); left: calc(var(--bx, -45) * 1%); top: calc(var(--by, -6) * 1%); max-width: none; }
 
 /* ---------- portada ---------- */
 .portada { gap: 22px; padding-top: 30px; }

@@ -1,6 +1,6 @@
 import { Motor } from './engine.js';
 import { validarBanco } from './schema.js';
-import { busto, trio } from './avatars.js';
+import { busto, trio, cargarBustos } from './avatars.js';
 import { textoCompartir, dibujarTarjeta, canvasABlob, pct } from './share.js';
 
 const GUARDADO = 'socio-progreso-v2';
@@ -20,7 +20,7 @@ const leerJSON = async (url) => { const r = await fetch(url); if (!r.ok) throw n
 const clase = (q) => `q-${q.toLowerCase()}`;
 
 let motor; let datos; let bloqueado = false; let parteVista = 0;
-const aviso = () => (datos.placeholder ? '<p class="aviso-prueba" role="note">Versión de prueba: preguntas de relleno; el resultado no significa nada.</p>' : '');
+const aviso = () => (datos.placeholder ? '<p class="aviso-prueba" role="note">Versión de prueba: parte de las preguntas son de relleno; el resultado no significa nada.</p>' : '');
 
 // ---------- tema ----------
 const $tema = document.getElementById('tema');
@@ -57,13 +57,13 @@ function portada() {
   montar(`
     ${aviso()}
     <h1>¿Cuál de los 16 eres?</h1>
-    <p class="lead">Dos tests en uno: un panorama general y una prueba de contraste hecha a tu medida. Se adapta a lo que contestas y te dice tu sociotipo, tu subtipo y qué tan seguro es.</p>
+    <p class="lead">Descubre tu sociotipo y tu subtipo.</p>
     <div class="elenco" aria-label="Los 16 sociotipos, por quadra">${QUADRAS.map((q) => `<section class="grupo ${clase(q)}" data-q="${q}"><h2>${q}</h2></section>`).join('')}</div>
     <div class="acciones">
       <button class="btn grande" id="empezar" type="button">Empezar el test</button>
       ${continuar ? `<button class="btn sec" id="continuar" type="button">Continuar donde lo dejé (${previo.respuestas.length} respondidas)</button>` : ''}
     </div>
-    <ul class="datos"><li>35 preguntas, hasta 50 si hay dudas</li><li>Gratis y sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+    <ul class="datos"><li>Unas 35 preguntas</li><li>Gratis y sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
     <footer class="credito">${CREDITOS}</footer>`, 'portada');
   datos.tipos.tipos.forEach((t) => $app.querySelector(`.grupo[data-q="${t.quadra}"]`)?.appendChild(busto(t.codigo)));
   document.getElementById('empezar').onclick = () => { borrarGuardado(); nuevoMotor(Math.floor(Math.random() * 2 ** 31)); parteVista = 0; pregunta(); };
@@ -101,7 +101,7 @@ function pregunta() {
   const p = datos.config.partes;
   const segs = [{ n: p.general, h: motor.cuenta.general }, { n: p.especial, h: motor.cuenta.especial }];
   if (total > p.general + p.especial) segs.push({ n: motor.limExtra, h: motor.cuenta.extra });
-  const texto = datos.placeholder ? `Pregunta ${q.numero}` : q.texto;
+  const texto = q.relleno ? `Pregunta ${q.numero}` : q.texto;
   let cuerpo;
   if (q.tipo === 'likert') {
     cuerpo = `<div class="likert" role="radiogroup" aria-label="Grado de acuerdo">${LIKERT.map((t, i) => `
@@ -110,7 +110,7 @@ function pregunta() {
   } else {
     const orden = q.opc.map((_, i) => i).sort((a, b) => hash01(`${motor.semilla}${q.id}${a}`) - hash01(`${motor.semilla}${q.id}${b}`));
     cuerpo = `<div class="opciones" role="group" aria-label="Opciones">${orden.map((i, k) => `
-      <button type="button" class="opcion" data-i="${i}"><b>${k + 1}</b><span>${esc(datos.placeholder ? `Opción ${LETRAS[k]}` : q.opc[i].texto)}</span></button>`).join('')}</div>`;
+      <button type="button" class="opcion" data-i="${i}"><b>${k + 1}</b><span>${esc(q.relleno ? `Opción ${LETRAS[k]}` : q.opc[i].texto)}</span></button>`).join('')}</div>`;
   }
   montar(`
     ${aviso()}
@@ -268,8 +268,8 @@ function pintarDebug() {
 // ---------- arranque ----------
 (async () => {
   try {
-    const [tipos, cfg, banco] = await Promise.all([leerJSON('data/tipos.json'), leerJSON('data/config.json'), leerJSON('data/preguntas.json')]);
-    datos = { tipos, config: cfg, preguntas: banco.preguntas, placeholder: !!banco._placeholder };
+    const [tipos, cfg, banco] = await Promise.all([leerJSON('data/tipos.json'), leerJSON('data/config.json'), leerJSON('data/preguntas.json'), cargarBustos()]);
+    datos = { tipos, config: cfg, preguntas: banco.preguntas, placeholder: banco.preguntas.some((q) => q.relleno) };
     if (!datos.preguntas.length) {
       $app.innerHTML = '<div class="tarjeta"><h2>Banco de preguntas pendiente</h2><p style="margin-top:12px">El motor y la interfaz están listos, pero <code>data/preguntas.json</code> aún no tiene preguntas. Añádelas con el formato del <code>README.md</code> y valida con <code>npm run validar</code>.</p></div>';
       return;

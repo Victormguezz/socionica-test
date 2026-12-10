@@ -2,7 +2,7 @@
 
 Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo se calcula en el navegador.
 
-**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` contiene un **banco de relleno** (marcado con `"_placeholder": true`): la web muestra «Pregunta 1», «Pregunta 2»… y «Opción A, B, C…» y avisa de que es una versión de prueba. Sirve para ver la estructura; el resultado no significa nada. Cuando llegue el banco real se sustituye ese archivo (ver «Sustituir el banco»).
+**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` es un **banco mixto**: las **20 preguntas generales de la Parte 1 son reales** (aportadas por el director; orden fijo P1–P20 en 4 secciones de 5) y las divisiones especiales siguen siendo de **relleno** (marcadas con `"relleno": true`): en ellas la web muestra «Pregunta N» y «Opción A, B, C…» y avisa de que es una versión de prueba. El resultado aún no significa nada hasta que lleguen las 16 divisiones reales (ver «Sustituir el banco»).
 
 ## Cómo funciona: dos tests en uno
 
@@ -35,7 +35,7 @@ El subtipo se reparte entre las dos partes: la Parte 1 da una pista (vector de e
 | `js/avatars.js`, `js/share.js` | Personajes y tarjeta/texto compartible. |
 | `data/tipos.json` | Los 16 sociotipos (base, creativa, quadra, apodo, descripciones por subtipo, rasgos opcionales). |
 | `data/config.json` | Todos los parámetros del algoritmo. |
-| `data/preguntas.json` | Banco de preguntas (hoy, de relleno). |
+| `data/preguntas.json` | Banco de preguntas (generales reales + divisiones especiales de relleno). |
 | `assets/avatars/` | 48 WebP de 456×480: `ILE-1.webp`, `ILE-2.webp`, `ILE-3.webp`… (tres personajes por sociotipo). |
 | `assets/fuentes/` | Ilustraciones originales de @binkybee_art (no se publican): `tipos/<TIPO>.jpg` (fuente actual) y `hojas/` (versión anterior por quadra). |
 | `css/quadras.css` | Paleta de las 4 quadras, muestreada del propio arte. |
@@ -49,7 +49,8 @@ npm start            # servidor en http://localhost:8080 (127.0.0.1); añade ?de
 npm test             # pruebas del motor, el modelo, el banco y la web
 npm run validar      # valida data/preguntas.json
 npm run simular      # simula respondientes (35/50 preguntas, recorridos, calibración del Softmax)
-npm run placeholder  # regenera el banco de relleno en data/preguntas.json
+npm run placeholder  # regenera SOLO las preguntas de relleno ("relleno": true) y conserva las reales
+npm run bustos       # recalcula el encuadre del busto de portada de los 48 avatares (assets/avatars/bustos.json); ajustes manuales por imagen en tools/bustos-ajustes.json
 npm run demo         # servidor local con las maquetas incluidas
 npm run avatares     # vuelve a recortar los 48 personajes de assets/fuentes/ (requiere ffmpeg)
 ```
@@ -84,6 +85,17 @@ No abras `index.html` con doble clic: el navegador bloquea la carga de los JSON;
     { "texto": "…", "efectos": { "tipos": { "SEE": 2, "ESI": -1 }, "ime": { "Se": 1 } } } ] }
 ```
 
+### Campos opcionales de pregunta
+| Campo | Uso |
+|---|---|
+| `orden` | Solo en `general`: entero ≥ 1 único. Si existe, la Parte 1 sirve las preguntas por ese orden (sin adaptación); las que no lo llevan siguen el selector adaptativo. |
+| `seccion` | Agrupación editorial (no afecta al motor). |
+| `relleno` | `true` en preguntas de prueba: la web ignora su texto y muestra «Pregunta N» / «Opción A…». |
+| `nota` | Base teórica o comentario del autor; no se muestra al usuario. |
+
+### Posiciones del Modelo A (5–8)
+Rol y Vulnerable son los «hermanos» (N↔S, T↔F) de Base y Creativa con la misma actitud; el anillo vital repite esos cuatro con la actitud opuesta: **Sugestiva = ¬Rol, Movilizadora = ¬Vulnerable, Ignorante = ¬Base, Demostrativa = ¬Creativa** (ILE: Ne Ti Se Fi · Si Fe Ni Te). Así, la Sugestiva y la Movilizadora de un tipo son la Base y la Creativa de su dual. Las listas del director coinciden con esta derivación (tests en `tests/engine.test.mjs`).
+
 ### Claves de `efectos`
 
 | Clave | Forma | Qué hace |
@@ -111,7 +123,7 @@ No abras `index.html` con doble clic: el navegador bloquea la carga de los JSON;
 
 ## Sustituir el banco
 
-1. Pon tu archivo en `data/preguntas.json` (sin la marca `_placeholder`).
+1. Añade las preguntas reales a `data/preguntas.json` (sin `"relleno": true`). `npm run placeholder` rellena solo las divisiones que aún no tienen 15 reales y nunca toca las reales; cuando no quede ninguna de relleno, el aviso de versión de prueba desaparece.
 2. `npm run validar`: corrige errores y revisa avisos.
 3. `npm test` y `npm run simular` (calibra `temperatura`, `pesoEspecial` y los umbrales en `config.json`; hoy solo están ajustados con respondientes sintéticos).
 4. Los progresos guardados de otro banco se descartan solos (huella del banco).

@@ -38,12 +38,13 @@ test('El HTML de la portada incluye el crédito exacto del encargo y la fuente a
   assert.ok(app.includes('Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.'));
   assert.ok(readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8').includes('bricolage-latin.woff2'));
 });
-test('Banco de relleno (mientras exista): válido, marcado y con textos genéricos', (t) => {
+test('Banco: válido; lo que lleva «relleno» tiene textos genéricos y lo real no', () => {
   const banco = JSON.parse(readFileSync(new URL('../data/preguntas.json', import.meta.url), 'utf8'));
-  if (!banco._placeholder) return t.skip('hay un banco real');
   assert.deepEqual(validarBanco(banco.preguntas, tipos, config).errores, []);
-  assert.ok(banco.preguntas.every((q) => q.texto === 'Pregunta'));
-  assert.ok(banco.preguntas.filter((q) => q.tipo === 'choice').every((q) => q.opciones.every((o) => /^Opción [A-D]$/.test(o.texto))));
+  const relleno = banco.preguntas.filter((q) => q.relleno);
+  assert.ok(relleno.every((q) => q.texto === 'Pregunta'));
+  assert.ok(relleno.filter((q) => q.tipo === 'choice').every((q) => q.opciones.every((o) => /^Opción [A-D]$/.test(o.texto))));
+  assert.ok(banco.preguntas.filter((q) => !q.relleno).every((q) => q.texto !== 'Pregunta' && q.texto.length > 10));
   for (const tp of tipos.tipos) assert.ok(banco.preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === tp.codigo).length >= 15, tp.codigo);
 });
 
@@ -53,4 +54,27 @@ test('El crédito de la tarjeta se parte en dos líneas sin perder texto', async
   assert.equal(l.length, 2);
   assert.equal(l.join(' '), CREDITO_TEXTO);
   assert.ok(l.every((x) => x.length < 50));
+});
+
+test('Portada: personajes fijos por tipo y encuadre por imagen (bustos.json) para los 48 avatares', async () => {
+  const { BUSTO_PORTADA } = await import('../js/avatars.js');
+  const bustos = JSON.parse(readFileSync(new URL('../assets/avatars/bustos.json', import.meta.url), 'utf8'));
+  for (const t of tipos.tipos) {
+    assert.ok([1, 2, 3].includes(BUSTO_PORTADA[t.codigo]), `${t.codigo}: variante de portada`);
+    for (const v of VARIANTES) {
+      const e = bustos[`${t.codigo}-${v}`];
+      assert.ok(e, `${t.codigo}-${v}: falta el encuadre`);
+      assert.ok(e.bs >= 150 && e.bs <= 400, `${t.codigo}-${v}: escala fuera de rango (${e.bs})`);
+      assert.ok(e.bx <= 0 && e.bx > -e.bs + 100, `${t.codigo}-${v}: desplazamiento horizontal (${e.bx})`);
+      assert.ok(e.by <= 0 && e.by > -e.bs + 100, `${t.codigo}-${v}: desplazamiento vertical (${e.by})`);
+    }
+  }
+  assert.equal(Object.keys(BUSTO_PORTADA).length, 16);
+});
+test('Portada: texto breve, sin explicar la estructura del test', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const portada = app.slice(app.indexOf('function portada()'), app.indexOf('// ---------- entre partes'));
+  assert.ok(portada.includes('Descubre tu sociotipo y tu subtipo.'));
+  assert.ok(!/Dos tests en uno|hasta 50|prueba de contraste/.test(portada));
+  assert.ok(!portada.includes('azar'));
 });

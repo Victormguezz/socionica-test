@@ -11,6 +11,7 @@ export function validarBanco(preguntas, datosTipos, config) {
   const avisos = [];
   const modelo = construirModelo(datosTipos, config?.posiciones);
   const ids = new Set();
+  const ordenes = new Set();
   const rasgosDefinidos = new Set(modelo.tipos.flatMap((t) => Object.keys(t.rasgos)));
   const tiposTocados = (q) => { // sociotipos a los que puntúa directamente una pregunta (efecto `tipos`)
     const efs = q.tipo === 'likert' ? [q.efectos] : (q.opciones ?? []).map((o) => o.efectos);
@@ -60,6 +61,13 @@ export function validarBanco(preguntas, datosTipos, config) {
     else if (AUTOEVALUACION.test(q.texto)) avisos.push(`${d}: parece preguntar «qué tan bueno eres»; mide el nivel con situaciones, no con autopercepción`);
     for (const viejo of ['etapas', 'dimension']) if (viejo in q) errores.push(`${d}: el campo '${viejo}' ya no existe (usa 'parte' y 'tema')`);
     if (!PARTES_BANCO.includes(q.parte)) errores.push(`${d}: 'parte' debe ser 'general' o 'especial'`);
+    if (q.orden !== undefined) {
+      if (q.parte !== 'general') errores.push(`${d}: 'orden' solo se usa en preguntas 'general'`);
+      else if (!Number.isInteger(q.orden) || q.orden < 1) errores.push(`${d}: 'orden' debe ser un entero ≥ 1`);
+      else if (ordenes.has(q.orden)) errores.push(`${d}: 'orden' ${q.orden} repetido`);
+      else ordenes.add(q.orden);
+    }
+    if (q.relleno !== undefined && typeof q.relleno !== 'boolean') errores.push(`${d}: 'relleno' debe ser true o false`);
     if (q.parte === 'especial') {
       if (!(q.paraTipo in modelo.indice)) errores.push(`${d}: las preguntas especiales exigen 'paraTipo' con un código de sociotipo válido`);
     } else if (q.paraTipo) errores.push(`${d}: 'paraTipo' solo se usa en preguntas 'especial'`);
@@ -77,7 +85,10 @@ export function validarBanco(preguntas, datosTipos, config) {
     const { general, especial } = config.partes;
     const nGen = preguntas.filter((q) => q.parte === 'general').length;
     if (nGen < general) errores.push(`Parte general: hay ${nGen} preguntas y se necesitan al menos ${general}`);
-    else if (nGen < general * 2) avisos.push(`Parte general: solo ${nGen} preguntas (necesarias ${general}); se recomienda ≥ ${general * 2} para que el test se adapte de verdad`);
+    else if (ordenes.size === nGen) {
+      const max = Math.max(...ordenes);
+      if (max !== nGen) avisos.push(`Parte general: el 'orden' llega a ${max} pero hay ${nGen} preguntas (hay huecos)`);
+    } else if (nGen < general * 2) avisos.push(`Parte general: solo ${nGen} preguntas (necesarias ${general}); se recomienda ≥ ${general * 2} para que el test se adapte de verdad`);
     // Una división por cada sociotipo, de ≥ 15 preguntas, con cuota de subtipo y con antítesis.
     for (const t of modelo.tipos) {
       const div = preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === t.codigo);

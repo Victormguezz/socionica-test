@@ -18,10 +18,17 @@ export const POSICIONES_DEFECTO = [
 /** Nivel práctico de dimensionalidad: 1D→1, 2D→2, 3D y 4D→3 (la 4D es casi imposible de aislar en un cuestionario). */
 export const nivelDeDim = (dim) => Math.min(dim, 3);
 
-/** Posiciones 1..8 (índice 0..7): base, creativa, rol, vulnerable, sugestiva, movilizadora, ignorante, demostrativa. */
+/**
+ * Posiciones 1..8 (índice 0..7): base, creativa, rol, vulnerable, sugestiva, movilizadora, ignorante, demostrativa.
+ * Rol y vulnerable son el elemento «hermano» (N↔S, T↔F) de base y creativa con la misma actitud; el anillo vital repite
+ * esos cuatro elementos con la actitud opuesta en este orden: sugestiva = ¬rol, movilizadora = ¬vulnerable,
+ * ignorante = ¬base, demostrativa = ¬creativa (p. ej. ILE: Ne Ti Se Fi · Si Fe Ni Te).
+ */
 export function posiciones(base, creativa) {
-  const p = [base, creativa, OTRA_LETRA[base[0]] + base[1], OTRA_LETRA[creativa[0]] + creativa[1]];
-  return [...p, ...p.map((f) => f[0] + OTRO_SIGNO[f[1]])];
+  const rol = OTRA_LETRA[base[0]] + base[1];
+  const vulnerable = OTRA_LETRA[creativa[0]] + creativa[1];
+  const inv = (f) => f[0] + OTRO_SIGNO[f[1]];
+  return [base, creativa, rol, vulnerable, inv(rol), inv(vulnerable), inv(base), inv(creativa)];
 }
 
 /** Dicotomías: E/I, N/S, T/F (T = lógico, F = ético), J/P (J = racional, P = irracional). */
