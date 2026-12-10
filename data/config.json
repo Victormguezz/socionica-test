@@ -1,0 +1,40 @@
+{
+  "fases": {
+    "general": 15,
+    "filtro": 5,
+    "falsacion": { "min": 10, "max": 15 },
+    "desempate": 5,
+    "subtipo": { "min": 2, "max": 4 }
+  },
+  "minimoTotal": 30,
+  "maximoTotal": 40,
+
+  "masaMinTop2": 0.5,
+  "umbralConfianza": 0.55,
+  "margenMinimo": 0.20,
+  "maxContradicciones": 2,
+
+  "multiplicadores": { "parcial": 0.4, "adyacente": 0, "contradiccion": 2.5 },
+  "temperatura": 2.0,
+  "temperaturaSubtipo": 2.0,
+  "umbralSubtipoDecisivo": 1.5,
+  "umbralSubtipoCreativo": 1.0,
+
+  "pesosPosicion": [1.0, 0.8, 0.1, -0.8, 0.2, 0.3, -0.2, 0.0],
+  "posiciones": [
+    { "nombre": "Base",              "dim": 4, "anillo": "mental", "valorada": true  },
+    { "nombre": "Creativa",          "dim": 3, "anillo": "mental", "valorada": true  },
+    { "nombre": "Rol",               "dim": 2, "anillo": "mental", "valorada": false },
+    { "nombre": "Vulnerable (PoLR)", "dim": 1, "anillo": "mental", "valorada": false },
+    { "nombre": "Sugestiva",         "dim": 1, "anillo": "vital",  "valorada": true  },
+    { "nombre": "Movilizadora",      "dim": 2, "anillo": "vital",  "valorada": true  },
+    { "nombre": "Ignorante",         "dim": 3, "anillo": "vital",  "valorada": false },
+    { "nombre": "Demostrativa",      "dim": 4, "anillo": "vital",  "valorada": false }
+  ],
+  "actitudEsperada": { "4": "rechazo", "5": "alivio" },
+
+  "mezclaGeneralOpcion": 0.4,
+  "penalizacionTema": 0.15,
+  "resultadosMostrados": 3,
+  "evidenciaMinimaSubtipo": 2
+}

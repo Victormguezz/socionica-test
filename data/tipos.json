@@ -1,0 +1,27 @@
+{
+  "_nota": "Datos estructurales del Modelo A: solo base y creativa por tipo (el resto de posiciones se deriva en js/model.js). Los 'apodo' son PROVISIONALES. descripcionBase = texto del subtipo de 1.ª función; descripcionCreativa = subtipo de 2.ª función (vacíos: no se muestra nada). Campo opcional rasgos (objeto nombre→valor, p. ej. estatico_dinamico → Estático) por tipo para dicotomías de Reinin u otras; sin él, los efectos de tipo rasgo de las preguntas no puntúan.",
+  "quadras": {
+    "Alpha": { "nombre": "Alpha" },
+    "Beta":  { "nombre": "Beta" },
+    "Gamma": { "nombre": "Gamma" },
+    "Delta": { "nombre": "Delta" }
+  },
+  "tipos": [
+    { "codigo": "ILE", "quadra": "Alpha", "base": "Ne", "creativa": "Ti", "apodo": "El Buscador",      "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "SEI", "quadra": "Alpha", "base": "Si", "creativa": "Fe", "apodo": "El Mediador",      "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "ESE", "quadra": "Alpha", "base": "Fe", "creativa": "Si", "apodo": "El Anfitrión",     "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "LII", "quadra": "Alpha", "base": "Ti", "creativa": "Ne", "apodo": "El Analista",      "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "EIE", "quadra": "Beta",  "base": "Fe", "creativa": "Ni", "apodo": "El Mentor",        "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "LSI", "quadra": "Beta",  "base": "Ti", "creativa": "Se", "apodo": "El Inspector",     "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "SLE", "quadra": "Beta",  "base": "Se", "creativa": "Ti", "apodo": "El Conquistador",  "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "IEI", "quadra": "Beta",  "base": "Ni", "creativa": "Fe", "apodo": "El Soñador",       "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "SEE", "quadra": "Gamma", "base": "Se", "creativa": "Fi", "apodo": "El Diplomático",   "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "ILI", "quadra": "Gamma", "base": "Ni", "creativa": "Te", "apodo": "El Crítico",       "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "LIE", "quadra": "Gamma", "base": "Te", "creativa": "Ni", "apodo": "El Emprendedor",   "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "ESI", "quadra": "Gamma", "base": "Fi", "creativa": "Se", "apodo": "El Guardián Ético","descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "IEE", "quadra": "Delta", "base": "Ne", "creativa": "Fi", "apodo": "El Consejero",     "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "SLI", "quadra": "Delta", "base": "Si", "creativa": "Te", "apodo": "El Artesano",      "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "LSE", "quadra": "Delta", "base": "Te", "creativa": "Si", "apodo": "El Administrador", "descripcionBase": "", "descripcionCreativa": "" },
+    { "codigo": "EII", "quadra": "Delta", "base": "Fi", "creativa": "Ne", "apodo": "El Humanista",     "descripcionBase": "", "descripcionCreativa": "" }
+  ]
+}

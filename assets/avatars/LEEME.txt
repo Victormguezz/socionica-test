@@ -1,0 +1,1 @@
+Coloca aquí ILE.png, SEI.png, ESE.png, LII.png, EIE.png, LSI.png, SLE.png, IEI.png, SEE.png, ILI.png, LIE.png, ESI.png, IEE.png, SLI.png, LSE.png, EII.png (cuadradas, >= 440 px). Si falta alguna, la web muestra un marcador con el código.
