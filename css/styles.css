@@ -31,8 +31,10 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .saltar { position: absolute; left: -999px; } .saltar:focus { left: 12px; top: 12px; z-index: 99; background: var(--sup); padding: 8px 12px; border-radius: 10px; }
 
-#app { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 28px; display: flex; flex-direction: column; outline: none; }
-.pantalla { display: flex; flex-direction: column; flex: 1; gap: 18px; }
+#app { flex: 1; width: 100%; max-width: none; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 28px; display: flex; flex-direction: column; outline: none; }
+.pantalla { display: flex; flex-direction: column; flex: 1; gap: 18px; width: 100%; max-width: 720px; margin-inline: auto; }
+.res-izq, .res-der { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.pasos { display: none; }
 .tema { position: fixed; top: 12px; right: 12px; z-index: 10; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--borde); background: var(--sup); font-size: 18px; display: grid; place-items: center; }
 
 /* ---------- piezas ---------- */
@@ -77,7 +79,9 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .tramo { height: 10px; background: var(--borde); border-radius: 99px; overflow: hidden; }
 .tramo i { display: block; height: 100%; width: 0; background: var(--tinta); border-radius: 99px; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
 .meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: .86rem; color: var(--suave); font-variant-numeric: tabular-nums; }
-.pregunta h2 { font-size: clamp(1.7rem, 6.5vw, 2.3rem); margin-bottom: 24px; }
+.pregunta h2 { font-size: clamp(1.5rem, 5.8vw, 2.1rem); margin-bottom: 20px; }
+.pregunta h2.largo { font-size: clamp(1.28rem, 4.9vw, 1.7rem); line-height: 1.12; margin-bottom: 16px; }
+@media (hover: none) { .atajo { display: none; } } /* el atajo de teclado solo tiene sentido con teclado */
 .likert { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; margin: 4px 0; }
 .likert label { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .likert input { position: absolute; opacity: 0; pointer-events: none; }
@@ -181,4 +185,57 @@ details summary { font-weight: 800; font-size: 1.2rem; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .cortina { display: none; }
+}
+
+
+/* ================= Escritorio (≥ 1024 px): composición propia, no una columna de móvil ================= */
+@media (min-width: 1024px) {
+  body { font-size: 18px; }
+  #app { padding: 40px 56px 36px; }
+  .tema { top: 22px; right: 28px; }
+
+  /* Portada: texto y llamada a la acción a la izquierda; los 16 personajes, grandes, a la derecha */
+  .pantalla.portada { max-width: 1240px; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 72px; row-gap: 22px; align-content: center; align-items: start; padding-top: 0; }
+  .portada > .aviso-prueba { grid-column: 1 / -1; }
+  .portada h1 { grid-column: 1; grid-row: 2; font-size: clamp(4.4rem, 7vw, 6.6rem); max-width: 9ch; align-self: end; }
+  .portada .lead { grid-column: 1; grid-row: 3; font-size: 1.3rem; max-width: 30ch; }
+  .portada .acciones { grid-column: 1; grid-row: 4; margin-top: 6px; }
+  .portada .datos { grid-column: 1; grid-row: 5; align-self: start; }
+  .portada .elenco { grid-column: 2; grid-row: 2 / span 5; grid-template-columns: repeat(2, 1fr); gap: 18px; align-self: center; }
+  .portada .grupo { padding: 42px 16px 16px; gap: 12px; border-radius: 30px; }
+  .portada .grupo h2 { top: 13px; left: 20px; font-size: 1.1rem; }
+  .portada .credito { grid-column: 1 / -1; grid-row: 7; margin-top: 18px; }
+
+  /* Test: panel lateral con el avance por partes + tarjeta ancha; las opciones en rejilla cuando son 2 o 4 */
+  .pantalla.pregunta-pant { max-width: 1160px; display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 56px; row-gap: 16px; align-content: start; align-items: start; padding-top: 10px; }
+  .pregunta-pant > .aviso-prueba { grid-column: 1 / -1; }
+  .pregunta-pant .cab { grid-column: 1; grid-row: span 2; position: sticky; top: 40px; margin-top: 0; gap: 22px; }
+  .pregunta-pant .tarjeta.pregunta { grid-column: 2; padding: 38px 42px; }
+  .pregunta-pant .ayuda { grid-column: 2; }
+  .pregunta-pant .progreso .tramos { display: none; }
+  .pregunta-pant .meta { margin-top: 0; font-size: .95rem; flex-direction: column; gap: 2px; }
+  .pregunta-pant .meta span:first-child { display: none; }
+  .pregunta-pant .meta span:last-child { font-weight: 800; font-size: 1.15rem; color: var(--tinta); }
+  .volver { font-size: 1rem; }
+  .pasos { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .pasos li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; color: var(--suave); font-weight: 700; font-size: .95rem; }
+  .pasos .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--borde); font-size: .85rem; }
+  .pasos .cuenta { font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .pasos li.actual { background: var(--sup); color: var(--tinta); box-shadow: 0 0 0 1.5px var(--borde); }
+  .pasos li.actual .num { background: var(--tinta); color: var(--bg); }
+  .pasos li.hecha .num { background: color-mix(in srgb, var(--tinta) 22%, var(--borde)); color: var(--tinta); }
+  .pregunta h2 { font-size: clamp(1.7rem, 2.3vw, 2.2rem); margin-bottom: 26px; }
+  .pregunta h2.largo { font-size: clamp(1.5rem, 2vw, 1.9rem); margin-bottom: 22px; }
+  .opciones.n4, .opciones.n2 { grid-template-columns: 1fr 1fr; }
+  .opcion { height: 100%; }
+
+  /* Resultado: la carta fija a la izquierda y el detalle a la derecha */
+  .pantalla.resultado { max-width: 1240px; display: grid; grid-template-columns: minmax(380px, 470px) minmax(0, 1fr); column-gap: 56px; row-gap: 22px; align-items: start; padding-top: 6px; }
+  .resultado > .aviso-prueba { grid-column: 1 / -1; }
+  .resultado .res-izq { position: sticky; top: 36px; }
+  .resultado .res-der { gap: 20px; }
+  .resultado .escena { min-height: 520px; }
+  .titular h1 { font-size: clamp(3.6rem, 5vw, 5.2rem); }
+  .res-der .compartir .btn:first-child { flex-basis: 100%; }
+  .intersticio .tarjeta { max-width: 600px; }
 }

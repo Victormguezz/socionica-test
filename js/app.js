@@ -63,7 +63,7 @@ function portada() {
       <button class="btn grande" id="empezar" type="button">Empezar el test</button>
       ${continuar ? `<button class="btn sec" id="continuar" type="button">Continuar donde lo dejé (${previo.respuestas.length} respondidas)</button>` : ''}
     </div>
-    <ul class="datos"><li>Unas ${datos.config.partes.general + datos.config.partes.especial} preguntas</li><li>Gratis y sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+    <ul class="datos"><li>Unas ${datos.config.partes.general + datos.config.partes.especial} preguntas</li><li>Gratis y sin registro</li><li>Tu progreso se guarda</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
     <footer class="credito">${CREDITOS}</footer>`, 'portada');
   datos.tipos.tipos.forEach((t) => $app.querySelector(`.grupo[data-q="${t.quadra}"]`)?.appendChild(busto(t.codigo)));
   document.getElementById('empezar').onclick = () => { borrarGuardado(); nuevoMotor(Math.floor(Math.random() * 2 ** 31)); parteVista = 0; pregunta(); };
@@ -100,10 +100,14 @@ function pregunta() {
   parteVista = q.parteNumero;
 
   const total = q.total;
+  // El total solo se anuncia mientras el recorrido es el previsto: si hay Parte 3 o un desempate cambia, se muestra solo el número.
+  const totalFijo = motor.totalRuta === null && !Object.keys(motor.desempates).length && !motor.pendiente;
   const p = datos.config.partes;
   const segs = [{ n: p.general, h: motor.cuenta.general }, { n: p.especial, h: motor.cuenta.especial }];
   if (motor.limExtra > 0) segs.push({ n: motor.limExtra, h: motor.cuenta.extra });
   const texto = q.relleno ? `Pregunta ${q.numero}` : q.texto;
+  // Panel de escritorio: una fila por parte, con su avance (solo se ve en pantallas anchas)
+  const pasos = segs.map((sg, i) => `<li class="${i + 1 < q.parteNumero ? 'hecha' : i + 1 === q.parteNumero ? 'actual' : ''}"><span class="num">${i + 1}</span><span class="nom">${PARTES[i + 1].replace(/^Parte \d: /, '')}</span><span class="cuenta">${sg.h} / ${sg.n}</span></li>`).join('');
   let cuerpo;
   if (q.tipo === 'likert') {
     cuerpo = `<div class="likert" role="radiogroup" aria-label="Grado de acuerdo">${LIKERT.map((t, i) => `
@@ -111,7 +115,7 @@ function pregunta() {
       <div class="extremos"><span>En desacuerdo</span><span>De acuerdo</span></div>`;
   } else {
     const orden = q.opc.map((_, i) => i).sort((a, b) => hash01(`${motor.semilla}${q.id}${a}`) - hash01(`${motor.semilla}${q.id}${b}`));
-    cuerpo = `<div class="opciones" role="group" aria-label="Opciones">${orden.map((i, k) => `
+    cuerpo = `<div class="opciones n${q.opc.length}" role="group" aria-label="Opciones">${orden.map((i, k) => `
       <button type="button" class="opcion" data-i="${i}"><b>${k + 1}</b><span>${esc(q.relleno ? `Opción ${LETRAS[k]}` : q.opc[i].texto)}</span></button>`).join('')}</div>`;
   }
   montar(`
@@ -121,14 +125,15 @@ function pregunta() {
       <div class="progreso">
         <div class="tramos" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${motor.n}" aria-label="Progreso del test">
           ${segs.map((s) => `<div class="tramo" style="flex:${s.n}"><i style="width:${(s.h / s.n) * 100}%"></i></div>`).join('')}</div>
-        <div class="meta"><span>${PARTES[q.parteNumero]}</span><span>Pregunta ${q.numero} de ${total}</span></div>
+        <div class="meta"><span>${PARTES[q.parteNumero]}</span><span>${totalFijo ? `Pregunta ${q.numero} de ${total}` : `Pregunta ${q.numero}`}</span></div>
       </div>
+      <ol class="pasos" aria-label="Partes del test">${pasos}</ol>
     </div>
     <article class="tarjeta pregunta" aria-live="polite">
-      <h2>${esc(texto)}</h2>
+      <h2 class="${texto.length > 110 ? 'largo' : ''}">${esc(texto)}</h2>
       ${cuerpo}
     </article>
-    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto. Atajo: teclas 1 a 5.' : `Elige la opción con la que más te identificas. Atajo: teclas 1 a ${q.opc.length}.`}</p>`, 'pregunta-pant');
+    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto.<span class="atajo"> Atajo: teclas 1 a 5.</span>' : `Elige la opción con la que más te identificas.<span class="atajo"> Atajo: teclas 1 a ${q.opc.length}.</span>`}</p>`, 'pregunta-pant');
 
   const elegir = (valor, el) => {
     if (bloqueado) return;
@@ -188,6 +193,7 @@ function resultado() {
 
   montar(`
     ${aviso()}
+    <div class="res-izq">
     <section class="escena" id="escena" aria-label="Revelado de tu resultado">
       <div class="foco"></div>
       <div class="carta ${g.quadra === 'Alpha' ? 'alpha' : ''}" id="carta">
@@ -201,6 +207,8 @@ function resultado() {
       <p class="apodo">${esc(g.apodo)}</p>
       <div class="etiquetas"><span class="chip">Quadra ${g.quadra}</span><span class="chip neutro">${CONFIANZA[r.confianza]}</span><span class="chip neutro">${r.preguntas} preguntas</span></div>
     </header>
+    </div>
+    <div class="res-der">
     ${r.descripcionSubtipo ? `<section class="tarjeta bloque"><h2>Qué significa ser ${g.codigoSubtipo}</h2><p>${esc(r.descripcionSubtipo)}</p></section>` : ''}
     ${r.espejo?.aviso ? `<p class="aviso">${esc(r.espejo.aviso)}</p>` : ''}
     <section class="tarjeta bloque"><h2>Cómo llegamos aquí</h2><ol class="camino">${camino(r).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>
@@ -222,7 +230,8 @@ function resultado() {
       <h3 style="margin:18px 0 6px">Elementos de información</h3>${ime}</details>
     <p class="aviso">Este test es orientativo y no sustituye un análisis personal. Si dudas entre varios resultados, compara las descripciones de los tipos más probables.</p>
     <div class="compartir"><button class="btn sec" id="otra" type="button">Repetir el test</button></div>
-    <footer class="credito">${CREDITOS}</footer>`, `resultado ${clase(g.quadra)}`);
+    <footer class="credito">${CREDITOS}</footer>
+    </div>`, `resultado ${clase(g.quadra)}`);
 
   const tr = trio(g.codigo); tr.classList.add('triangulo'); // como en la ilustración original: uno arriba y dos abajo
   document.getElementById('arte').appendChild(tr);
