@@ -918,7 +918,7 @@ test('Importador de descripciones: limpia citas y jerga, valida el sufijo y dete
   assert.equal(limpiarDescripcion('uno  dos [3]'), 'uno dos');
 });
 test('Interfaz limpia: las 32 descripciones están completas y sin jerga ni citas', () => {
-  const jerga = /`|\[\d|\bPoLR\b|\bEgo\b|\bCuadra\b|\bquadra\b|\btemperamento\b|\b(?:Base|Creativa|Sugestiva|Vulnerable)\b|\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b(?!\s*[a-záéíóú])|vulnerable|\(/;
+  const jerga = /`|\[\d|\bPoLR\b|\bEgo\b|\bCuadra\b|\bquadra\b|\btemperamento\b|\b(?:Base|Creativa|Sugestiva|Vulnerable)\b|\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b(?!\s*[a-záéíóú])|vulnerable|\bpolo\b|\bfunción\b|\bfaceta\b|adelantarse|\(/;
   const reales = tipos.tipos.filter((t) => t.descripcionBase && t.descripcionBase.esencia);
   assert.equal(reales.length, 16);
   for (const t of reales) for (const d of [t.descripcionBase, t.descripcionCreativa]) {
