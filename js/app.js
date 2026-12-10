@@ -309,6 +309,12 @@ function pintarDebug() {
       $app.innerHTML = `<div class="tarjeta"><h2>El banco de preguntas tiene errores</h2><p style="margin:12px 0">Ejecuta <code>npm run validar</code> para ver el detalle.</p><pre style="white-space:pre-wrap;font-size:.8rem">${esc(errores.slice(0, 8).join('\n'))}</pre></div>`;
       return;
     }
+    // Un test ya terminado se recupera al recargar (p. ej. al cambiar entre vista móvil y de escritorio): se muestra su resultado.
+    const previo = leerGuardado();
+    if (previo?.respuestas?.length) {
+      const m = nuevoMotor(previo.semilla);
+      if (m.cargar(previo) && m.finalizado) { resultado(); return; }
+    }
     portada();
   } catch (err) {
     console.error(err);
