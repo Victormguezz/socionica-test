@@ -14,7 +14,7 @@ export const azar = () => 1 + Math.floor(Math.random() * 3);
 
 /** Personaje fijo de cada sociotipo en la portada (elegido por el director del proyecto): 2 = el de arriba, 3 = abajo a la derecha. */
 export const BUSTO_PORTADA = {
-  LIE: 2, ILI: 2, ESI: 2, SEE: 2, ESE: 2, ILE: 2, SEI: 2, LII: 2, SLE: 3, IEI: 2, LSI: 2, EIE: 2, IEE: 2, SLI: 3, LSE: 3, EII: 3,
+  LIE: 2, ILI: 2, ESI: 2, SEE: 2, ESE: 2, ILE: 2, SEI: 2, LII: 3, SLE: 3, IEI: 2, LSI: 2, EIE: 2, IEE: 2, SLI: 3, LSE: 3, EII: 3,
 };
 
 /** Encuadre del busto por imagen (assets/avatars/bustos.json, lo genera `npm run bustos`): {bs, bx, by} en % del círculo. */
