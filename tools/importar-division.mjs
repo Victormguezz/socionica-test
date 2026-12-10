@@ -19,6 +19,8 @@ import { pathToFileURL } from 'node:url';
 import { construirModelo } from '../js/model.js';
 
 const leer = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+// Enunciados reescritos por el director (id → texto); se aplican sobre el de la fuente. Archivo opcional.
+const ENUNCIADOS_LIMPIOS = (() => { try { return leer('../docs/fuentes-gemini/enunciados-limpios.json'); } catch { return {}; } })();
 const CITAS = /\s*\[\d+(?:\s*[,\-–]\s*\d+)*\]/g;
 
 /**
@@ -155,7 +157,7 @@ export function analizarDivision(md, modelo) {
     if (Object.keys(mapa).length !== p.opciones.length) avisos.push(`${d}: ${p.opciones.length} opciones y ${Object.keys(mapa).length} mapeos`);
     return {
       id: `E-${tipo}-${String(p.n).padStart(2, '0')}`, parte: 'especial', paraTipo: tipo, orden: ordenDeNumero(p.n), bloque: p.bloque,
-      tema: p.titulo.replace(/\s*\(.*$/, '').trim(), tipo: 'choice', texto: p.enunciado, opciones,
+      tema: p.titulo.replace(/\s*\(.*$/, '').trim(), tipo: 'choice', texto: ENUNCIADOS_LIMPIOS[`E-${tipo}-${String(p.n).padStart(2, '0')}`] ?? p.enunciado, opciones,
       nota: [p.titulo, p.base].filter(Boolean).join(' · '),
     };
   }).filter(Boolean);

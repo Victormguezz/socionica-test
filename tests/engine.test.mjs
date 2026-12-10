@@ -868,3 +868,12 @@ test('Interfaz limpia: ningún texto visible (enunciados, opciones) contiene jer
   assert.equal(banco.find((q) => q.id === 'E-EIE-05').texto, '¿Cómo manejas la tensión, los objetivos y los cambios de humor?');
   assert.equal(banco.find((q) => q.id === 'E-LSE-10').texto, '¿Qué pesa más en tu día a día?');
 });
+
+test('Enunciados limpios del director: se aplican, sin «ambos tipos» ni «estas dos» donde hay 3 opciones', () => {
+  const limpios = JSON.parse(readFileSync(new URL('../docs/fuentes-gemini/enunciados-limpios.json', import.meta.url), 'utf8'));
+  for (const [id, texto] of Object.entries(limpios)) if (id.startsWith('E-')) assert.equal(banco.find((q) => q.id === id)?.texto, texto, id);
+  for (const q of banco) {
+    assert.ok(!/^Ambos|\bambos tipos\b/i.test(q.texto), `${q.id}: «${q.texto.slice(0, 60)}»`);
+    if (/\b(estas|estos) dos\b/.test(q.texto)) assert.equal(q.opciones.length, 2, `${q.id}: dice «dos» y tiene ${q.opciones.length} opciones`);
+  }
+});
