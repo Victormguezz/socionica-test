@@ -1,0 +1,9 @@
+// Publicación en Cloudflare Workers (solo archivos estáticos, sin build).
+// "name" debe ser igual al nombre del proyecto en el panel de Cloudflare.
+{
+  "name": "socionica-test",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./" },
+  // Necesario para las vistas previas de otras ramas (p. ej. la rama diseno).
+  "previews": {}
+}

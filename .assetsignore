@@ -1,0 +1,14 @@
+# Lo que NO se publica en Cloudflare (solo se sirve la web).
+.git
+.gitignore
+.assetsignore
+node_modules
+tests
+tools
+package.json
+package-lock.json
+wrangler.jsonc
+README.md
+.wrangler
+assets/fonts/LICENCIA.txt
+assets/avatars/LEEME.txt
