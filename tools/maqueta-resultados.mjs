@@ -10,7 +10,7 @@ const orden = ['ILE', 'SEI', 'ESE', 'LII', 'SLE', 'IEI', 'EIE', 'LSI', 'LIE', 'I
 const AJUSTE = { 'EII-3': [106, 11] };
 // Personaje protagonista del subtipo de función Creativa, elegido por el director (Base = personaje de la portada)
 // Excepciones del subtipo Base (por defecto, el personaje de la portada)
-const PROTA_BASE = { SLE: 1 };
+const PROTA_BASE = { SLE: 1, IEE: 1 };
 const PROTA_CREATIVA = { ILE: 3, SEI: 3, ESE: 1, LII: 3, SLE: 3, IEI: 3, EIE: 3, LSI: 3, LIE: 3, ILI: 3, ESI: 3, SEE: 3, LSE: 2, EII: 2, SLI: 2, IEE: 3 };
 const tarjeta = (t, rol) => {
   const [q, qt, txt] = COL[t.quadra];
