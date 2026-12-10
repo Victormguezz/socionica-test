@@ -22,10 +22,10 @@ const tarjeta = (t, rol) => {
   const [ah, ab] = AJUSTE[`${t.codigo}-${v}`] || [92, 14];
   return `<div class="esc" style="--q:${q};--qt:${qt};--txt:${txt}">
   <div class="foco"></div>
-  <img class="m1" src="cartas/${t.codigo}-${otros[0]}.webp" alt="">
-  <img class="m2" src="cartas/${t.codigo}-${otros[1]}.webp" alt="">
+  <img class="m1" src="cartas/${t.codigo}-${otros[0]}.webp?v=3" alt="">
+  <img class="m2" src="cartas/${t.codigo}-${otros[1]}.webp?v=3" alt="">
   <div class="carta"><div class="marco"></div><div class="tira"></div>
-    <img class="prota" style="height:${ah}%;bottom:${ab}%" src="cartas/${t.codigo}-${v}.webp" alt="">
+    <img class="prota" style="height:${ah}%;bottom:${ab}%" src="cartas/${t.codigo}-${v}.webp?v=3" alt="">
     <div class="pie"><div class="cod">${t.codigo}-${f} <small>${t.jung}</small></div><div class="sub">${t.apodo} · ${d.nombre}</div></div>
   </div>
   <p class="etq">${t.quadra} · ${t.codigo}-${f} · personaje ${v}</p>

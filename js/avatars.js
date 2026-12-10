@@ -2,7 +2,9 @@
 export const VARIANTES = [1, 2, 3];
 export const urlAvatar = (codigo, v) => `assets/avatars/${codigo}-${v}.webp`;
 /** Personajes con transparencia para el resultado (assets/personajes/<TIPO>-<n>.webp, 600 px; los genera `npm run personajes`). */
-export const urlPersonaje = (codigo, v) => `assets/personajes/${codigo}-${v}.webp`;
+// VERSION_PERSONAJES se sube cuando se regeneran los recortes: así los navegadores no enseñan la copia en caché de la versión anterior.
+export const VERSION_PERSONAJES = 3;
+export const urlPersonaje = (codigo, v) => `assets/personajes/${codigo}-${v}.webp?v=${VERSION_PERSONAJES}`;
 /** Protagonista de la carta (según el subtipo ganador) y los otros dos personajes, que acompañan en la pantalla. */
 export function elenco(codigo, rol, protagonista) {
   const p = protagonista?.[rol] ?? protagonista?.base ?? BUSTO_PORTADA[codigo] ?? 2;
