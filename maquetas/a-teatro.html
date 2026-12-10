@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta A · Teatro</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body { background: #14102B; color: #F7F4FF; }
+h1, h2 { font-weight: 800; letter-spacing: -.02em; line-height: .96; }
+.boton { border: 0; border-radius: 14px; padding: 16px 30px; font-weight: 800; font-size: 1.1rem; color: #1A1330; background: #FFD84D;
+  box-shadow: 0 5px 0 #B58A00; transition: transform .12s, box-shadow .12s; }
+.boton:active { transform: translateY(4px); box-shadow: 0 1px 0 #B58A00; }
+.boton.sec { background: transparent; color: #F7F4FF; box-shadow: inset 0 0 0 2px #F7F4FF55; }
+.pagina { max-width: 560px; margin: 0 auto; }
+
+/* ---------- Portada ---------- */
+.marquesina { position: relative; margin: 18px 14px 0; padding: 36px 20px 28px; border-radius: 20px; background: #241B4D; text-align: center; }
+.marquesina::before { content: ""; position: absolute; inset: 0; padding: 9px; border-radius: 20px;
+  background: radial-gradient(circle, #FFE08A 0 2.6px, transparent 3.6px) 0 0 / 19px 19px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.marquesina h1 { font-size: clamp(2.6rem, 12.5vw, 4.4rem); }
+.marquesina p { margin: 14px auto 0; max-width: 28ch; color: #D6CFF5; }
+.telones { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; }
+.telon { --c: #888; position: relative; display: grid; gap: 10px; justify-items: center; align-content: start; padding: 34px 6px 16px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 13px, color-mix(in srgb, var(--c) 72%, #000) 13px 21px); }
+.telon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: color-mix(in srgb, var(--c) 60%, #000);
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x; mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x;
+  height: 24px; background: color-mix(in srgb, var(--c) 55%, #000); }
+.telon .pj { width: 100%; max-width: 76px; border: 3px solid #fff; font-size: 1rem; }
+.etiquetas { display: grid; grid-template-columns: repeat(4, 1fr); background: #0E0A20; }
+.etiquetas span { text-align: center; padding: 10px 0 12px; font-weight: 700; font-size: .92rem; }
+.proscenio { text-align: center; padding: 28px 18px 8px; display: grid; justify-items: center; gap: 18px; }
+.datos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; margin: 0; list-style: none; }
+.datos li { padding: 5px 13px; border-radius: 99px; background: #2B2158; font-size: .88rem; }
+
+/* ---------- Resultado ---------- */
+.escena { --q: var(--gamma); position: relative; height: min(118vw, 560px); overflow: hidden; margin-top: 46px;
+  background: radial-gradient(62% 60% at 50% 40%, rgba(255, 240, 190, .5), transparent 72%), #1C1540; }
+.escena::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(#2E2262, #120D26); }
+.foco { position: absolute; left: 50%; top: -6%; width: 78%; height: 100%; transform: translateX(-50%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(255, 244, 200, .38), rgba(255, 244, 200, .04)); }
+.protagonista { position: absolute; z-index: 2; left: 50%; bottom: 14%; width: min(58vw, 290px); transform: translateX(-50%); font-size: 2.4rem;
+  border: 6px solid var(--q); box-shadow: 0 0 0 6px #fff3, 0 24px 40px #0008; animation: aparece 1.1s 1.3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cortina { position: absolute; z-index: 4; top: 0; bottom: 0; width: 51%;
+  background: repeating-linear-gradient(90deg, var(--q) 0 18px, color-mix(in srgb, var(--q) 70%, #000) 18px 30px); }
+.cortina.i { left: 0; animation: abrirI 1.5s .5s cubic-bezier(.7, 0, .2, 1) forwards; }
+.cortina.d { right: 0; animation: abrirD 1.5s .5s cubic-bezier(.7, 0, .2, 1) forwards; }
+@keyframes abrirI { to { transform: translateX(-102%); } }
+@keyframes abrirD { to { transform: translateX(102%); } }
+@keyframes aparece { from { opacity: 0; transform: translate(-50%, 18%) scale(.7); } to { opacity: 1; transform: translateX(-50%); } }
+.escena.sin-anim .cortina { display: none; } .escena.sin-anim .protagonista { animation: none; }
+
+.titular { padding: 26px 18px 0; text-align: center; }
+.titular h2 { font-size: clamp(3rem, 15vw, 5rem); }
+.titular .apodo { font-size: 1.5rem; font-weight: 600; margin-top: 8px; }
+.titular .quadra { display: inline-block; margin-top: 14px; padding: 5px 16px; border-radius: 99px; background: var(--gamma); color: #08281A; font-weight: 800; }
+.bloque { margin: 34px 18px 0; }
+.bloque h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 14px; }
+.bloque > p { color: #D6CFF5; max-width: 60ch; }
+.cartel { display: grid; grid-template-columns: 6.5rem 1fr 3rem; gap: 12px; align-items: center; margin: 10px 0; font-weight: 700; }
+.cartel .barra { height: 22px; border-radius: 6px; background: #2B2158; overflow: hidden; }
+.cartel .barra i { display: block; height: 100%; background: var(--c); }
+.cartel b { text-align: right; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 34px 18px 0; }
+details { margin: 34px 18px 0; border-radius: 14px; background: #241B4D; padding: 16px 18px; }
+summary { font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+.funciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; font-size: .92rem; }
+.funciones div { padding: 10px 12px; border-radius: 10px; background: #14102B; }
+.funciones b { font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<a class="nota-maqueta" href="index.html">Maqueta A · Teatro (volver)</a>
+<div class="pagina">
+
+  <!-- ===== PORTADA ===== -->
+  <header class="marquesina">
+    <h1>¿Cuál de los 16 eres?</h1>
+    <p>Responde entre 30 y 40 preguntas. El test se adapta a lo que contestas y te dice tu sociotipo, tu subtipo y qué tan seguro es.</p>
+  </header>
+  <section class="telones" aria-label="Los 16 sociotipos por quadra">
+    <div class="telon" data-q="Alpha"></div><div class="telon" data-q="Beta"></div>
+    <div class="telon" data-q="Gamma"></div><div class="telon" data-q="Delta"></div>
+  </section>
+  <div class="etiquetas"><span>Alpha</span><span>Beta</span><span>Gamma</span><span>Delta</span></div>
+  <div class="proscenio">
+    <button class="boton">Empezar el test</button>
+    <ul class="datos"><li>Gratis</li><li>Sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+  </div>
+  <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+
+  <!-- ===== RESULTADO ===== -->
+  <section class="escena" id="escena" aria-label="Revelado del resultado">
+    <div class="foco"></div>
+    <i data-pj="ESI" class="protagonista"></i>
+    <div class="cortina i"></div><div class="cortina d"></div>
+  </section>
+  <div class="titular">
+    <h2>ESI-Fi</h2>
+    <p class="apodo">El Guardián Ético</p>
+    <span class="quadra">Quadra Gamma</span>
+  </div>
+  <section class="bloque">
+    <h3>Qué significa ser ESI con Fi como función base</h3>
+    <p>Aquí va la descripción específica del subtipo (campo <code>descripcionBase</code>). Texto de relleno: se sustituye por el que valides tú.</p>
+  </section>
+  <section class="bloque" style="--c: var(--gamma)">
+    <h3>Tus variantes más probables</h3>
+    <div class="cartel"><span>ESI-Fi</span><div class="barra"><i style="width:74%"></i></div><b>74%</b></div>
+    <div class="cartel"><span>SEE-Fi</span><div class="barra"><i style="width:19%"></i></div><b>19%</b></div>
+    <div class="cartel"><span>SEI</span><div class="barra"><i style="width:7%"></i></div><b>7%</b></div>
+  </section>
+  <div class="acciones">
+    <button class="boton">Descargar mi carta</button>
+    <button class="boton sec">Compartir</button>
+    <button class="boton sec" id="repetir">Ver el revelado otra vez</button>
+  </div>
+  <details>
+    <summary>Modelo A y dimensionalidad</summary>
+    <div class="funciones">
+      <div><b>Fi</b> · Base · 4D</div><div><b>Se</b> · Creativa · 3D</div>
+      <div><b>Ti</b> · Rol · 2D</div><div><b>Ne</b> · Vulnerable · 1D</div>
+      <div><b>Fe</b> · Sugestiva · 1D</div><div><b>Si</b> · Movilizadora · 2D</div>
+      <div><b>Te</b> · Ignorante · 3D</div><div><b>Ni</b> · Demostrativa · 4D</div>
+    </div>
+  </details>
+  <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+</div>
+<script type="module">
+import './personajes.js';
+const e = document.getElementById('escena');
+document.getElementById('repetir').onclick = () => { e.replaceWith(e.cloneNode(true)); document.getElementById('escena').scrollIntoView({ behavior: 'smooth' }); };
+</script>
+</body>
+</html>

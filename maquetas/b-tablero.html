@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta B · Tablero</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --tinta: #17172B; --mesa: #CFE6EA; --duro: 5px 5px 0 var(--tinta); }
+body { background: var(--mesa); color: var(--tinta); }
+h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: .95; }
+.pagina { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+.boton { border: 3px solid var(--tinta); border-radius: 16px; padding: 14px 26px; font-weight: 800; font-size: 1.05rem; background: #fff; color: var(--tinta);
+  box-shadow: 4px 4px 0 var(--tinta); transition: transform .1s, box-shadow .1s; }
+.boton:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--tinta); }
+.boton.principal { background: #FFD84D; }
+
+/* ---------- Portada ---------- */
+.cabecera { padding: 34px 4px 20px; }
+.cabecera h1 { font-size: clamp(2.7rem, 13vw, 4.6rem); max-width: 9ch; }
+.cabecera p { margin-top: 14px; max-width: 32ch; font-weight: 500; }
+.tablero { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; border: 4px solid var(--tinta); border-radius: 30px; background: var(--tinta); box-shadow: var(--duro); }
+.terr { --c: #888; position: relative; padding: 38px 12px 16px; background: var(--c); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.terr:nth-child(1) { border-radius: 22px 70px 22px 22px; } .terr:nth-child(2) { border-radius: 70px 22px 22px 22px; }
+.terr:nth-child(3) { border-radius: 22px 22px 22px 70px; } .terr:nth-child(4) { border-radius: 22px 22px 70px 22px; }
+.terr h2 { position: absolute; top: 10px; left: 14px; font-size: 1.05rem; letter-spacing: 0; color: var(--tinta); }
+.terr:nth-child(2) h2, .terr:nth-child(4) h2 { left: auto; right: 14px; }
+.terr .pj { border: 3px solid var(--tinta); box-shadow: 0 3px 0 var(--tinta); font-size: .9rem; }
+.terr.alpha .pj b, .terr.alpha h2 { color: var(--tinta); }
+.centro { position: absolute; z-index: 3; left: 50%; top: 50%; width: 118px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 4px solid var(--tinta); background: #FFD84D; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; line-height: 1.05; text-align: center; box-shadow: 3px 3px 0 var(--tinta); cursor: pointer; }
+.centro::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 3px dashed var(--tinta); animation: gira 18s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.datos { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 26px 0 0; }
+.datos li { padding: 6px 13px; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; font-weight: 600; font-size: .9rem; }
+
+/* ---------- Resultado ---------- */
+.res { margin-top: 52px; }
+.res .tablero { padding: 8px; gap: 8px; }
+.res .terr { min-height: 128px; filter: saturate(.25) brightness(1.1); grid-template-columns: 1fr; padding: 34px 10px 10px; }
+.res .terr.suyo { filter: none; z-index: 2; box-shadow: 0 0 0 4px #fff; }
+.res .terr .etiqueta-q { position: absolute; top: 10px; left: 14px; font-weight: 800; }
+.ficha { position: absolute; z-index: 5; width: 88px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  border: 4px solid var(--tinta); box-shadow: 0 6px 0 var(--tinta); font-size: 1.1rem; animation: cae 1.2s .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes cae { from { transform: translate(60%, -420%) scale(1.5); opacity: 0; } 60% { opacity: 1; } to { transform: translate(-50%, -50%); } }
+.panel { margin-top: 26px; padding: 22px 20px; border: 4px solid var(--tinta); border-radius: 24px; background: #fff; box-shadow: var(--duro); }
+.panel h1 { font-size: clamp(2.6rem, 13vw, 3.8rem); }
+.panel .apodo { font-size: 1.35rem; font-weight: 600; margin-top: 6px; }
+.panel .quadra { display: inline-block; margin-top: 12px; padding: 4px 14px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--gamma); font-weight: 800; }
+.panel + .panel { margin-top: 20px; }
+.panel h2 { font-size: 1.4rem; margin-bottom: 12px; }
+.panel p { max-width: 60ch; }
+.fila { display: grid; grid-template-columns: 5.5rem 1fr 3rem; gap: 10px; align-items: center; margin: 10px 0; font-weight: 700; }
+.fila .carril { height: 24px; border: 3px solid var(--tinta); border-radius: 8px; background: #fff; overflow: hidden; }
+.fila .carril i { display: block; height: 100%; background: var(--c); border-right: 3px solid var(--tinta); }
+.fila b { text-align: right; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+details.panel summary { font-weight: 800; font-size: 1.2rem; cursor: pointer; }
+.funciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.funciones div { padding: 8px 4px; border: 2px solid var(--tinta); border-radius: 10px; text-align: center; font-size: .78rem; line-height: 1.2; }
+.funciones b { display: block; font-size: 1.1rem; }
+.funciones .fuerte { background: #FFD84D; }
+</style>
+</head>
+<body>
+<a class="nota-maqueta" href="index.html">Maqueta B · Tablero (volver)</a>
+<div class="pagina">
+
+  <!-- ===== PORTADA ===== -->
+  <header class="cabecera">
+    <h1>Encuentra tu casilla</h1>
+    <p>Cuatro mundos, 16 personajes. Responde entre 30 y 40 preguntas y descubre cuál es el tuyo y con qué matiz.</p>
+  </header>
+  <section class="tablero" aria-label="Los 16 sociotipos por quadra">
+    <div class="terr alpha" data-q="Alpha"><h2>Alpha</h2></div>
+    <div class="terr" data-q="Beta"><h2>Beta</h2></div>
+    <div class="terr" data-q="Gamma"><h2>Gamma</h2></div>
+    <div class="terr" data-q="Delta"><h2>Delta</h2></div>
+    <button class="centro" aria-label="Empezar el test">Empezar<br>el test</button>
+  </section>
+  <ul class="datos"><li>Gratis</li><li>Sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+  <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+
+  <!-- ===== RESULTADO ===== -->
+  <section class="res">
+    <div class="tablero" id="tab" aria-label="Tu casilla en el tablero">
+      <div class="terr" style="--c: var(--alpha)"><span class="etiqueta-q">Alpha</span></div>
+      <div class="terr" style="--c: var(--beta)"><span class="etiqueta-q">Beta</span></div>
+      <div class="terr suyo" style="--c: var(--gamma)"><span class="etiqueta-q">Gamma</span></div>
+      <div class="terr" style="--c: var(--delta)"><span class="etiqueta-q">Delta</span></div>
+      <i data-pj="ESI" class="ficha" style="left: 25%; top: 75%"></i>
+    </div>
+    <div class="panel">
+      <h1>ESI-Fi</h1>
+      <p class="apodo">El Guardián Ético</p>
+      <span class="quadra">Quadra Gamma</span>
+    </div>
+    <div class="panel">
+      <h2>Qué significa ser ESI con Fi como función base</h2>
+      <p>Aquí va la descripción específica del subtipo (campo <code>descripcionBase</code>). Texto de relleno: se sustituye por el que valides tú.</p>
+    </div>
+    <div class="panel" style="--c: var(--gamma)">
+      <h2>Tus variantes más probables</h2>
+      <div class="fila"><span>ESI-Fi</span><div class="carril"><i style="width:74%"></i></div><b>74%</b></div>
+      <div class="fila"><span>SEE-Fi</span><div class="carril"><i style="width:19%"></i></div><b>19%</b></div>
+      <div class="fila"><span>SEI</span><div class="carril"><i style="width:7%"></i></div><b>7%</b></div>
+    </div>
+    <div class="acciones">
+      <button class="boton principal">Descargar mi ficha</button>
+      <button class="boton">Compartir</button>
+      <button class="boton" id="otra">Tirar otra vez</button>
+    </div>
+    <details class="panel" style="margin-top: 26px">
+      <summary>Modelo A y dimensionalidad</summary>
+      <div class="funciones">
+        <div class="fuerte"><b>Fi</b>Base 4D</div><div class="fuerte"><b>Se</b>Creativa 3D</div><div><b>Ti</b>Rol 2D</div><div><b>Ne</b>Vulnerable 1D</div>
+        <div><b>Fe</b>Sugestiva 1D</div><div><b>Si</b>Movilizadora 2D</div><div><b>Te</b>Ignorante 3D</div><div><b>Ni</b>Demostrativa 4D</div>
+      </div>
+    </details>
+    <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+  </section>
+</div>
+<script type="module">
+import './personajes.js';
+document.getElementById('otra').onclick = () => {
+  const f = document.querySelector('.ficha'); const n = f.cloneNode(true); f.replaceWith(n);
+  document.getElementById('tab').scrollIntoView({ behavior: 'smooth' });
+};
+</script>
+</body>
+</html>

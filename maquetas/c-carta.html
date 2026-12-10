@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta C · Carta</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --papel: #F3F4F9; --tinta: #1D1B33; }
+body { background: var(--papel); color: var(--tinta); }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.02em; line-height: .98; }
+.pagina { max-width: 560px; margin: 0 auto; padding: 0 18px; overflow-x: clip; }
+.boton { border: 0; border-radius: 99px; padding: 16px 30px; font-weight: 800; font-size: 1.05rem; background: var(--tinta); color: #fff; }
+.boton.sec { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+
+/* ---------- La carta (componente) ---------- */
+.carta { --c: #888; --r: 0deg; --mx: 50%; --my: 30%; position: relative; aspect-ratio: 5 / 7; border-radius: 6% / 4.3%; padding: 4.5%;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--c) 100%, #fff 12%), color-mix(in srgb, var(--c) 78%, #000));
+  box-shadow: 0 1px 0 #fff8 inset, 0 18px 30px -12px color-mix(in srgb, var(--c) 70%, #000), 0 3px 8px #0003; transform: rotate(var(--r)); display: flex; flex-direction: column; gap: 3.5%; }
+.carta .arte { position: relative; flex: 1; border-radius: 5% / 3.6%; overflow: hidden; background: color-mix(in srgb, var(--c) 28%, #fff); box-shadow: inset 0 0 0 3px #0002; }
+.carta .arte .pj { position: absolute; inset: 6% 8% 0; width: auto; border-radius: 0; background: none; font-size: 2.2em; }
+.carta .arte .pj::before { top: 16%; width: 42%; } .carta .arte .pj::after { width: 86%; height: 50%; }
+.carta .arte .pj b { font-size: .5em; bottom: 10%; }
+.carta .placa { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 0 2%; color: #fff; text-shadow: 0 1px 2px #0005; }
+.carta .placa h3 { font-size: 1.5em; }
+.carta .placa span { font-weight: 700; font-size: .8em; }
+.carta.alpha .placa { color: #2A1E00; text-shadow: none; }
+.carta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: color-dodge; opacity: .35;
+  background: radial-gradient(circle at var(--mx) var(--my), #fff 0, transparent 38%), conic-gradient(from 210deg at var(--mx) var(--my), #ff7ad9, #ffe36b, #6bffb0, #6bc7ff, #ff7ad9); }
+
+/* ---------- Portada ---------- */
+.cabecera { padding: 36px 2px 0; }
+.cabecera h1 { font-size: clamp(2.7rem, 13vw, 4.6rem); max-width: 10ch; }
+.cabecera p { margin-top: 14px; max-width: 32ch; }
+.mano { position: relative; height: 330px; margin: 18px -10px 0; }
+.mano .carta { position: absolute; bottom: 0; width: 44%; font-size: .78rem; transform-origin: 50% 120%; }
+.mano .carta:nth-child(1) { left: 2%; --r: -17deg; } .mano .carta:nth-child(2) { left: 22%; --r: -6deg; z-index: 2; }
+.mano .carta:nth-child(3) { left: 40%; --r: 6deg; z-index: 3; } .mano .carta:nth-child(4) { left: 55%; --r: 17deg; z-index: 4; }
+.inicio { display: grid; justify-items: center; gap: 16px; padding: 24px 0 0; }
+.datos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; padding: 0; margin: 0; }
+.datos li { padding: 5px 13px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px #1D1B3322; font-size: .88rem; }
+.coleccion { margin-top: 34px; }
+.coleccion h2 { font-size: 1.4rem; margin-bottom: 12px; }
+.coleccion .grupo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) 22%, #fff); }
+.coleccion .grupo .pj { border: 2.5px solid var(--c); font-size: .8rem; background-color: #fff; }
+
+/* ---------- Resultado ---------- */
+.res { margin-top: 56px; text-align: center; }
+.res .gran { width: min(78vw, 340px); margin: 0 auto; font-size: min(5vw, 21px); animation: gira-entra 1.1s .2s cubic-bezier(.2, 1.2, .3, 1) both; touch-action: none; }
+@keyframes gira-entra { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.res .gran .placa h3 { font-size: 2.1em; }
+.res .info { margin-top: 24px; }
+.res .info h1 { font-size: clamp(2.8rem, 14vw, 4.2rem); }
+.res .info .quadra { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: var(--gamma); color: #062A19; font-weight: 800; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 26px 0 0; }
+.sec-txt { text-align: left; margin-top: 36px; }
+.sec-txt h2 { font-size: 1.4rem; margin-bottom: 12px; }
+.sec-txt p { max-width: 60ch; }
+.otras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
+.otras .carta { font-size: .7rem; }
+.otras .pct { position: absolute; z-index: 3; top: -9px; right: -7px; padding: 4px 11px; border-radius: 99px; background: var(--tinta); color: #fff; font-weight: 800; font-size: 1.1rem; }
+.principal-pct { display: inline-block; font-weight: 800; font-size: 1.15rem; margin-top: 12px; }
+details { margin-top: 34px; text-align: left; border-radius: 16px; background: #fff; padding: 16px 18px; box-shadow: 0 0 0 1.5px #1D1B3322; }
+summary { font-weight: 800; font-size: 1.15rem; cursor: pointer; }
+.funciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; font-size: .92rem; }
+.funciones div { padding: 10px 12px; border-radius: 10px; background: var(--papel); }
+.funciones b { font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<a class="nota-maqueta" href="index.html">Maqueta C · Carta (volver)</a>
+<div class="pagina">
+
+  <!-- ===== PORTADA ===== -->
+  <header class="cabecera">
+    <h1>Tu carta está entre 16</h1>
+    <p>Responde entre 30 y 40 preguntas. El test se adapta a ti y te entrega tu carta: sociotipo, subtipo y probabilidad.</p>
+  </header>
+  <section class="mano" aria-hidden="true">
+    <div class="carta alpha" style="--c: var(--alpha)"><div class="arte"><i data-pj="ILE"></i></div><div class="placa"><h3>ILE</h3><span>Alpha</span></div></div>
+    <div class="carta" style="--c: var(--beta)"><div class="arte"><i data-pj="SLE"></i></div><div class="placa"><h3>SLE</h3><span>Beta</span></div></div>
+    <div class="carta" style="--c: var(--gamma)"><div class="arte"><i data-pj="ESI"></i></div><div class="placa"><h3>ESI</h3><span>Gamma</span></div></div>
+    <div class="carta" style="--c: var(--delta)"><div class="arte"><i data-pj="EII"></i></div><div class="placa"><h3>EII</h3><span>Delta</span></div></div>
+  </section>
+  <div class="inicio">
+    <button class="boton">Empezar el test</button>
+    <ul class="datos"><li>Gratis</li><li>Sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+  </div>
+  <section class="coleccion">
+    <h2>La colección completa</h2>
+    <div class="grupo" data-q="Alpha"></div><div class="grupo" data-q="Beta"></div>
+    <div class="grupo" data-q="Gamma"></div><div class="grupo" data-q="Delta"></div>
+  </section>
+  <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+
+  <!-- ===== RESULTADO ===== -->
+  <section class="res">
+    <div class="carta gran" id="gran" style="--c: var(--gamma)">
+      <div class="arte"><i data-pj="ESI"></i></div>
+      <div class="placa"><h3>ESI-Fi</h3><span>Gamma</span></div>
+    </div>
+    <div class="info">
+      <h1>El Guardián Ético</h1>
+      <span class="quadra">Quadra Gamma</span><br>
+      <span class="principal-pct">74% de probabilidad</span>
+    </div>
+    <div class="acciones">
+      <button class="boton">Descargar mi carta</button>
+      <button class="boton sec">Compartir</button>
+    </div>
+    <section class="sec-txt">
+      <h2>Qué significa ser ESI con Fi como función base</h2>
+      <p>Aquí va la descripción específica del subtipo (campo <code>descripcionBase</code>). Texto de relleno: se sustituye por el que valides tú.</p>
+    </section>
+    <section class="sec-txt">
+      <h2>Otras cartas que te encajan</h2>
+      <div class="otras">
+        <div class="carta" style="--c: var(--gamma)"><span class="pct">19%</span><div class="arte"><i data-pj="SEE"></i></div><div class="placa"><h3>SEE-Fi</h3><span>Gamma</span></div></div>
+        <div class="carta alpha" style="--c: var(--alpha)"><span class="pct">7%</span><div class="arte"><i data-pj="SEI"></i></div><div class="placa"><h3>SEI</h3><span>Alpha</span></div></div>
+      </div>
+    </section>
+    <details>
+      <summary>Modelo A y dimensionalidad</summary>
+      <div class="funciones">
+        <div><b>Fi</b> · Base · 4D</div><div><b>Se</b> · Creativa · 3D</div>
+        <div><b>Ti</b> · Rol · 2D</div><div><b>Ne</b> · Vulnerable · 1D</div>
+        <div><b>Fe</b> · Sugestiva · 1D</div><div><b>Si</b> · Movilizadora · 2D</div>
+        <div><b>Te</b> · Ignorante · 3D</div><div><b>Ni</b> · Demostrativa · 4D</div>
+      </div>
+    </details>
+    <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
+  </section>
+</div>
+<script type="module">
+import './personajes.js';
+// El brillo holográfico sigue al dedo o al ratón sobre la carta grande.
+const c = document.getElementById('gran');
+const mover = (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`); c.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`); };
+c.addEventListener('pointermove', mover); c.addEventListener('pointerdown', mover);
+</script>
+</body>
+</html>
