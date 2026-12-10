@@ -46,7 +46,7 @@
 **P6 — LSE vs. SLI (Espejo: `Fe` Rol / `Ni` PoLR vs. `Fe` PoLR / `Ni` Rol)**
 *¿Qué te ocurre en reuniones sociales y frente a la incertidumbre del futuro?*
 * **A)** Aunque priorizo la razón y los negocios, disfruto organizar pequeños encuentros, juegos o sobremesas agradables con amigos (`Fe` Rol) [3, 28]; lo que realmente me estresa o preocupa es planificar el futuro a largo plazo sin garantías claras (`Ni` PoLR) [3].
-* **B)** La expresividad emocional intensa o animar reuniones sociales me agota y bloquea (`Fe` PoLR) [29]; en cambio, manejo con calma la espera y los ritmos del tiempo sin angustiarte por el futuro (`Ni` Rol) [29].
+* **B)** La expresividad emocional intensa o animar reuniones sociales me agota y bloquea (`Fe` PoLR) [29]; en cambio, manejo con calma la espera y los ritmos del tiempo sin angustiarme por el futuro (`Ni` Rol) [29].
 * **C)** Vivo el presente con impulsividad total y confío en que el futuro se resolverá solo [30].
 > *Mapeo:* `A (+2.5 LSE, -2.5 SLI)` | `B (+2.5 SLI, -2.5 LSE)` | `C (+2.0 SEE, +1.5 SLE, -2.5 LSE)`.
 

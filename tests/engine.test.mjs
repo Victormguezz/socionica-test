@@ -877,3 +877,14 @@ test('Enunciados limpios del director: se aplican, sin «ambos tipos» ni «esta
     if (/\b(estas|estos) dos\b/.test(q.texto)) assert.equal(q.opciones.length, 2, `${q.id}: dice «dos» y tiene ${q.opciones.length} opciones`);
   }
 });
+
+test('Erratas de Gemini corregidas en el banco (y en las fuentes, para que sobrevivan a una reimportación)', () => {
+  const todo = JSON.stringify(banco);
+  for (const mala of ['tactful', 'angustiarte', 'improvising', 'Proyectó']) assert.ok(!todo.includes(mala), mala);
+  const op = (id, i) => banco.find((q) => q.id === id).opciones[i].texto;
+  assert.ok(op('E-LSI-06', 0).includes('cortés, con tacto y atento'));
+  assert.ok(op('E-LSE-06', 1).includes('sin angustiarme por el futuro'));
+  assert.ok(op('E-ESI-05', 1).includes('cómodo improvisando sobre la marcha'));
+  assert.ok(op('E-LIE-13', 0).startsWith('Proyecto una imagen seria'));
+  assert.ok(op('E-SEE-13', 1).startsWith('Proyecto seguridad suave'));
+});

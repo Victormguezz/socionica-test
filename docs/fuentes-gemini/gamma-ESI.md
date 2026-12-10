@@ -39,7 +39,7 @@
 **P5 — ESI vs. SEE (Espejo: Introvertido/Racional/Guardado vs. Extrovertido/Irracional/Expansivo)**
 *Ambos tipos comparten `Fi` y `Se` en el Ego [24, 25], pero ¿cómo manejas la iniciativa social y el contacto con desconocidos?*
 * **A)** En un grupo nuevo suelo observar en silencio para ver si la gente comparte mis valores antes de abrirme [9]; prefiero pocos vínculos profundos y confiables antes que ser el centro de atención [26], y me cuesta mucho romper la cautela [2].
-* **B)** Me lanzo rápido a conocer gente, disfruto ser el centro de atención, gano aliados con encanto abierto y me siento cómodo improvising sobre la marcha en entornos sociales amplios [8, 19].
+* **B)** Me lanzo rápido a conocer gente, disfruto ser el centro de atención, gano aliados con encanto abierto y me siento cómodo improvisando sobre la marcha en entornos sociales amplios [8, 19].
 * **C)** Evito las interacciones sociales siempre que puedo porque las emociones ajenas me agotan y prefiero analizar sistemas a solas [27, 28].
 > *Mapeo:* `A (+2.5 ESI, -2.5 SEE)` | `B (+2.5 SEE, -2.5 ESI)` | `C (+2.0 ILI, +1.5 LII, -2.0 ESI)`.
 

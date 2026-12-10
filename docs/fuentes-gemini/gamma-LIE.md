@@ -105,7 +105,7 @@
 
 **P13 — Presencia social y estilo de desacuerdo (`LIE-Te` vs. `LIE-Ni`)**
 *En tu forma habitual de comunicarte y reaccionar cuando alguien discute contigo, ¿qué descripción encaja mejor?*
-* **A)** Proyectó una imagen seria, estricta y de negocios; a veces parezco algo rígido o reservado por querer mostrar constancia, soy crítico y categórico al debatir y apenas esbozo una media sonrisa al bromear *(LIE-Te: Reformador)* [31, 34].
+* **A)** Proyecto una imagen seria, estricta y de negocios; a veces parezco algo rígido o reservado por querer mostrar constancia, soy crítico y categórico al debatir y apenas esbozo una media sonrisa al bromear *(LIE-Te: Reformador)* [31, 34].
 * **B)** Soy afable, optimista, bromista y muy móvil; suelo ser el alma de la reunión, me acerco con naturalidad y si cometo un desliz o indiscreción al hablar lo reparo rápido con humor o favores *(LIE-Ni: Estratega)* [31, 35].
 > *Mapeo Subtipo:* `A (+1.5 LIE-Te)` | `B (+1.5 LIE-Ni)`.
 

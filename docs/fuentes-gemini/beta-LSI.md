@@ -45,7 +45,7 @@
 
 **P6 — LSI vs. SLE (Espejo: Emotivista/`Fi` Rol vs. Constructivista/`Fi` PoLR)**
 *En el trato cercano y ante los roces interpersonales, ¿cuál de estas dos dinámicas te describe mejor?*
-* **A)** A distancia suelo ser cortés, tactful y atento a las formas de respeto (`Fi` Rol); aunque sea reservado, me atrae la gente expresiva, talentosa y cálida que sepa abrir mi mundo interior y celebrar con alegría [24, 32].
+* **A)** A distancia suelo ser cortés, con tacto y atento a las formas de respeto (`Fi` Rol); aunque sea reservado, me atrae la gente expresiva, talentosa y cálida que sepa abrir mi mundo interior y celebrar con alegría [24, 32].
 * **B)** Me cuesta mucho descifrar señales afectivas sutiles o indirectas y me pongo desconfiado si no me hablan directo (`Fi` PoLR); además, cuando me enojo tardo en soltar el estado emocional aunque luego quiera ser tierno con los míos [33-35].
 * **C)** Leo las simpatías y tensiones ocultas entre las personas con total naturalidad y las uso para negociar e influir [7, 36].
 > *Mapeo:* `A (+2.5 LSI, -2.0 SLE)` | `B (+2.5 SLE, -2.5 LSI)` | `C (+2.0 SEE, +1.5 ESI, -2.0 LSI)`.

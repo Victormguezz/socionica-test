@@ -106,7 +106,7 @@
 **P13 — Presencia social y estilo de desacuerdo (`SEE-Se` vs. `SEE-Fi`)**
 *En tu forma habitual de interactuar y responder cuando alguien te contradice, ¿qué descripción encaja mejor contigo?*
 * **A)** Soy inquieto, impetuoso y a veces nervioso por dentro; en un desacuerdo puedo sonar crítico, categórico o soltar bromas punzantes, aunque luego intento demostrar mi buen fondo y doy cumplidos cuando importa *(SEE-Se: Táctico)* [40-42].
-* **B)** Proyectó seguridad suave, cercanía y mucho tacto; uso un tono íntimo y confidencial, elogio con detalle las capacidades del otro y gano su favor rápido con encanto diplomático *(SEE-Fi: Hombre de Negocios)* [40, 41, 43].
+* **B)** Proyecto seguridad suave, cercanía y mucho tacto; uso un tono íntimo y confidencial, elogio con detalle las capacidades del otro y gano su favor rápido con encanto diplomático *(SEE-Fi: Hombre de Negocios)* [40, 41, 43].
 > *Mapeo Subtipo:* `A (+1.5 SEE-Se)` | `B (+1.5 SEE-Fi)`.
 
 **P14 — Manejo de la energía, conexiones e imagen (`SEE-Se` vs. `SEE-Fi`)**
