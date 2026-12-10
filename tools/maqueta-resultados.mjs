@@ -1,7 +1,6 @@
 // Genera maquetas/resultado-16.html (galería de las 32 variantes). Uso: node tools/maqueta-resultados.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { construirModelo } from '../js/model.js';
-import { BUSTO_PORTADA } from '../js/avatars.js';
 const raiz = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const modelo = construirModelo(JSON.parse(readFileSync(`${raiz}/data/tipos.json`, 'utf8')));
 const COL = { Alpha: ['#EAC636', '#FBF1C8', '#2E2100'], Beta: ['#C64242', '#F7DADA', '#fff'], Gamma: ['#5A66A2', '#DFE3F4', '#fff'], Delta: ['#3DAA8E', '#D6F0E8', '#0E3A2D'] };
@@ -9,13 +8,10 @@ const orden = ['ILE', 'SEI', 'ESE', 'LII', 'SLE', 'IEI', 'EIE', 'LSI', 'LIE', 'I
 // Ajuste por personaje protagonista: [altura %, bottom %] (por defecto 92 y 14)
 const AJUSTE = { 'EII-3': [106, 11] };
 // Personaje protagonista del subtipo de función Creativa, elegido por el director (Base = personaje de la portada)
-// Excepciones del subtipo Base (por defecto, el personaje de la portada)
-const PROTA_BASE = { SLE: 1, IEE: 1 };
-const PROTA_CREATIVA = { ILE: 3, SEI: 3, ESE: 1, LII: 3, SLE: 3, IEI: 3, EIE: 3, LSI: 3, LIE: 3, ILI: 3, ESI: 3, SEE: 3, LSE: 2, EII: 2, SLI: 2, IEE: 3 };
+// El protagonista de cada subtipo sale de data/tipos.json (protagonista: {base, creativa}); es la misma tabla que usa la app.
 const tarjeta = (t, rol) => {
   const [q, qt, txt] = COL[t.quadra];
-  const vBase = BUSTO_PORTADA[t.codigo];
-  const v = rol === 'base' ? (PROTA_BASE[t.codigo] ?? vBase) : PROTA_CREATIVA[t.codigo];
+  const v = t.protagonista[rol];
   const otros = [1, 2, 3].filter((n) => n !== v);
   const f = rol === 'base' ? t.base : t.creativa;
   const d = rol === 'base' ? t.descripcionBase : t.descripcionCreativa;
