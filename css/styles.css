@@ -150,6 +150,9 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .q-alpha .chip, .q-delta .chip { color: #1A1530; }
 .chip.neutro { background: var(--sup); color: var(--tinta); box-shadow: 0 0 0 1.5px var(--borde); }
 .bloque h2 { font-size: 1.45rem; margin-bottom: 14px; }
+.desc h3 { font-size: .95rem; margin: 18px 0 6px; color: var(--tinta); opacity: .65; }
+.desc h2 + h3 { margin-top: 0; }
+.desc p { line-height: 1.6; }
 .bloque p { max-width: 60ch; }
 .camino { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: paso; }
 .camino li { counter-increment: paso; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }

@@ -306,9 +306,16 @@ test('Desglose del Modelo A y dicotomías clave', () => {
 });
 test('Descripción del subtipo ganador sale del campo Base o Creativa', () => {
   const t2 = structuredClone(tipos);
-  t2.tipos.forEach((t) => { t.descripcionBase = `B-${t.codigo}`; t.descripcionCreativa = `C-${t.codigo}`; });
+  const d = (x) => ({ nombre: x, esencia: `e-${x}`, sello: `s-${x}`, fortalezas: `f-${x}` });
+  t2.tipos.forEach((t) => { t.descripcionBase = d(`B-${t.codigo}`); t.descripcionCreativa = d(`C-${t.codigo}`); });
   const r = responderComo(new Motor({ tipos: t2, preguntas, config, semilla: 1 }), 'ESI').resultado();
-  assert.equal(r.descripcionSubtipo, `${r.subtipo.principal === r.subtipo.funcionBase ? 'B' : 'C'}-${r.ganador.codigo}`);
+  assert.equal(r.descripcion.nombre, `${r.subtipo.principal === r.subtipo.funcionBase ? 'B' : 'C'}-${r.ganador.codigo}`);
+  assert.equal(r.descripcion.esencia, `e-${r.descripcion.nombre}`);
+});
+test('Sin descripción en el banco, el resultado no la trae', () => {
+  const t2 = structuredClone(tipos);
+  t2.tipos.forEach((t) => { t.descripcionBase = ''; t.descripcionCreativa = ''; });
+  assert.equal(responderComo(new Motor({ tipos: t2, preguntas, config, semilla: 1 }), 'ESI').resultado().descripcion, null);
 });
 
 // ================================================================ persistencia y casos límite
@@ -887,4 +894,37 @@ test('Erratas de Gemini corregidas en el banco (y en las fuentes, para que sobre
   assert.ok(op('E-ESI-05', 1).includes('cómodo improvisando sobre la marcha'));
   assert.ok(op('E-LIE-13', 0).startsWith('Proyecto una imagen seria'));
   assert.ok(op('E-SEE-13', 1).startsWith('Proyecto seguridad suave'));
+});
+
+// ================================================================ descripciones de resultado
+test('Importador de descripciones: limpia citas y jerga, valida el sufijo y detecta erratas', async () => {
+  const { analizarDescripciones, limpiarDescripcion } = await import('../tools/importar-descripciones.mjs');
+  const { construirModelo } = await import('../js/model.js');
+  const modelo = construirModelo(tipos);
+  const md = `#### 1. \`ILE-Ne\` — El Buscador (Subtipo Intuitivo: *El Inventor*)
+* **Tu esencia:** Eres una mente inquieta (\`Ne\`) con lógica (\`Ti\`) [1, 2]. Otra frase [4-6].
+* **Tu sello de subtipo (\`ILE-Ne\`):** Sello [5].
+* **Fortalezas y punto ciego:** Brillas; tu reto es el afecto (\`Fi\` vulnerable) [5, 7, 8].
+#### 2. \`ILE-Se\` — El Buscador (Subtipo X: *Y*)
+* **Tu esencia:** a`;
+  const { variantes, avisos } = analizarDescripciones(md, modelo);
+  assert.equal(variantes.length, 1);
+  assert.match(avisos.join('|'), /ILE-Se/);
+  const v = variantes[0];
+  assert.equal(v.rol, 'base');
+  assert.equal(v.descripcion.nombre, 'El Inventor');
+  assert.equal(v.descripcion.esencia, 'Eres una mente inquieta con lógica. Otra frase.');
+  assert.equal(v.descripcion.fortalezas, 'Brillas; tu reto es el afecto.');
+  assert.equal(limpiarDescripcion('uno  dos [3]'), 'uno dos');
+});
+test('Interfaz limpia: las 32 descripciones están completas y sin jerga ni citas', () => {
+  const jerga = /`|\[\d|\bPoLR\b|\bEgo\b|\bCuadra\b|\bquadra\b|\btemperamento\b|\b(?:Base|Creativa|Sugestiva|Vulnerable)\b|\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b(?!\s*[a-záéíóú])|vulnerable|\(/;
+  const reales = tipos.tipos.filter((t) => t.descripcionBase && t.descripcionBase.esencia);
+  assert.equal(reales.length, 16);
+  for (const t of reales) for (const d of [t.descripcionBase, t.descripcionCreativa]) {
+    for (const k of ['nombre', 'esencia', 'sello', 'fortalezas']) {
+      assert.ok(d[k] && d[k].length > 10 || k === 'nombre' && d[k], `${t.codigo} ${k} vacío`);
+      assert.ok(!jerga.test(d[k]), `${t.codigo} ${k}: «${d[k].slice(0, 80)}»`);
+    }
+  }
 });

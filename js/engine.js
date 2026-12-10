@@ -485,7 +485,7 @@ export class Motor {
       this._subtipo(i).opciones.forEach((o) => out.push({
         codigo: o.codigo, tipo: t.codigo, jung: t.jung, apodo: t.apodo, quadra: t.quadra, funcion: o.funcion, rol: o.rol,
         probTipo: p[i], probSubtipo: o.prob, prob: p[i] * o.prob,
-        descripcion: o.rol === 'base' ? t.descripcionBase : t.descripcionCreativa,
+        descripcion: (o.rol === 'base' ? t.descripcionBase : t.descripcionCreativa) || null,
       }));
     });
     return out.sort((a, b) => b.prob - a.prob || (a.codigo < b.codigo ? -1 : 1));
@@ -520,7 +520,7 @@ export class Motor {
     const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
       ganador: { ...g, codigoSubtipo: ganadora.codigo },
-      descripcionSubtipo: ganadora.descripcion || '',
+      descripcion: ganadora.descripcion || null,
       subtipo: st, variantes, top, mejorVariante: variantes[0],
       otros: Math.max(0, 1 - top.reduce((s, x) => s + x.prob, 0)),
       confianza, preguntas: this.n, motivoFin: this.motivoFin, ruta: this.ruta,

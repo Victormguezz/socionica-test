@@ -33,7 +33,7 @@ El subtipo se reparte entre las dos partes: la Parte 1 da una pista (vector de e
 | `js/model.js` | Modelo A derivado de (base, creativa): posiciones, dimensión, anillo, dicotomías, notación Jung, tipo espejo. |
 | `js/schema.js` | Validador del banco de preguntas. |
 | `js/avatars.js`, `js/share.js` | Personajes y tarjeta/texto compartible. |
-| `data/tipos.json` | Los 16 sociotipos (base, creativa, quadra, apodo, descripciones por subtipo, rasgos opcionales). |
+| `data/tipos.json` | Los 16 sociotipos (base, creativa, quadra, apodo, descripcionBase y descripcionCreativa = {nombre, esencia, sello, fortalezas}, rasgos). |
 | `data/config.json` | Todos los parámetros del algoritmo. |
 | `data/preguntas.json` | Banco de preguntas (generales reales + divisiones especiales de relleno). |
 | `assets/avatars/` | 48 WebP de 456×480: `ILE-1.webp`, `ILE-2.webp`, `ILE-3.webp`… (tres personajes por sociotipo). |
@@ -158,7 +158,7 @@ Cada sociotipo tiene **tres personajes** (`<TIPO>-1/2/3.webp`: 1 = abajo a la iz
 
 - `config.json › posiciones`: dimensión, anillo y valoración por posición (de tu especificación).
 - `config.json › pesosPosicion`, `pesoEspecial`, `multiplicadores` y umbrales: parámetros del algoritmo, no teoría; ajústalos con datos reales.
-- `tipos.json`: los `apodo` son provisionales; `descripcionBase`, `descripcionCreativa` y `rasgos` (Reinin) están vacíos.
+- `tipos.json`: apodos y descripciones (32 variantes) importados de Gemini con `npm run descripciones -- docs/fuentes-gemini/descripciones-<cuadra>.md` (limpia citas y jerga y avisa de cada cambio; idempotente). Los `rasgos` de Reinin son los del director.
 
 ## Despliegue
 

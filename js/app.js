@@ -157,6 +157,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- resultado ----------
+/** Tarjeta con la descripción de la variante ganadora (nombre del subtipo + tres párrafos). Vacía si el banco no la trae. */
+function descripcion(d) {
+  if (!d || !d.esencia) return '';
+  const p = (t, x) => (x ? `<h3>${t}</h3><p>${esc(x)}</p>` : '');
+  return `<section class="tarjeta bloque desc"><h2>${esc(d.nombre)}</h2>${p('Tu esencia', d.esencia)}${p('Tu sello', d.sello)}${p('Fortalezas y punto ciego', d.fortalezas)}</section>`;
+}
+
 function camino(r) {
   const [h1, h2] = r.trayectoria.hitos;
   const nom = (t) => `${t.codigoSubtipo} (${t.jung})`;
@@ -209,7 +216,7 @@ function resultado() {
     </header>
     </div>
     <div class="res-der">
-    ${r.descripcionSubtipo ? `<section class="tarjeta bloque"><h2>Qué significa ser ${g.codigoSubtipo}</h2><p>${esc(r.descripcionSubtipo)}</p></section>` : ''}
+    ${descripcion(r.descripcion)}
     ${r.espejo?.aviso ? `<p class="aviso">${esc(r.espejo.aviso)}</p>` : ''}
     <section class="tarjeta bloque"><h2>Cómo llegamos aquí</h2><ol class="camino">${camino(r).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>
     <section class="tarjeta bloque"><h2>Tus variantes más probables</h2>
