@@ -6,67 +6,65 @@
 <title>Maqueta A · Teatro</title>
 <link rel="stylesheet" href="base.css">
 <style>
-body { background: #14102B; color: #F7F4FF; }
+body { background: #0F1020; color: #F4F3FB; }
 h1, h2 { font-weight: 800; letter-spacing: -.02em; line-height: .96; }
-.boton { border: 0; border-radius: 14px; padding: 16px 30px; font-weight: 800; font-size: 1.1rem; color: #1A1330; background: #FFD84D;
-  box-shadow: 0 5px 0 #B58A00; transition: transform .12s, box-shadow .12s; }
-.boton:active { transform: translateY(4px); box-shadow: 0 1px 0 #B58A00; }
-.boton.sec { background: transparent; color: #F7F4FF; box-shadow: inset 0 0 0 2px #F7F4FF55; }
+.boton { border: 0; border-radius: 14px; padding: 16px 30px; font-weight: 800; font-size: 1.1rem; color: #1A1530; background: #F6D84A;
+  box-shadow: 0 5px 0 #A8841A; transition: transform .12s, box-shadow .12s; }
+.boton:active { transform: translateY(4px); box-shadow: 0 1px 0 #A8841A; }
+.boton.sec { background: transparent; color: #F4F3FB; box-shadow: inset 0 0 0 2px #F4F3FB55; }
 .pagina { max-width: 560px; margin: 0 auto; }
 
 /* ---------- Portada ---------- */
-.marquesina { position: relative; margin: 18px 14px 0; padding: 36px 20px 28px; border-radius: 20px; background: #241B4D; text-align: center; }
+.marquesina { position: relative; margin: 18px 14px 0; padding: 36px 20px 28px; border-radius: 20px; background: #1E2040; text-align: center; }
 .marquesina::before { content: ""; position: absolute; inset: 0; padding: 9px; border-radius: 20px;
   background: radial-gradient(circle, #FFE08A 0 2.6px, transparent 3.6px) 0 0 / 19px 19px;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .marquesina h1 { font-size: clamp(2.6rem, 12.5vw, 4.4rem); }
-.marquesina p { margin: 14px auto 0; max-width: 28ch; color: #D6CFF5; }
+.marquesina p { margin: 14px auto 0; max-width: 28ch; color: #CFD1EC; }
 .telones { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; }
-.telon { --c: #888; position: relative; display: grid; gap: 10px; justify-items: center; align-content: start; padding: 34px 6px 16px;
-  background: repeating-linear-gradient(90deg, var(--c) 0 13px, color-mix(in srgb, var(--c) 72%, #000) 13px 21px); }
-.telon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: color-mix(in srgb, var(--c) 60%, #000);
-  -webkit-mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x; mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x;
-  height: 24px; background: color-mix(in srgb, var(--c) 55%, #000); }
-.telon .pj { width: 100%; max-width: 76px; border: 3px solid #fff; font-size: 1rem; }
-.etiquetas { display: grid; grid-template-columns: repeat(4, 1fr); background: #0E0A20; }
+.telon { position: relative; display: grid; gap: 8px; justify-items: center; align-content: start; padding: 34px 7px 14px;
+  background: repeating-linear-gradient(90deg, var(--q) 0 13px, color-mix(in srgb, var(--q) 74%, #000) 13px 21px); }
+.telon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24px; background: color-mix(in srgb, var(--q) 55%, #000);
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x; mask: radial-gradient(circle at 50% 0, #000 0 11px, transparent 12px) 0 0 / 22px 22px repeat-x; }
+.telon .busto { width: 100%; box-shadow: 0 0 0 3px #fff; }
+.etiquetas { display: grid; grid-template-columns: repeat(4, 1fr); background: #090A16; }
 .etiquetas span { text-align: center; padding: 10px 0 12px; font-weight: 700; font-size: .92rem; }
 .proscenio { text-align: center; padding: 28px 18px 8px; display: grid; justify-items: center; gap: 18px; }
 .datos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; margin: 0; list-style: none; }
-.datos li { padding: 5px 13px; border-radius: 99px; background: #2B2158; font-size: .88rem; }
+.datos li { padding: 5px 13px; border-radius: 99px; background: #25284D; font-size: .88rem; }
 
 /* ---------- Resultado ---------- */
-.escena { --q: var(--gamma); position: relative; height: min(118vw, 560px); overflow: hidden; margin-top: 46px;
-  background: radial-gradient(62% 60% at 50% 40%, rgba(255, 240, 190, .5), transparent 72%), #1C1540; }
-.escena::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(#2E2262, #120D26); }
-.foco { position: absolute; left: 50%; top: -6%; width: 78%; height: 100%; transform: translateX(-50%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-  background: linear-gradient(rgba(255, 244, 200, .38), rgba(255, 244, 200, .04)); }
-.protagonista { position: absolute; z-index: 2; left: 50%; bottom: 14%; width: min(58vw, 290px); transform: translateX(-50%); font-size: 2.4rem;
-  border: 6px solid var(--q); box-shadow: 0 0 0 6px #fff3, 0 24px 40px #0008; animation: aparece 1.1s 1.3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.escena { position: relative; height: min(104vw, 500px); overflow: hidden; margin-top: 46px; background: radial-gradient(70% 60% at 50% 30%, #2A2D5C, #0F1020); }
+.foco { position: absolute; left: 50%; top: 0; width: 120%; height: 100%; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(255, 246, 210, .30), rgba(255, 246, 210, .03)); }
+.tarima { position: absolute; z-index: 2; left: 4%; right: 4%; bottom: 0; padding: 16px 8px 0; border-radius: 26px 26px 0 0; background: var(--qt); box-shadow: 0 -6px 0 var(--q); }
 .cortina { position: absolute; z-index: 4; top: 0; bottom: 0; width: 51%;
-  background: repeating-linear-gradient(90deg, var(--q) 0 18px, color-mix(in srgb, var(--q) 70%, #000) 18px 30px); }
+  background: repeating-linear-gradient(90deg, var(--q) 0 18px, color-mix(in srgb, var(--q) 72%, #000) 18px 30px); }
 .cortina.i { left: 0; animation: abrirI 1.5s .5s cubic-bezier(.7, 0, .2, 1) forwards; }
 .cortina.d { right: 0; animation: abrirD 1.5s .5s cubic-bezier(.7, 0, .2, 1) forwards; }
 @keyframes abrirI { to { transform: translateX(-102%); } }
 @keyframes abrirD { to { transform: translateX(102%); } }
-@keyframes aparece { from { opacity: 0; transform: translate(-50%, 18%) scale(.7); } to { opacity: 1; transform: translateX(-50%); } }
-.escena.sin-anim .cortina { display: none; } .escena.sin-anim .protagonista { animation: none; }
+.tarima .trio { animation: sube 1s 1.5s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes sube { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
 
 .titular { padding: 26px 18px 0; text-align: center; }
-.titular h2 { font-size: clamp(3rem, 15vw, 5rem); }
+.titular h2 { font-size: clamp(3.1rem, 15vw, 5rem); }
+.titular .jung { display: inline-block; margin-left: .35em; padding: .08em .4em; border-radius: 12px; background: var(--q); color: #fff; font-size: .38em; vertical-align: .62em; letter-spacing: 0; }
 .titular .apodo { font-size: 1.5rem; font-weight: 600; margin-top: 8px; }
-.titular .quadra { display: inline-block; margin-top: 14px; padding: 5px 16px; border-radius: 99px; background: var(--gamma); color: #08281A; font-weight: 800; }
+.titular .quadra { display: inline-block; margin-top: 14px; padding: 5px 16px; border-radius: 99px; background: var(--q); color: #fff; font-weight: 800; }
 .bloque { margin: 34px 18px 0; }
 .bloque h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 14px; }
-.bloque > p { color: #D6CFF5; max-width: 60ch; }
-.cartel { display: grid; grid-template-columns: 6.5rem 1fr 3rem; gap: 12px; align-items: center; margin: 10px 0; font-weight: 700; }
-.cartel .barra { height: 22px; border-radius: 6px; background: #2B2158; overflow: hidden; }
-.cartel .barra i { display: block; height: 100%; background: var(--c); }
+.bloque > p { color: #CFD1EC; max-width: 60ch; }
+.cartel { display: grid; grid-template-columns: 7.2rem 1fr 3rem; gap: 12px; align-items: center; margin: 12px 0; font-weight: 700; }
+.cartel small { display: block; font-weight: 500; color: #AEB1D8; font-size: .8rem; }
+.cartel .barra { height: 22px; border-radius: 6px; background: #25284D; overflow: hidden; }
+.cartel .barra i { display: block; height: 100%; background: var(--q); }
 .cartel b { text-align: right; }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 34px 18px 0; }
-details { margin: 34px 18px 0; border-radius: 14px; background: #241B4D; padding: 16px 18px; }
+details { margin: 34px 18px 0; border-radius: 14px; background: #1E2040; padding: 16px 18px; }
 summary { font-weight: 800; font-size: 1.15rem; cursor: pointer; }
 .funciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; font-size: .92rem; }
-.funciones div { padding: 10px 12px; border-radius: 10px; background: #14102B; }
+.funciones div { padding: 10px 12px; border-radius: 10px; background: #0F1020; }
 .funciones b { font-size: 1.1rem; }
 </style>
 </head>
@@ -90,41 +88,43 @@ summary { font-weight: 800; font-size: 1.15rem; cursor: pointer; }
   </div>
   <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
 
-  <!-- ===== RESULTADO ===== -->
-  <section class="escena" id="escena" aria-label="Revelado del resultado">
-    <div class="foco"></div>
-    <i data-pj="ESI" class="protagonista"></i>
-    <div class="cortina i"></div><div class="cortina d"></div>
-  </section>
-  <div class="titular">
-    <h2>ESI-Fi</h2>
-    <p class="apodo">El Guardián Ético</p>
-    <span class="quadra">Quadra Gamma</span>
-  </div>
-  <section class="bloque">
-    <h3>Qué significa ser ESI con Fi como función base</h3>
-    <p>Aquí va la descripción específica del subtipo (campo <code>descripcionBase</code>). Texto de relleno: se sustituye por el que valides tú.</p>
-  </section>
-  <section class="bloque" style="--c: var(--gamma)">
-    <h3>Tus variantes más probables</h3>
-    <div class="cartel"><span>ESI-Fi</span><div class="barra"><i style="width:74%"></i></div><b>74%</b></div>
-    <div class="cartel"><span>SEE-Fi</span><div class="barra"><i style="width:19%"></i></div><b>19%</b></div>
-    <div class="cartel"><span>SEI</span><div class="barra"><i style="width:7%"></i></div><b>7%</b></div>
-  </section>
-  <div class="acciones">
-    <button class="boton">Descargar mi carta</button>
-    <button class="boton sec">Compartir</button>
-    <button class="boton sec" id="repetir">Ver el revelado otra vez</button>
-  </div>
-  <details>
-    <summary>Modelo A y dimensionalidad</summary>
-    <div class="funciones">
-      <div><b>Fi</b> · Base · 4D</div><div><b>Se</b> · Creativa · 3D</div>
-      <div><b>Ti</b> · Rol · 2D</div><div><b>Ne</b> · Vulnerable · 1D</div>
-      <div><b>Fe</b> · Sugestiva · 1D</div><div><b>Si</b> · Movilizadora · 2D</div>
-      <div><b>Te</b> · Ignorante · 3D</div><div><b>Ni</b> · Demostrativa · 4D</div>
+  <!-- ===== RESULTADO (ejemplo: ESI-Fi, quadra Gamma) ===== -->
+  <section class="q-gamma">
+    <div class="escena" id="escena" aria-label="Revelado del resultado">
+      <div class="foco"></div>
+      <div class="tarima placa"><div data-trio="ESI"></div></div>
+      <div class="cortina i"></div><div class="cortina d"></div>
     </div>
-  </details>
+    <div class="titular">
+      <h2>ESI-Fi<span class="jung">ISFj</span></h2>
+      <p class="apodo">El Guardián Ético</p>
+      <span class="quadra">Quadra Gamma</span>
+    </div>
+    <section class="bloque">
+      <h3>Qué significa ser ESI-Fi</h3>
+      <p>Aquí va la descripción específica del subtipo (campo <code>descripcionBase</code>). Texto de relleno: se sustituye por el que valides tú.</p>
+    </section>
+    <section class="bloque">
+      <h3>Tus variantes más probables</h3>
+      <div class="cartel"><span>ESI-Fi<small>ISFj</small></span><div class="barra"><i style="width:74%"></i></div><b>74%</b></div>
+      <div class="cartel"><span>SEE-Fi<small>ESFp</small></span><div class="barra"><i style="width:19%"></i></div><b>19%</b></div>
+      <div class="cartel"><span>SEI-Si<small>ISFp</small></span><div class="barra"><i style="width:7%"></i></div><b>7%</b></div>
+    </section>
+    <div class="acciones">
+      <button class="boton">Descargar mi resultado</button>
+      <button class="boton sec">Compartir</button>
+      <button class="boton sec" id="repetir">Ver el revelado otra vez</button>
+    </div>
+    <details>
+      <summary>Modelo A y dimensionalidad</summary>
+      <div class="funciones">
+        <div><b>Fi</b> · Base · 4D</div><div><b>Se</b> · Creativa · 3D</div>
+        <div><b>Ti</b> · Rol · 2D</div><div><b>Ne</b> · Vulnerable · 1D</div>
+        <div><b>Fe</b> · Sugestiva · 1D</div><div><b>Si</b> · Movilizadora · 2D</div>
+        <div><b>Te</b> · Ignorante · 3D</div><div><b>Ni</b> · Demostrativa · 4D</div>
+      </div>
+    </details>
+  </section>
   <p class="credito">Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.</p>
 </div>
 <script type="module">

@@ -1,5 +1,5 @@
+@import url("quadras.css");
 :root {
-  --alpha: #f2a900; --beta: #e5484d; --gamma: #2fa36b; --delta: #3e63dd;
   --bg: #f7f4ee; --superficie: #ffffff; --texto: #1d1b2a; --suave: #5d5a6e; --borde: #e3ded3;
   --acento: #5b4bdb; --acento-texto: #ffffff; --sombra: 0 10px 40px -12px rgba(40, 30, 90, .25);
   --radio: 22px;
@@ -141,3 +141,9 @@ h1, h2 { font-family: var(--titulo); line-height: 1.12; margin: 0; letter-spacin
 .pos .nm { grid-area: nm; font-size: .85rem; } .pos .dm { grid-area: dm; font-size: .75rem; color: var(--suave); }
 .pos .ob { grid-area: ob; font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--suave); }
 @media (max-width: 420px) { .modelo { grid-template-columns: 1fr; } }
+
+/* Trío de personajes del tipo (PNG con fondo blanco: se funden con multiply sobre el tinte de la quadra) */
+.trio-av { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; max-width: 440px; margin: 0 auto 16px; padding: 14px 8px 0; border-radius: 22px; background: radial-gradient(90% 80% at 50% 100%, #fff, var(--qt)); isolation: isolate; }
+.trio-av img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.trio-av img.falta { visibility: hidden; }
+.heroe .jung { display: inline-block; margin-left: .4em; padding: .1em .45em; border-radius: 10px; background: var(--q); color: #fff; font-family: var(--fuente); font-size: .4em; font-weight: 700; vertical-align: .55em; }

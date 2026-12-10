@@ -1,1 +1,3 @@
-Coloca aquí ILE.png, SEI.png, ESE.png, LII.png, EIE.png, LSI.png, SLE.png, IEI.png, SEE.png, ILI.png, LIE.png, ESI.png, IEE.png, SLI.png, LSE.png, EII.png (cuadradas, >= 440 px). Si falta alguna, la web muestra un marcador con el código.
+Tres personajes por sociotipo: <TIPO>-1.png, <TIPO>-2.png, <TIPO>-3.png (48 en total, 228x240, fondo blanco).
+Se generan con `npm run avatares` a partir de assets/fuentes/*.jpg (ilustraciones de @binkybee_art). No los edites a mano:
+si hay que corregir un recorte usa tools/avatares-ajustes.json. cajas.json documenta de dónde sale cada uno.

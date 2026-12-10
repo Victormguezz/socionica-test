@@ -14,7 +14,10 @@ Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo 
 | `data/tipos.json` | Los 16 sociotipos (base, creativa, quadra, apodo, descripciones por subtipo, rasgos opcionales). |
 | `data/config.json` | Todos los parámetros del algoritmo. |
 | `data/preguntas.json` | **Banco de preguntas (a rellenar).** |
-| `assets/avatars/` | `ILE.png`, `ESI.png`… (uno por sociotipo). Si falta, se muestra un marcador. |
+| `assets/avatars/` | 48 PNG: `ILE-1.png`, `ILE-2.png`, `ILE-3.png`… (tres personajes por sociotipo, recortados de `assets/fuentes/`). |
+| `assets/fuentes/` | Las 4 hojas originales (una por quadra) de @binkybee_art. No se publican. |
+| `css/quadras.css` | Paleta de las 4 quadras, muestreada del propio arte. |
+| `maquetas/` | Tres direcciones de diseño (Teatro, Tablero, Carta) con datos de ejemplo. |
 | `tests/`, `tools/` | Pruebas, validador y simulador. |
 
 ## Uso
@@ -24,6 +27,8 @@ npm start            # servidor en http://localhost:8080  (añade ?debug para ve
 npm test             # pruebas del motor y del modelo
 npm run validar      # valida data/preguntas.json
 npm run simular      # simula respondientes y calibra el Softmax (usa el banco real si tiene preguntas)
+npm run demo         # demo local con banco sintético (127.0.0.1:8080); incluye /maquetas/
+npm run avatares     # vuelve a recortar los 48 personajes de assets/fuentes/ (requiere ffmpeg)
 ```
 
 No abras `index.html` con doble clic: el navegador bloquea la carga de los JSON; usa un servidor.
@@ -40,7 +45,7 @@ Total: 32–39 preguntas por la Ruta A, 30–34 por la B; nunca más de 40.
 
 ### Salida
 
-Variante principal `<TIM>-<función>` (p. ej. `ESI-Fi`), ranking de las **32 variantes** (`P(tipo)·P(subtipo|tipo)`), desglose del Modelo A con el nivel observado por elemento, dicotomías clave y aviso de espejo.
+Variante principal `<TIM>-<función>` (p. ej. `ESI-Fi`) **acompañada siempre de su notación Jung** (`ISFj`); nunca se muestra el sociotipo a secas. La notación se deriva del modelo (E/I, N/S, T/F en mayúscula y j/p en minúscula) y se puede sobrescribir con un campo `jung` en `data/tipos.json`. Ranking de las **32 variantes** (`P(tipo)·P(subtipo|tipo)`), desglose del Modelo A con el nivel observado por elemento, dicotomías clave y aviso de espejo.
 
 ## Formato de `data/preguntas.json`
 
@@ -110,6 +115,10 @@ Variante principal `<TIM>-<función>` (p. ej. `ESI-Fi`), ranking de las **32 var
 - `config.json › posiciones`: dimensión, anillo y valoración por posición (tomados de tu especificación).
 - `config.json › pesosPosicion`, `multiplicadores`, umbrales y `actitudEsperada`: parámetros del algoritmo, no teoría; ajústalos con datos reales.
 - `tipos.json`: los `apodo` son provisionales; `descripcionBase`, `descripcionCreativa` y `rasgos` (Reinin) están vacíos.
+
+## Avatares
+
+Cada sociotipo tiene **tres personajes** (`<TIPO>-1/2/3.png`), recortados de las cuatro hojas de `assets/fuentes/` con `npm run avatares` (detecta a cada personaje, descarta los rótulos y los centra en un lienzo común). Los PNG **conservan el fondo blanco**: hay prendas blancas y la sombra del suelo es parte del dibujo, así que en la web se funden sobre fondos claros (`mix-blend-mode: multiply`) o van sobre una placa clara. Si llegan hojas de mayor resolución, sustituye los JPG (y, si cambian de tamaño, `HOJAS` en `tools/recortar-avatares.mjs`) y vuelve a ejecutar el script; añade `--contacto /tmp/contacto.png` para revisar los 48 de un vistazo. Ajustes manuales por personaje en `tools/avatares-ajustes.json`.
 
 ## Despliegue
 

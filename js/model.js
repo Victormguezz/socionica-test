@@ -42,8 +42,11 @@ export function construirModelo(datosTipos, posAttr = POSICIONES_DEFECTO) {
     const posDeIme = {};
     const nivelDeIme = {};
     pos.forEach((f, i) => { posDeIme[f] = i + 1; nivelDeIme[f] = nivelDeDim(posAttr[i].dim); });
+    // Notación Jung del sociotipo (p. ej. ESI = ISFj): E/I, N/S, T/F en mayúscula y j/p (racional/irracional) en minúscula.
+    // Se deriva de la estructura; un campo `jung` en tipos.json la sobrescribe si el director prefiere otra.
+    const jung = t.jung ?? (dic[0] + dic[1] + dic[2] + dic[3].toLowerCase());
     return {
-      ...t, posiciones: pos, dic, temperamento: dic[0] + dic[3], posDeIme, nivelDeIme,
+      ...t, jung, posiciones: pos, dic, temperamento: dic[0] + dic[3], posDeIme, nivelDeIme,
       ego: [pos[0], pos[1]], polr: pos[3], rasgos: t.rasgos || {},
     };
   });

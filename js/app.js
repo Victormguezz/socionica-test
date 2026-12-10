@@ -6,6 +6,7 @@ const $app = document.getElementById('app');
 const $debug = document.getElementById('debug');
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const COLOR_QUADRA = { Alpha: 'var(--alpha)', Beta: 'var(--beta)', Gamma: 'var(--gamma)', Delta: 'var(--delta)' };
+const TINTE_QUADRA = { Alpha: 'var(--alpha-tint)', Beta: 'var(--beta-tint)', Gamma: 'var(--gamma-tint)', Delta: 'var(--delta-tint)' };
 const NOMBRE_ETAPA = { general: 'Panorama general', filtro: 'Primer filtro', falsacion: 'Contrastando', desempate: 'Desempate', subtipo: 'Afinando tu subtipo' };
 const LIKERT = ['Totalmente en desacuerdo', 'En desacuerdo', 'Neutral', 'De acuerdo', 'Totalmente de acuerdo'];
 const CREDITOS = 'Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.';
@@ -131,8 +132,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- resultado ----------
-function avatarHTML(cod) {
-  return `<div class="avatar"><img src="assets/avatars/${cod}.png" alt="Ilustración del sociotipo ${cod}" width="220" height="220" decoding="async"></div>`;
+function avatarHTML(cod) { // los 3 personajes del sociotipo: assets/avatars/<TIPO>-<1|2|3>.png
+  return `<div class="trio-av">${[1, 2, 3].map((v) => `<img src="assets/avatars/${cod}-${v}.png" alt="Personaje ${v} del sociotipo ${cod}" width="228" height="240" decoding="async">`).join('')}</div>`;
 }
 function resultado() {
   const r = motor.resultado();
@@ -142,7 +143,7 @@ function resultado() {
   const [s1, s2] = sub.opciones;
   const filas = r.top.map((t, i) => `
     <div class="fila ${i === 0 ? 'dest' : ''}" style="--c:${COLOR_QUADRA[t.quadra]}">
-      <div class="nom">${t.codigo}<small>${esc(t.apodo)}</small></div>
+      <div class="nom">${t.codigo}<small>${esc(t.jung)}, ${esc(t.apodo)}</small></div>
       <div class="barrita"><i data-w="${t.prob * 100}"></i></div><b>${pct(t.prob)}</b></div>`).join('')
     + (r.otros >= 0.005 ? `<div class="fila"><div class="nom">Otros tipos</div><div class="barrita"><i data-w="${r.otros * 100}" style="--c:var(--suave)"></i></div><b>${pct(r.otros)}</b></div>` : '');
   const imeMax = Math.max(1e-9, ...Object.values(r.ime).map(Math.abs));
@@ -153,10 +154,10 @@ function resultado() {
   const conf = { alta: 'Confianza alta', media: 'Confianza media', baja: 'Confianza baja: tu perfil está repartido entre varios tipos' }[r.confianza];
 
   montar(`
-    <div class="tarjeta heroe" style="--q:${q}">
+    <div class="tarjeta heroe" style="--q:${q};--qt:${TINTE_QUADRA[g.quadra]}">
       ${avatarHTML(g.codigo)}
       <span class="insignia">Quadra ${esc(g.quadra)}</span>
-      <h1>${g.codigoSubtipo} — ${esc(g.apodo)}<small>${esc(g.codigo)} · subtipo de función ${sub.principal === sub.funcionBase ? 'Base' : 'Creativa'} (${sub.principal})</small></h1>
+      <h1>${g.codigoSubtipo}<span class="jung">${esc(g.jung)}</span><small>${esc(g.apodo)}. Subtipo de función ${sub.principal === sub.funcionBase ? 'Base' : 'Creativa'} (${sub.principal})</small></h1>
       <p class="confianza">${conf} · ${r.preguntas} preguntas</p>
       ${r.descripcionSubtipo ? `<p class="desc">${esc(r.descripcionSubtipo)}</p>` : ''}
     </div>
@@ -181,11 +182,10 @@ function resultado() {
     <div class="cta"><button class="btn" id="copiar" type="button">Copiar mi resultado</button><button class="btn sec" id="json" type="button">Descargar mis respuestas</button><button class="btn sec" id="otra" type="button">Repetir el test</button></div>
     <footer class="pie">${CREDITOS}</footer>`, 'resultado');
 
-  const img = $app.querySelector('.avatar img');
-  img.addEventListener('error', () => { img.parentElement.innerHTML = `<span class="ph" aria-label="Ilustración pendiente">${g.codigo}</span>`; }, { once: true });
+  $app.querySelectorAll('.trio-av img').forEach((im) => im.addEventListener('error', () => im.classList.add('falta'), { once: true }));
   requestAnimationFrame(() => requestAnimationFrame(() => $app.querySelectorAll('[data-w]').forEach((el) => { el.style.width = `${el.dataset.w}%`; })));
 
-  const texto = `Mi resultado en el Test de Sociónica: ${g.codigoSubtipo} — ${g.apodo}. ` + r.top.map((t) => `${pct(t.prob)} ${t.codigo}`).join(' / ');
+  const texto = `Mi resultado en el Test de Sociónica: ${g.codigoSubtipo} (${g.jung}), ${g.apodo}. ` + r.top.map((t) => `${pct(t.prob)} ${t.codigo}`).join(' / ');
   document.getElementById('copiar').onclick = async (e) => {
     try { await navigator.clipboard.writeText(texto); e.target.textContent = '¡Copiado!'; } catch { prompt('Copia tu resultado:', texto); }
   };

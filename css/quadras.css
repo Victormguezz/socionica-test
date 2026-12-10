@@ -1,0 +1,13 @@
+/* Paleta de las 4 quadras, muestreada de las ilustraciones de @binkybee_art (assets/fuentes/).
+   Alpha dorado · Beta rojo · Gamma azul-violeta · Delta verde azulado.
+   --q: color principal · --qd: tono profundo (texto/bordes sobre claro) · --qt: tinte claro (fondos). */
+:root {
+  --alpha: #EAC636; --alpha-deep: #A8671A; --alpha-tint: #FBF1C8;
+  --beta:  #C64242; --beta-deep:  #8A2A2A; --beta-tint:  #F7DADA;
+  --gamma: #5A66A2; --gamma-deep: #36427E; --gamma-tint: #DFE3F4;
+  --delta: #3DAA8E; --delta-deep: #1E664E; --delta-tint: #D6F0E8;
+}
+.q-alpha { --q: var(--alpha); --qd: var(--alpha-deep); --qt: var(--alpha-tint); }
+.q-beta  { --q: var(--beta);  --qd: var(--beta-deep);  --qt: var(--beta-tint); }
+.q-gamma { --q: var(--gamma); --qd: var(--gamma-deep); --qt: var(--gamma-tint); }
+.q-delta { --q: var(--delta); --qd: var(--delta-deep); --qt: var(--delta-tint); }

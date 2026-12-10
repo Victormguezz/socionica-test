@@ -259,3 +259,26 @@ test('totalEstimado es coherente con la fase y nunca supera 40', () => {
     m.responder(q.tipo === 'likert' ? 4 : 0);
   }
 });
+
+// ---------------------------------------------------------------- notación Jung (ESI = ISFj)
+const JUNG = { ILE: 'ENTp', SEI: 'ISFp', ESE: 'ESFj', LII: 'INTj', EIE: 'ENFj', LSI: 'ISTj', SLE: 'ESTp', IEI: 'INFp',
+  SEE: 'ESFp', ILI: 'INTp', LIE: 'ENTj', ESI: 'ISFj', IEE: 'ENFp', SLI: 'ISTp', LSE: 'ESTj', EII: 'INFj' };
+test('Notación Jung: las 16 correspondencias derivadas coinciden con la tabla', () => {
+  for (const [c, j] of Object.entries(JUNG)) assert.equal(T(c).jung, j, c);
+  assert.equal(new Set(modelo.tipos.map((t) => t.jung)).size, 16);
+});
+test('Notación Jung: tipos.json puede sobrescribirla', () => {
+  const t2 = structuredClone(tipos);
+  t2.tipos.find((t) => t.codigo === 'ESI').jung = 'XXXx';
+  assert.equal(construirModelo(t2, config.posiciones).tipos[11].jung, 'XXXx');
+});
+test('El resultado expone subtipo y Jung en titular, ranking y avisos (nunca el tipo a secas)', () => {
+  const r = responderComo(nuevoMotor(), 'ESI').resultado();
+  assert.match(r.ganador.codigoSubtipo, /^ESI-(Fi|Se)$/);
+  assert.equal(r.ganador.jung, 'ISFj');
+  assert.equal(r.variantes.length, 32);
+  r.variantes.forEach((v) => { assert.match(v.codigo, /^[A-Z]{3}-[NSTF][ei]$/); assert.equal(v.jung, JUNG[v.tipo]); });
+  r.top.forEach((v) => assert.ok(v.jung && v.codigo.includes('-')));
+  const m = motorEnSubtipo(4, -3); // anti-espejo: ESI pasa a SEE
+  assert.match(m.espejo.aviso, /SEE-(Fi|Se) \(ESFp\).*ESI-(Fi|Se) \(ISFj\)/);
+});

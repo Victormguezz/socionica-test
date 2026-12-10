@@ -381,9 +381,11 @@ export class Motor {
     this.contradicciones[i]++;
     const nuevo = this.ranking()[0];
     info.cambiado = nuevo !== i;
+    // Los avisos nombran siempre la variante completa y su notación Jung, nunca el sociotipo a secas.
+    const etiqueta = (k) => `${this.modelo.tipos[k].codigo}-${this._subtipo(k).principal} (${this.modelo.tipos[k].jung})`;
     info.aviso = info.cambiado
-      ? `Tus respuestas Racional/Irracional respaldaban más a ${this.modelo.tipos[nuevo].codigo} (tipo espejo de ${t.codigo}).`
-      : `Tu subtipo creativo se parece al de ${t.espejo}, pero tus respuestas Racional/Irracional siguen respaldando a ${t.codigo}.`;
+      ? `Tus respuestas Racional/Irracional respaldaban más a ${etiqueta(nuevo)}, el tipo espejo de ${etiqueta(i)}.`
+      : `Tu subtipo creativo se parece al de ${etiqueta(this.modelo.indice[t.espejo])}, pero tus respuestas Racional/Irracional siguen respaldando a ${etiqueta(i)}.`;
   }
 
   // ---------- deshacer / persistencia ----------
@@ -433,7 +435,7 @@ export class Motor {
     const out = [];
     this.modelo.tipos.forEach((t, i) => {
       this._subtipo(i).opciones.forEach((o) => out.push({
-        codigo: o.codigo, tipo: t.codigo, apodo: t.apodo, quadra: t.quadra, funcion: o.funcion, rol: o.rol,
+        codigo: o.codigo, tipo: t.codigo, jung: t.jung, apodo: t.apodo, quadra: t.quadra, funcion: o.funcion, rol: o.rol,
         probTipo: p[i], probSubtipo: o.prob, prob: p[i] * o.prob,
         descripcion: o.rol === 'base' ? t.descripcionBase : t.descripcionCreativa,
       }));
@@ -475,7 +477,7 @@ export class Motor {
       espejo: this.espejo, contradicciones: this.contradicciones[rk[0]],
       desglose: this._desglose(rk[0]),
       ime: { ...this.ime },
-      todas: rk.map((i) => ({ codigo: this.modelo.tipos[i].codigo, prob: p[i], puntaje: this.puntajes[i] })),
+      todas: rk.map((i) => ({ codigo: this.modelo.tipos[i].codigo, jung: this.modelo.tipos[i].jung, prob: p[i], puntaje: this.puntajes[i] })),
     };
   }
 }

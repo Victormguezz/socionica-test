@@ -1,27 +1,34 @@
-// Rellena [data-q="Alpha|Beta|Gamma|Delta"] con los 4 personajes de la quadra y [data-pj="ESI"] con uno suelto.
-const QUADRAS = {
-  Alpha: { c: '#F5B301', tipos: ['ILE', 'SEI', 'ESE', 'LII'] },
-  Beta: { c: '#E5484D', tipos: ['EIE', 'LSI', 'SLE', 'IEI'] },
-  Gamma: { c: '#2FA36B', tipos: ['SEE', 'ILI', 'LIE', 'ESI'] },
-  Delta: { c: '#3E63DD', tipos: ['IEE', 'SLI', 'LSE', 'EII'] },
+// Carga las ilustraciones reales (assets/avatars/<TIPO>-<1|2|3>.png) en las maquetas.
+//  [data-q="Alpha"]    → los 4 sociotipos de la quadra, un busto cada uno (variante al azar)
+//  [data-trio="ESI"]   → los 3 personajes del sociotipo
+//  [data-uno="ESI"]    → un personaje de cuerpo entero (data-v="2" para elegir variante)
+export const TIPOS = {
+  Alpha: [['ILE', 'ENTp'], ['SEI', 'ISFp'], ['ESE', 'ESFj'], ['LII', 'INTj']],
+  Beta: [['EIE', 'ENFj'], ['LSI', 'ISTj'], ['SLE', 'ESTp'], ['IEI', 'INFp']],
+  Gamma: [['SEE', 'ESFp'], ['ILI', 'INTp'], ['LIE', 'ENTj'], ['ESI', 'ISFj']],
+  Delta: [['IEE', 'ENFp'], ['SLI', 'ISTp'], ['LSE', 'ESTj'], ['EII', 'INFj']],
 };
-const QUADRA_DE = Object.fromEntries(Object.entries(QUADRAS).flatMap(([q, v]) => v.tipos.map((t) => [t, q])));
+export const JUNG = Object.fromEntries(Object.values(TIPOS).flat());
+export const QUADRA_DE = Object.fromEntries(Object.entries(TIPOS).flatMap(([q, t]) => t.map(([c]) => [c, q])));
 
-export function personaje(codigo, extra = '') {
-  const el = document.createElement('i');
-  el.className = `pj ${extra}`.trim();
-  el.style.setProperty('--c', QUADRAS[QUADRA_DE[codigo]].c);
-  el.dataset.tipo = codigo;
-  el.innerHTML = `<b>${codigo}</b>`;
-  const img = new Image();
-  img.alt = '';
-  img.onload = () => { el.classList.add('con-img'); el.appendChild(img); };
-  img.src = `../assets/avatars/${codigo}.png`; // si no existe, se queda el marcador
-  return el;
+export function img(codigo, v) {
+  const i = new Image();
+  i.className = 'av';
+  i.alt = `Personaje ${v} de ${codigo}`;
+  i.width = 228; i.height = 240; i.decoding = 'async';
+  i.src = `../assets/avatars/${codigo}-${v}.png`;
+  return i;
 }
+const azar = () => 1 + Math.floor(Math.random() * 3);
+
 document.querySelectorAll('[data-q]').forEach((g) => {
-  const q = QUADRAS[g.dataset.q];
-  g.style.setProperty('--c', q.c);
-  q.tipos.forEach((t) => g.appendChild(personaje(t)));
+  g.classList.add(`q-${g.dataset.q.toLowerCase()}`);
+  TIPOS[g.dataset.q].forEach(([c]) => {
+    const b = document.createElement('div'); b.className = 'busto'; b.title = `${c} (${JUNG[c]})`;
+    b.appendChild(img(c, azar())); g.appendChild(b);
+  });
 });
-document.querySelectorAll('[data-pj]').forEach((h) => h.replaceWith(personaje(h.dataset.pj, h.className)));
+document.querySelectorAll('[data-trio]').forEach((t) => {
+  t.classList.add('trio'); [1, 2, 3].forEach((v) => t.appendChild(img(t.dataset.trio, v)));
+});
+document.querySelectorAll('[data-uno]').forEach((u) => u.appendChild(img(u.dataset.uno, u.dataset.v ?? azar())));
