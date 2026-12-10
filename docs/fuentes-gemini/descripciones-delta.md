@@ -40,12 +40,12 @@ Aquí tienes las **8 descripciones de resultado para la Cuadra Delta**, cerrando
 
 ---
 
-#### 7. `IEE-Ne` — El Psicólogo (Subtipo Intuitivo: *El Consejero*)
+#### 7. `IEE-Ne` — El Inspirador (Subtipo Intuitivo: *El Consejero*)
 * **Tu esencia:** Eres curiosidad incansable por el potencial humano y las posibilidades nuevas (`Ne` + `Fi`) [36, 37]. Captas de un vistazo las motivaciones, talentos ocultos y salidas creativas que otras personas no alcanzan a ver en sí mismas, resolviendo problemas personales mediante la improvisación espontánea [36, 38, 39].
 * **Tu sello de subtipo (`IEE-Ne`):** En tu variante más intuitiva, proyectas un aire algo soñador, cambiante, gentil y atento [40, 41]. Oscilas entre momentos de apatía o timidez y ráfagas de gran entusiasmo, ocultando tus heridas privadas bajo una máscara de despreocupación; escuchas con tacto los dilemas de los demás para encontrarles salidas ingeniosas, aunque si atacan tus emociones puedes responder con fuerte presión psicológica [42, 43].
 * **Fortalezas y punto ciego:** Tienes un don natural para aconsejar con tacto, conectar mundos distintos y abrir caminos donde parecía haber bloqueo [39, 44]; tu punto ciego está en la dispersión entre tantas opciones que dificulta rematar proyectos largos, y en el fastidio ante esquemas lógicos rígidos (`Ti` vulnerable) [45, 46].
 
-#### 8. `IEE-Fi` — El Psicólogo (Subtipo Ético: *El Improvisador*)
+#### 8. `IEE-Fi` — El Inspirador (Subtipo Ético: *El Improvisador*)
 * **Tu esencia:** Combinas una mente ágil llena de ideas originales (`Ne`) con una calidez relacional directa que hace que la gente se sienta vista y bienvenida (`Fi`) [36, 37, 44]. Te mueves con soltura entre personas de todo tipo, manteniendo puentes cordiales incluso con antiguos colegas o exparejas [39].
 * **Tu sello de subtipo (`IEE-Fi`):** Aquí tu faceta ética sale al frente, volviéndote más extrovertido, teatral, impulsivo y con gran sentido del humor [41, 47]. Haces sentir en casa incluso a desconocidos, expresas admiración sin filtro y conviertes hasta los pequeños sucesos cotidianos en anécdotas o entretenimiento para animar al grupo [41, 42, 47].
 * **Fortalezas y punto ciego:** Eres un catalizador social cálido, carismático y lleno de inventiva [42, 44]; tu reto está en medir una franqueza directa que a veces puede resultar precipitada, sostener la constancia en tareas rutinarias y no dejarte agobiar por clasificaciones o reglas lógicas estrictas (`Ti` vulnerable) [42, 45, 46].

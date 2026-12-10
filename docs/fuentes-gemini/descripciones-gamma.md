@@ -40,12 +40,12 @@ Aquí tienes las **8 descripciones de resultado para la Cuadra Gamma**, siguiend
 
 ---
 
-#### 7. `ESI-Fi` — El Guardián (Subtipo Ético: *El Moralista*)
+#### 7. `ESI-Fi` — El Custodio (Subtipo Ético: *El Moralista*)
 * **Tu esencia:** Eres un referente de integridad ética (`Fi`) respaldado por una determinación práctica y protectora (`Se`) [31-33]. Distingues con nitidez lo justo de lo injusto y cuidas con lealtad inquebrantable a quienes han demostrado merecer tu confianza [32, 33].
 * **Tu sello de subtipo (`ESI-Fi`):** En tu variante más ética, causas una primera impresión dulce, modesta, cortés y considerada [34-36]. Sin embargo, sostienes un código interno sumamente exigente: observas en silencio, no cedes ante presiones para cambiar de opinión y, si alguien cruza tus principios, respondes con firmeza tajante [35-37].
 * **Fortalezas y punto ciego:** Confiabilidad, minuciosidad trabajadora y lealtad profunda [35, 36, 38]; tu desafío es evitar caer en juicios morales silenciosos demasiado severos [33, 35, 36] y manejar la incertidumbre abierta o las promesas sin garantías tangibles (`Ne` vulnerable) [39, 40].
 
-#### 8. `ESI-Se` — El Guardián (Subtipo Sensorial: *El Tradicionalista*)
+#### 8. `ESI-Se` — El Custodio (Subtipo Sensorial: *El Tradicionalista*)
 * **Tu esencia:** Combinas principios éticos firmes (`Fi`) con disciplina concreta y carácter en el terreno (`Se`), funcionando como un ancla de orden, respeto y responsabilidad frente al desorden [31, 32, 40].
 * **Tu sello de subtipo (`ESI-Se`):** Al adelantarse la sensación, proyectas una presencia más estricta, reservada, crítica y categórica desde el inicio [35, 37, 41]. Mantienes una distancia protectora —a veces con ironía o un tono cortante— para resguardar tu sensibilidad interna, y prefieres métodos probados y conservadores [35, 37, 41].
 * **Fortalezas y punto ciego:** Firmeza para marcar límites, sentido práctico concienzudo y entereza en las dificultades [35, 37, 38]; tu punto ciego es parecer distante o difícil de abordar al principio [35, 41] y desconfiar de escenarios hipotéticos ambiguos o cambios improvisados (`Ne` vulnerable) [39, 40].
