@@ -48,6 +48,20 @@ function hueco(a, b) {
   return Math.hypot(dx, dy);
 }
 
+/** Archivo suelto de un personaje (assets/fuentes/personajes/<TIPO>-<n>.png|jpg|webp), si existe. */
+function personajeSuelto(id) {
+  for (const ext of ['png', 'jpg', 'jpeg', 'webp']) { const f = join(raiz, 'assets/fuentes/personajes', `${id}.${ext}`); if (existsSync(f)) return f; }
+  return null;
+}
+/** Caja de píxeles «de dibujo» (por debajo del umbral de gris, sobre fondo blanco) de un archivo suelto. */
+function cajaDeDibujo(archivo) {
+  const { W, H } = dimensiones(archivo);
+  const gris = ffmpeg(['-i', archivo, '-filter_complex', `[0:v]format=rgba[a];color=white:s=${W}x${H}[bg];[bg][a]overlay=shortest=1:format=auto,format=gray`, '-frames:v', '1', '-f', 'rawvideo', '-']);
+  let x0 = Infinity; let y0 = Infinity; let x1 = -1; let y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (gris[y * W + x] < UMBRAL) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { W, H, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
 function detectar(tipo) {
   const archivo = join(raiz, 'assets/fuentes/tipos', `${tipo}.jpg`);
   const { W, H } = dimensiones(archivo);
@@ -143,7 +157,20 @@ for (const tipo of tiposAProcesar) {
     const sw = Math.max(1, Math.round(w * escala)); const sh = Math.max(1, Math.round(h * escala));
     const fuente = join(raiz, 'assets/fuentes/tipos', `${tipo}.jpg`);
     const final = `scale=${sw}:${sh}:flags=lanczos,pad=${LIENZO.ancho}:${LIENZO.alto}:(ow-iw)/2:oh-ih-${LIENZO.margen}:white,lutrgb=${BLANCO}`;
-    if (p.celdas) {
+    const suelto = personajeSuelto(p.id);
+    if (suelto) {
+      // Personaje suelto en alta resolución: se recorta a su caja de «dibujo» y se escala al tamaño que le toca según la hoja
+      // (así se conserva la escala relativa del trío), sin ampliar píxeles de la hoja.
+      const caja = cajaDeDibujo(suelto);
+      const desv = Math.abs(caja.w / caja.h / (w / h) - 1);
+      if (desv > 0.06) console.warn(`  AVISO ${p.id}: la proporción del archivo suelto difiere un ${(desv * 100).toFixed(0)}% de la de la hoja`);
+      // Se respeta la proporción del archivo: cabe en el tamaño que marca la hoja sin deformarse.
+      const f = Math.min(sw / caja.w, sh / caja.h);
+      const finalSuelto = `scale=${Math.max(1, Math.round(caja.w * f))}:${Math.max(1, Math.round(caja.h * f))}:flags=lanczos,pad=${LIENZO.ancho}:${LIENZO.alto}:(ow-iw)/2:oh-ih-${LIENZO.margen}:white,lutrgb=${BLANCO}`;
+      ffmpeg(['-i', suelto, '-filter_complex', `[0:v]format=rgba[a];color=white:s=${caja.W}x${caja.H}[bg];[bg][a]overlay=shortest=1:format=auto,format=rgb24,crop=${caja.w}:${caja.h}:${caja.x}:${caja.y},${finalSuelto}[o]`,
+        '-map', '[o]', '-frames:v', '1', ...WEBP, join(salida, `${p.id}.webp`)]);
+      p.suelto = true;
+    } else if (p.celdas) {
       // Máscara: se blanquea únicamente lo que pertenece a OTRO personaje o a la etiqueta (p. ej. la punta de la sombra de un
       // vecino dentro del rectángulo); lo propio se conserva tal cual, también los interiores casi blancos (piel pálida, batas).
       const m = new Uint8Array(w * h).fill(255);
@@ -167,7 +194,7 @@ for (const tipo of tiposAProcesar) {
       ffmpeg(['-i', fuente, '-vf', `format=rgb24,crop=${w}:${h}:${x}:${y},${final}`, '-frames:v', '1', ...WEBP, join(salida, `${p.id}.webp`)]);
     }
   }
-  registro[tipo] = { fuente: `assets/fuentes/tipos/${tipo}.jpg`, tamañoFuente: [det.W, det.H], escala: +escala.toFixed(3), personajes: det.personajes.map(({ id, caja }) => ({ id, caja })) };
+  registro[tipo] = { fuente: `assets/fuentes/tipos/${tipo}.jpg`, tamañoFuente: [det.W, det.H], escala: +escala.toFixed(3), personajes: det.personajes.map(({ id, caja, suelto }) => (suelto ? { id, caja, suelto: true } : { id, caja })) };
   console.log(`${tipo}: fuente ${det.W}×${det.H}, escala ×${escala.toFixed(2)}`);
 }
 if (!solo) writeFileSync(join(salida, 'cajas.json'), JSON.stringify({ lienzo: [LIENZO.ancho, LIENZO.alto], margen: LIENZO.margen, tipos: registro }, null, 1) + '\n');

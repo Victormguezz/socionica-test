@@ -167,3 +167,4 @@ Carpeta estática, sin build: Cloudflare Workers (`wrangler.jsonc`, con vistas p
 ## Créditos
 
 Ilustraciones de personajes por [@binkybee_art](https://www.instagram.com/binkybee_art/). Proyecto comunitario sin fines de lucro. El crédito aparece en el pie de la portada y del resultado, y en la tarjeta compartible. Tipografía: Bricolage Grotesque (licencia OFL).
+- Personajes sueltos en alta resolución (Gamma: ESI, LIE, ILI, SEE): `assets/fuentes/personajes/<TIPO>-<n>.*` sustituyen el recorte de la hoja en `npm run avatares`. Ya están los 7 tipos que venían de hojas de 554 px (Gamma y ESE, ILE, SEI de Alpha).

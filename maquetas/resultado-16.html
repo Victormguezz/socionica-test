@@ -1,0 +1,345 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado de las 32 variantes (maqueta)</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url(../assets/fonts/bricolage-latin.woff2) format("woff2"); font-weight: 400 800; }
+* { box-sizing: border-box; } body { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; color: #1B1830; background: #E4E6F2; }
+h1, p { margin: 0; } img { display: block; max-width: none; }
+header { max-width: 1500px; margin: 0 auto; padding: 24px 20px 6px; } header h1 { font-size: 1.6rem; } header p { color: #55527a; margin-top: 4px; max-width: 75ch; }
+.rej { max-width: 1500px; margin: 0 auto; padding: 16px 20px 50px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+.esc { position: relative; overflow: hidden; border-radius: 26px; height: 560px; display: grid; place-items: start center; background: radial-gradient(80% 70% at 50% 100%, #fff, var(--qt)); isolation: isolate; }
+.foco { position: absolute; left: 50%; top: 0; width: 120%; height: 100%; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, #fff9, #fff0 80%); }
+.carta { position: relative; width: 250px; margin-top: 22px; aspect-ratio: 5 / 7; border-radius: 20px; background: linear-gradient(160deg, var(--q), color-mix(in srgb, var(--q) 70%, #000)); box-shadow: 0 26px 40px -16px #0008, 0 3px 8px #0004; z-index: 3; }
+.marco { position: absolute; inset: 12px; border-radius: 12px; background: radial-gradient(110% 80% at 50% 100%, #fff, var(--qt)); box-shadow: inset 0 0 0 3px #0002; }
+.tira { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(0deg, color-mix(in srgb, var(--q) 90%, #000) 55%, transparent); border-radius: 0 0 20px 20px; z-index: 2; }
+.prota { position: absolute; left: 50%; bottom: 14%; height: 92%; width: auto; transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 8px 10px #0003); }
+.pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px 14px; z-index: 5; color: var(--txt); }
+.cod { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; display: flex; align-items: baseline; gap: 7px; } .cod small { font-size: .8rem; font-weight: 700; }
+.sub { font-size: .8rem; font-weight: 600; }
+.m1, .m2 { position: absolute; bottom: 6px; height: 175px; width: auto; z-index: 1; filter: drop-shadow(0 8px 8px #0003); }
+.m1 { left: 18px; transform: rotate(-4deg); } .m2 { right: 18px; transform: rotate(4deg); }
+.etq { position: absolute; z-index: 6; left: 12px; top: 8px; font-size: .72rem; font-weight: 700; opacity: .6; }
+</style></head><body>
+<header><h1>Resultado de las 32 variantes</h1>
+<p>Maqueta de diseño, no es la app. Cada tipo tiene dos tarjetas, una por subtipo (por ejemplo ESI-Fi y ESI-Se), con su código, su nombre y su protagonista. El subtipo Base lleva el personaje de la portada y el Creativo, el que has señalado. Los otros dos decoran la escena.</p></header>
+<div class="rej">
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ILE-1.webp" alt="">
+  <img class="m2" src="cartas/ILE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ILE-2.webp" alt="">
+    <div class="pie"><div class="cod">ILE-Ne <small>ENTp</small></div><div class="sub">El Buscador · El Inventor</div></div>
+  </div>
+  <p class="etq">Alpha · ILE-Ne · personaje 2</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ILE-1.webp" alt="">
+  <img class="m2" src="cartas/ILE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ILE-3.webp" alt="">
+    <div class="pie"><div class="cod">ILE-Ti <small>ENTp</small></div><div class="sub">El Buscador · El Indagador</div></div>
+  </div>
+  <p class="etq">Alpha · ILE-Ti · personaje 3</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SEI-1.webp" alt="">
+  <img class="m2" src="cartas/SEI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SEI-2.webp" alt="">
+    <div class="pie"><div class="cod">SEI-Si <small>ISFp</small></div><div class="sub">El Mediador · El Hedonista</div></div>
+  </div>
+  <p class="etq">Alpha · SEI-Si · personaje 2</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SEI-1.webp" alt="">
+  <img class="m2" src="cartas/SEI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SEI-3.webp" alt="">
+    <div class="pie"><div class="cod">SEI-Fe <small>ISFp</small></div><div class="sub">El Mediador · El Armonizador</div></div>
+  </div>
+  <p class="etq">Alpha · SEI-Fe · personaje 3</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ESE-1.webp" alt="">
+  <img class="m2" src="cartas/ESE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ESE-2.webp" alt="">
+    <div class="pie"><div class="cod">ESE-Fe <small>ESFj</small></div><div class="sub">El Entusiasta · El Popularizador</div></div>
+  </div>
+  <p class="etq">Alpha · ESE-Fe · personaje 2</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ESE-2.webp" alt="">
+  <img class="m2" src="cartas/ESE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ESE-1.webp" alt="">
+    <div class="pie"><div class="cod">ESE-Si <small>ESFj</small></div><div class="sub">El Entusiasta · El Guardián</div></div>
+  </div>
+  <p class="etq">Alpha · ESE-Si · personaje 1</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LII-1.webp" alt="">
+  <img class="m2" src="cartas/LII-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LII-2.webp" alt="">
+    <div class="pie"><div class="cod">LII-Ti <small>INTj</small></div><div class="sub">El Analista · El Sistematizador</div></div>
+  </div>
+  <p class="etq">Alpha · LII-Ti · personaje 2</p>
+</div>
+<div class="esc" style="--q:#EAC636;--qt:#FBF1C8;--txt:#2E2100">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LII-1.webp" alt="">
+  <img class="m2" src="cartas/LII-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LII-3.webp" alt="">
+    <div class="pie"><div class="cod">LII-Ne <small>INTj</small></div><div class="sub">El Analista · El Investigador</div></div>
+  </div>
+  <p class="etq">Alpha · LII-Ne · personaje 3</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SLE-2.webp" alt="">
+  <img class="m2" src="cartas/SLE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SLE-1.webp" alt="">
+    <div class="pie"><div class="cod">SLE-Se <small>ESTp</small></div><div class="sub">El Mariscal · El Coordinador</div></div>
+  </div>
+  <p class="etq">Beta · SLE-Se · personaje 1</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SLE-1.webp" alt="">
+  <img class="m2" src="cartas/SLE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SLE-3.webp" alt="">
+    <div class="pie"><div class="cod">SLE-Ti <small>ESTp</small></div><div class="sub">El Mariscal · El Organizador</div></div>
+  </div>
+  <p class="etq">Beta · SLE-Ti · personaje 3</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/IEI-1.webp" alt="">
+  <img class="m2" src="cartas/IEI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/IEI-2.webp" alt="">
+    <div class="pie"><div class="cod">IEI-Ni <small>INFp</small></div><div class="sub">El Romántico · El Idealista</div></div>
+  </div>
+  <p class="etq">Beta · IEI-Ni · personaje 2</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/IEI-1.webp" alt="">
+  <img class="m2" src="cartas/IEI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/IEI-3.webp" alt="">
+    <div class="pie"><div class="cod">IEI-Fe <small>INFp</small></div><div class="sub">El Romántico · El Diplomático</div></div>
+  </div>
+  <p class="etq">Beta · IEI-Fe · personaje 3</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/EIE-1.webp" alt="">
+  <img class="m2" src="cartas/EIE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/EIE-2.webp" alt="">
+    <div class="pie"><div class="cod">EIE-Fe <small>ENFj</small></div><div class="sub">El Actor · El Educador</div></div>
+  </div>
+  <p class="etq">Beta · EIE-Fe · personaje 2</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/EIE-1.webp" alt="">
+  <img class="m2" src="cartas/EIE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/EIE-3.webp" alt="">
+    <div class="pie"><div class="cod">EIE-Ni <small>ENFj</small></div><div class="sub">El Actor · El Actor</div></div>
+  </div>
+  <p class="etq">Beta · EIE-Ni · personaje 3</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LSI-1.webp" alt="">
+  <img class="m2" src="cartas/LSI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LSI-2.webp" alt="">
+    <div class="pie"><div class="cod">LSI-Ti <small>ISTj</small></div><div class="sub">El Inspector · El Instructor</div></div>
+  </div>
+  <p class="etq">Beta · LSI-Ti · personaje 2</p>
+</div>
+<div class="esc" style="--q:#C64242;--qt:#F7DADA;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LSI-1.webp" alt="">
+  <img class="m2" src="cartas/LSI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LSI-3.webp" alt="">
+    <div class="pie"><div class="cod">LSI-Se <small>ISTj</small></div><div class="sub">El Inspector · El Controlador</div></div>
+  </div>
+  <p class="etq">Beta · LSI-Se · personaje 3</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LIE-1.webp" alt="">
+  <img class="m2" src="cartas/LIE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LIE-2.webp" alt="">
+    <div class="pie"><div class="cod">LIE-Te <small>ENTj</small></div><div class="sub">El Pionero · El Reformador</div></div>
+  </div>
+  <p class="etq">Gamma · LIE-Te · personaje 2</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LIE-1.webp" alt="">
+  <img class="m2" src="cartas/LIE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LIE-3.webp" alt="">
+    <div class="pie"><div class="cod">LIE-Ni <small>ENTj</small></div><div class="sub">El Pionero · El Estratega</div></div>
+  </div>
+  <p class="etq">Gamma · LIE-Ni · personaje 3</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ILI-1.webp" alt="">
+  <img class="m2" src="cartas/ILI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ILI-2.webp" alt="">
+    <div class="pie"><div class="cod">ILI-Ni <small>INTp</small></div><div class="sub">El Crítico · El Filósofo</div></div>
+  </div>
+  <p class="etq">Gamma · ILI-Ni · personaje 2</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ILI-1.webp" alt="">
+  <img class="m2" src="cartas/ILI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ILI-3.webp" alt="">
+    <div class="pie"><div class="cod">ILI-Te <small>INTp</small></div><div class="sub">El Crítico · El Experto</div></div>
+  </div>
+  <p class="etq">Gamma · ILI-Te · personaje 3</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ESI-1.webp" alt="">
+  <img class="m2" src="cartas/ESI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ESI-2.webp" alt="">
+    <div class="pie"><div class="cod">ESI-Fi <small>ISFj</small></div><div class="sub">El Custodio · El Moralista</div></div>
+  </div>
+  <p class="etq">Gamma · ESI-Fi · personaje 2</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/ESI-1.webp" alt="">
+  <img class="m2" src="cartas/ESI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/ESI-3.webp" alt="">
+    <div class="pie"><div class="cod">ESI-Se <small>ISFj</small></div><div class="sub">El Custodio · El Tradicionalista</div></div>
+  </div>
+  <p class="etq">Gamma · ESI-Se · personaje 3</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SEE-1.webp" alt="">
+  <img class="m2" src="cartas/SEE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SEE-2.webp" alt="">
+    <div class="pie"><div class="cod">SEE-Se <small>ESFp</small></div><div class="sub">El Embajador · El Táctico</div></div>
+  </div>
+  <p class="etq">Gamma · SEE-Se · personaje 2</p>
+</div>
+<div class="esc" style="--q:#5A66A2;--qt:#DFE3F4;--txt:#fff">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SEE-1.webp" alt="">
+  <img class="m2" src="cartas/SEE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SEE-3.webp" alt="">
+    <div class="pie"><div class="cod">SEE-Fi <small>ESFp</small></div><div class="sub">El Embajador · El Negociante</div></div>
+  </div>
+  <p class="etq">Gamma · SEE-Fi · personaje 3</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LSE-1.webp" alt="">
+  <img class="m2" src="cartas/LSE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LSE-3.webp" alt="">
+    <div class="pie"><div class="cod">LSE-Te <small>ESTj</small></div><div class="sub">El Director · El Administrador</div></div>
+  </div>
+  <p class="etq">Delta · LSE-Te · personaje 3</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/LSE-1.webp" alt="">
+  <img class="m2" src="cartas/LSE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/LSE-2.webp" alt="">
+    <div class="pie"><div class="cod">LSE-Si <small>ESTj</small></div><div class="sub">El Director · El Tecnólogo</div></div>
+  </div>
+  <p class="etq">Delta · LSE-Si · personaje 2</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/EII-1.webp" alt="">
+  <img class="m2" src="cartas/EII-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:106%;bottom:11%" src="cartas/EII-3.webp" alt="">
+    <div class="pie"><div class="cod">EII-Fi <small>INFj</small></div><div class="sub">El Humanista · El Psicólogo</div></div>
+  </div>
+  <p class="etq">Delta · EII-Fi · personaje 3</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/EII-1.webp" alt="">
+  <img class="m2" src="cartas/EII-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/EII-2.webp" alt="">
+    <div class="pie"><div class="cod">EII-Ne <small>INFj</small></div><div class="sub">El Humanista · El Profesor</div></div>
+  </div>
+  <p class="etq">Delta · EII-Ne · personaje 2</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SLI-1.webp" alt="">
+  <img class="m2" src="cartas/SLI-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SLI-3.webp" alt="">
+    <div class="pie"><div class="cod">SLI-Si <small>ISTp</small></div><div class="sub">El Artesano · El Diseñador</div></div>
+  </div>
+  <p class="etq">Delta · SLI-Si · personaje 3</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/SLI-1.webp" alt="">
+  <img class="m2" src="cartas/SLI-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/SLI-2.webp" alt="">
+    <div class="pie"><div class="cod">SLI-Te <small>ISTp</small></div><div class="sub">El Artesano · El Racionalizador</div></div>
+  </div>
+  <p class="etq">Delta · SLI-Te · personaje 2</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/IEE-1.webp" alt="">
+  <img class="m2" src="cartas/IEE-3.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/IEE-2.webp" alt="">
+    <div class="pie"><div class="cod">IEE-Ne <small>ENFp</small></div><div class="sub">El Inspirador · El Consejero</div></div>
+  </div>
+  <p class="etq">Delta · IEE-Ne · personaje 2</p>
+</div>
+<div class="esc" style="--q:#3DAA8E;--qt:#D6F0E8;--txt:#0E3A2D">
+  <div class="foco"></div>
+  <img class="m1" src="cartas/IEE-1.webp" alt="">
+  <img class="m2" src="cartas/IEE-2.webp" alt="">
+  <div class="carta"><div class="marco"></div><div class="tira"></div>
+    <img class="prota" style="height:92%;bottom:14%" src="cartas/IEE-3.webp" alt="">
+    <div class="pie"><div class="cod">IEE-Fi <small>ENFp</small></div><div class="sub">El Inspirador · El Improvisador</div></div>
+  </div>
+  <p class="etq">Delta · IEE-Fi · personaje 3</p>
+</div>
+</div></body></html>

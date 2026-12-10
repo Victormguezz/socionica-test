@@ -1,0 +1,3 @@
+Personajes sueltos en alta resolución (~736 px de ancho) de los tipos que ya salen de hojas de 1932 px (Beta, Delta y LII).
+No los usa `npm run avatares`: están guardados como material para futuros diseños. Para usarlos como origen, muévelos a ../personajes/.
+Posición: 1 abajo-izquierda, 2 arriba, 3 abajo-derecha (como en la hoja).

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta del resultado (no es la app)</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url(../assets/fonts/bricolage-latin.woff2) format("woff2"); font-weight: 400 800; }
+:root { --font: "Bricolage Grotesque", system-ui, sans-serif; --tinta: #1B1830; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--tinta); background: #E4E6F2; line-height: 1.45; }
+h1, h2, h3, p { margin: 0; }
+img { display: block; max-width: none; }
+.alpha { --q: #EAC636; --qt: #FBF1C5; --txt: #2E2100; --sup: #fff; }
+.pagina { max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
+.pagina > h1 { font-size: 1.6rem; } .pagina > p { color: #55527a; margin: 4px 0 18px; max-width: 70ch; }
+
+/* ---------- Marco de pantalla ---------- */
+.pantalla { position: relative; overflow: hidden; background: #F2F3F9; box-shadow: 0 20px 40px -20px #0006; border-radius: 14px; isolation: isolate; }
+.desk { width: 1200px; height: 760px; }
+.mov { width: 390px; height: 800px; }
+
+/* ---------- Carta con el protagonista ---------- */
+.carta { position: relative; width: 300px; aspect-ratio: 5 / 7; border-radius: 20px; background: linear-gradient(160deg, var(--q), color-mix(in srgb, var(--q) 70%, #000)); box-shadow: 0 26px 40px -16px #0008, 0 3px 8px #0004; z-index: 3; }
+.carta .marco { position: absolute; inset: 12px; border-radius: 12px; background: radial-gradient(110% 80% at 50% 100%, #fff, var(--qt)); box-shadow: inset 0 0 0 3px #0002; }
+.carta .tira { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(0deg, color-mix(in srgb, var(--q) 90%, #000) 55%, transparent); border-radius: 0 0 20px 20px; z-index: 2; }
+.carta .prota { position: absolute; left: 50%; bottom: 14%; height: 92%; width: auto; transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 8px 10px #0003); }
+.carta .pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 16px; z-index: 5; color: var(--txt); }
+.carta .cod { font-size: 2.3rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; display: flex; align-items: baseline; gap: 8px; }
+.carta .cod small { font-size: .9rem; font-weight: 700; }
+.carta .sub { font-size: .9rem; font-weight: 600; }
+
+.escena { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 26px; background: radial-gradient(80% 70% at 50% 100%, #fff, var(--qt)); }
+.escena .foco { position: absolute; left: 50%; top: 0; width: 120%; height: 100%; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, #fff9, #fff0 80%); }
+.cortina { position: absolute; top: 0; bottom: 0; width: 18%; z-index: 6; background: repeating-linear-gradient(90deg, var(--q) 0 14px, color-mix(in srgb, var(--q) 72%, #000) 14px 24px); opacity: .0; }
+
+.chip { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--q); color: var(--txt); font-weight: 800; font-size: .85rem; margin-right: 6px; }
+.chip.n { background: #fff; color: var(--tinta); box-shadow: 0 0 0 1.5px #dcdcec; }
+.tarjeta { background: #fff; border-radius: 22px; padding: 22px 24px; box-shadow: 0 1px 0 #fff inset, 0 0 0 1.5px #e6e6f2; position: relative; z-index: 2; }
+.tarjeta h2 { font-size: 1.35rem; margin-bottom: 8px; }
+.tarjeta h3 { font-size: .9rem; opacity: .65; margin: 12px 0 2px; }
+.tarjeta p { font-size: .98rem; max-width: 60ch; }
+
+/* ---------- Escritorio ---------- */
+.desk .grid { position: absolute; inset: 0; display: grid; grid-template-columns: 420px 1fr; gap: 40px; padding: 36px 56px; }
+.desk .izq { display: grid; gap: 16px; align-content: start; }
+.desk .escena { height: 470px; }
+.desk .titular h1 { font-size: 3.6rem; letter-spacing: -.04em; line-height: .95; display: flex; align-items: center; gap: 12px; }
+.desk .titular .jung { font-size: 1.1rem; padding: 6px 12px; border-radius: 12px; background: var(--q); color: var(--txt); letter-spacing: 0; }
+.desk .titular .apodo { font-size: 1.2rem; font-weight: 600; margin: 6px 0 10px; }
+.desk .der { display: grid; gap: 16px; align-content: start; padding-top: 20px; }
+/* Acompañantes: decoran la pantalla, fuera de la carta */
+.acomp { position: absolute; z-index: 1; filter: drop-shadow(0 10px 10px #0003); }
+.desk .a1 { height: 205px; left: 560px; bottom: 6px; transform: rotate(-3deg); }
+.desk .a2 { height: 400px; right: -26px; bottom: -40px; transform: rotate(4deg); }
+.desk .suelo { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(0deg, color-mix(in srgb, var(--q) 28%, transparent), transparent); z-index: 0; }
+
+/* ---------- Móvil ---------- */
+.mov .contenido { position: absolute; inset: 0; padding: 22px 16px; display: grid; gap: 14px; align-content: start; }
+.mov .escena { height: 560px; align-items: start; }
+.mov .escena .carta { width: 250px; margin-top: 22px; }
+.mov .escena .m1, .mov .escena .m2 { position: absolute; bottom: 6px; height: 175px; z-index: 1; filter: drop-shadow(0 8px 8px #0003); }
+.mov .escena .m1 { left: 18px; transform: rotate(-4deg); }
+.mov .escena .m2 { right: 18px; transform: rotate(4deg); }
+.mov .titular h1 { font-size: 3.2rem; letter-spacing: -.04em; line-height: 1; display: flex; align-items: center; gap: 10px; }
+.mov .titular .jung { font-size: 1rem; padding: 5px 10px; border-radius: 10px; background: var(--q); color: var(--txt); letter-spacing: 0; }
+.mov .titular .apodo { font-size: 1.1rem; font-weight: 600; margin: 4px 0 8px; }
+.mov .a3 { height: 150px; right: -18px; top: 640px; transform: rotate(8deg); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Resultado: un protagonista en la carta y dos personajes decorando la pantalla</h1>
+  <p>Maqueta de diseño, no es la app. La carta (la que baja tras el telón) lleva solo al protagonista del subtipo ganador. Los otros dos personajes aparecen tras el revelado en la pantalla, para que la interfaz no se sienta vacía. Texto de ejemplo.</p>
+
+  <h2>Escritorio</h2>
+  <div class="pantalla desk alpha" style="margin: 10px 0 30px">
+    <div class="suelo"></div>
+    <div class="grid">
+      <div class="izq">
+        <div class="escena">
+          <div class="foco"></div>
+          <div class="carta">
+            <div class="marco"></div><div class="tira"></div>
+            <img class="prota" src="cartas/ESE-2.webp" alt="">
+            <div class="pie"><div class="cod">ESE-Fe <small>ESFj</small></div><div class="sub">El Entusiasta · El Popularizador</div></div>
+          </div>
+        </div>
+        <div class="titular">
+          <h1>ESE-Fe <span class="jung">ESFj</span></h1>
+          <p class="apodo">El Entusiasta</p>
+          <span class="chip">Quadra Alpha</span><span class="chip n">Confianza media</span><span class="chip n">36 preguntas</span>
+        </div>
+      </div>
+      <div class="der">
+        <section class="tarjeta">
+          <h2>El Popularizador</h2>
+          <h3>Tu esencia</h3><p>Eres energía afectiva en movimiento: captas en tiempo real el clima emocional de cualquier lugar y lo respaldas con cuidados tangibles para que nadie quede fuera.</p>
+          <h3>Tu sello</h3><p>Cortés, elocuente y profundamente comprometido con las causas públicas o ideales que te importan.</p>
+          <h3>Fortalezas y punto ciego</h3><p>Inspiras y movilizas como pocos a la gente hacia metas compartidas; tu desafío es medir cuándo estás empujando demasiado.</p>
+        </section>
+        <section class="tarjeta" style="width: 78%">
+          <h2>Tus variantes más probables</h2>
+          <p>ESE-Fe 41% · ESE-Si 38% · SEI-Fe 9%</p>
+        </section>
+      </div>
+    </div>
+    <img class="acomp a1" src="cartas/ESE-1.webp" alt="">
+    <img class="acomp a2" src="cartas/ESE-3.webp" alt="">
+  </div>
+
+  <h2>Móvil</h2>
+  <div class="pantalla mov alpha" style="margin-top: 10px">
+    <div class="contenido">
+      <div class="escena">
+        <div class="foco"></div>
+        <img class="m1" src="cartas/ESE-1.webp" alt="">
+        <img class="m2" src="cartas/ESE-3.webp" alt="">
+        <div class="carta">
+          <div class="marco"></div><div class="tira"></div>
+          <img class="prota" src="cartas/ESE-2.webp" alt="">
+          <div class="pie"><div class="cod">ESE-Fe <small>ESFj</small></div><div class="sub">El Entusiasta · El Popularizador</div></div>
+        </div>
+      </div>
+      <div class="titular">
+        <h1>ESE-Fe <span class="jung">ESFj</span></h1>
+        <p class="apodo">El Entusiasta</p>
+        <span class="chip">Quadra Alpha</span><span class="chip n">Confianza media</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

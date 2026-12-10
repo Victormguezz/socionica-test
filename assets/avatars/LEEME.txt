@@ -1,3 +1,7 @@
 Tres personajes por sociotipo: <TIPO>-1.webp, <TIPO>-2.webp, <TIPO>-3.webp (48 en total, 456x480, fondo blanco).
 Se generan con `npm run avatares` a partir de assets/fuentes/tipos/<TIPO>.jpg (ilustraciones de @binkybee_art).
 No los edites a mano: si hay que corregir un recorte usa tools/avatares-ajustes.json. cajas.json documenta de dónde sale cada uno.
+
+Origen opcional en alta resolución: si existe assets/fuentes/personajes/<TIPO>-<n>.(png|jpg|webp) (un personaje por archivo),
+`npm run avatares` usa ese archivo en lugar del recorte de la hoja. El tamaño relativo del trío sigue saliendo de la hoja.
+Hoy hay sueltos: ESI, LIE, ILI, SEE (Gamma) y ESE, ILE, SEI (Alpha); el resto sale de hojas de 1932 px.
