@@ -928,3 +928,24 @@ test('Interfaz limpia: las 32 descripciones están completas y sin jerga ni cita
     }
   }
 });
+
+// ================================================================ rediseño del resultado: protagonista y acompañantes
+test('Cada tipo define su protagonista por subtipo (1–3, distintos) y existen los 48 personajes con transparencia', async () => {
+  const { existsSync } = await import('node:fs');
+  assert.equal(tipos.tipos.length, 16);
+  for (const t of tipos.tipos) {
+    const { base, creativa } = t.protagonista;
+    assert.ok([1, 2, 3].includes(base) && [1, 2, 3].includes(creativa) && base !== creativa, `${t.codigo}: protagonista`);
+    for (const v of [1, 2, 3]) assert.ok(existsSync(new URL(`../assets/personajes/${t.codigo}-${v}.webp`, import.meta.url)), `${t.codigo}-${v}.webp`);
+  }
+});
+test('El resultado trae rol y protagonista del subtipo ganador; elenco() reparte protagonista y acompañantes', async () => {
+  const { elenco } = await import('../js/avatars.js');
+  const r = responderComo(nuevoMotor(), 'ESI').resultado();
+  assert.ok(['base', 'creativa'].includes(r.ganador.rol));
+  const e = elenco(r.ganador.codigo, r.ganador.rol, r.ganador.protagonista);
+  assert.equal(e.protagonista, r.ganador.protagonista?.[r.ganador.rol] ?? e.protagonista);
+  assert.equal(e.acompanantes.length, 2);
+  assert.ok(!e.acompanantes.includes(e.protagonista));
+  assert.deepEqual(elenco('SLE', 'creativa', { base: 1, creativa: 3 }), { protagonista: 3, acompanantes: [1, 2] });
+});

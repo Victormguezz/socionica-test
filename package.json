@@ -15,6 +15,7 @@
     "placeholder": "node tools/generar-placeholder.mjs",
     "bustos": "node tools/encuadre-bustos.mjs",
     "importar": "node tools/importar-division.mjs",
+    "personajes": "node tools/recortar-personajes.mjs",
     "descripciones": "node tools/importar-descripciones.mjs"
   }
 }

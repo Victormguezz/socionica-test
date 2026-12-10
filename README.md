@@ -168,3 +168,8 @@ Carpeta estática, sin build: Cloudflare Workers (`wrangler.jsonc`, con vistas p
 
 Ilustraciones de personajes por [@binkybee_art](https://www.instagram.com/binkybee_art/). Proyecto comunitario sin fines de lucro. El crédito aparece en el pie de la portada y del resultado, y en la tarjeta compartible. Tipografía: Bricolage Grotesque (licencia OFL).
 - Personajes sueltos en alta resolución (Gamma: ESI, LIE, ILI, SEE): `assets/fuentes/personajes/<TIPO>-<n>.*` sustituyen el recorte de la hoja en `npm run avatares`. Ya están los 7 tipos que venían de hojas de 554 px (Gamma y ESE, ILE, SEI de Alpha).
+
+## Resultado: carta con protagonista y acompañantes
+- La carta del resultado lleva un solo personaje, el **protagonista del subtipo ganador** (`protagonista: {base, creativa}` por tipo en `data/tipos.json`, valores 1–3). Los otros dos personajes del tipo decoran la pantalla (en el suelo de la escena en móvil; bajo el titular en escritorio) y entran tras el revelado del telón.
+- Personajes con transparencia: `assets/personajes/<TIPO>-<n>.webp` (los genera `npm run personajes` desde `assets/fuentes/personajes*/`). Los avatares con fondo blanco de `assets/avatars/` se siguen usando para la portada (bustos).
+- La tarjeta compartible (`js/share.js`) usa el mismo diseño.

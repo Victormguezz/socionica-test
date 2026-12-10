@@ -112,10 +112,10 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 
 /* ---------- resultado ---------- */
 .resultado { gap: 22px; padding-top: 30px; }
-.escena { position: relative; overflow: hidden; border-radius: 28px; min-height: min(112vw, 470px); display: grid; place-items: center; padding: 26px 0 30px;
-  background: radial-gradient(70% 60% at 50% 25%, #30346B, #0F1020); cursor: pointer; }
+.escena { position: relative; overflow: hidden; border-radius: 28px; height: 600px; display: grid; place-items: start center; padding-top: 62px;
+  background: radial-gradient(80% 70% at 50% 100%, #fff, var(--qt)); cursor: pointer; isolation: isolate; }
 .escena .foco { position: absolute; left: 50%; top: 0; width: 120%; height: 100%; transform: translateX(-50%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
-  background: linear-gradient(rgba(255, 246, 210, .30), rgba(255, 246, 210, .03)); pointer-events: none; }
+  background: linear-gradient(#fff9, #fff0 80%); pointer-events: none; }
 .cortina { position: absolute; z-index: 4; top: 0; bottom: 0; width: 51%; pointer-events: none;
   background: repeating-linear-gradient(90deg, var(--q) 0 18px, color-mix(in srgb, var(--q) 72%, #000) 18px 30px); }
 .cortina.i { left: 0; animation: abrirI 1.5s .45s cubic-bezier(.7, 0, .2, 1) forwards; }
@@ -125,20 +125,31 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .escena.sin-anim .cortina { display: none; }
 .escena.sin-anim .carta { animation: none; }
 
-/* La carta coleccionable (también es lo que se comparte) */
-.carta { --mx: 50%; --my: 30%; position: relative; z-index: 2; width: min(76vw, 310px); aspect-ratio: 5 / 7; border-radius: 6% / 4.3%; padding: 4.5%; display: flex; flex-direction: column; gap: 3.5%;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--q) 100%, #fff 14%), color-mix(in srgb, var(--q) 78%, #000));
-  box-shadow: 0 1px 0 #fff8 inset, 0 24px 40px -14px #000a, 0 3px 8px #0004; font-size: min(4.6vw, 19px); animation: sube 1s 1.55s cubic-bezier(.2, 1.25, .4, 1) both; touch-action: none; }
+/* La carta coleccionable: un protagonista (el del subtipo ganador) que se sale del marco; los otros dos acompañan fuera de la carta */
+.resultado { --txt: #fff; }
+.resultado.q-alpha { --txt: #2E2100; } .resultado.q-delta { --txt: #0E3A2D; }
+.carta { --mx: 50%; --my: 30%; position: relative; z-index: 3; width: min(66vw, 252px); aspect-ratio: 5 / 7; border-radius: 20px; font-size: min(4.2vw, 16px);
+  background: linear-gradient(160deg, var(--q), color-mix(in srgb, var(--q) 70%, #000));
+  box-shadow: 0 1px 0 #fff8 inset, 0 26px 40px -16px #0008, 0 3px 8px #0004; animation: sube 1s 1.55s cubic-bezier(.2, 1.25, .4, 1) both; touch-action: none; }
 @keyframes sube { from { opacity: 0; transform: translateY(26px) scale(.92); } to { opacity: 1; transform: none; } }
-.carta .arte { position: relative; flex: 1; display: grid; align-content: end; padding: 7% 2% 0; border-radius: 5% / 3.6%; overflow: hidden; isolation: isolate; background: radial-gradient(90% 70% at 50% 100%, #fff, var(--qt)); box-shadow: inset 0 0 0 3px #0002; }
-.trio.triangulo { grid-template-columns: repeat(2, 1fr); align-items: start; }
-.trio.triangulo .av:nth-child(2) { order: -1; grid-column: 1 / -1; width: 68%; justify-self: center; margin-bottom: -10%; position: relative; z-index: 1; }
-.carta .nombre { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2%; color: #fff; text-shadow: 0 1px 2px #0005; }
-.carta .nombre h3 { font-size: 2em; }
-.carta .nombre span { font-weight: 700; font-size: .85em; }
-.carta.alpha .nombre { color: #3A2600; text-shadow: none; }
-.carta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: color-dodge; opacity: .28;
+.carta .marco { position: absolute; inset: 12px; border-radius: 12px; background: radial-gradient(110% 80% at 50% 100%, #fff, var(--qt)); box-shadow: inset 0 0 0 3px #0002; }
+.carta .tira { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 2; border-radius: 0 0 20px 20px; background: linear-gradient(0deg, color-mix(in srgb, var(--q) 90%, #000) 55%, transparent); }
+.carta .prota { position: absolute; left: 50%; bottom: 14%; height: 92%; width: auto; max-width: none; transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 8px 10px #0003); pointer-events: none; }
+.carta .pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px 14px; z-index: 5; color: var(--txt); }
+.carta .cod { font-size: 1.9em; font-weight: 800; letter-spacing: -.03em; line-height: 1; display: flex; align-items: baseline; gap: 7px; }
+.carta .cod small { font-size: .45em; font-weight: 700; letter-spacing: 0; }
+.carta .sub { font-size: .85em; font-weight: 600; line-height: 1.25; }
+.carta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: color-dodge; opacity: .22; z-index: 3;
   background: radial-gradient(circle at var(--mx) var(--my), #fff 0, transparent 38%), conic-gradient(from 210deg at var(--mx) var(--my), #ff7ad9, #ffe36b, #6bffb0, #6bc7ff, #ff7ad9); }
+/* Los otros dos personajes: en el suelo de la escena (móvil) o bajo el titular (escritorio) */
+.acomps { display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.acomps img { display: block; width: auto; max-width: none; filter: drop-shadow(0 8px 8px #0003); animation: entra .6s 2.05s cubic-bezier(.2, 1.4, .4, 1) both; }
+.acomps img:first-child { transform: rotate(-4deg); } .acomps img:last-child { transform: rotate(4deg); }
+@keyframes entra { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+.acomps.en-escena { position: absolute; left: 0; right: 0; bottom: 6px; padding: 0 16px; z-index: 1; }
+.acomps.en-escena img { height: 175px; }
+.acomps.en-columna { display: none; }
+.escena.sin-anim .acomps img { animation: none; }
 
 .titular { display: grid; gap: 10px; justify-items: start; }
 .titular h1 { font-size: clamp(3.2rem, 15vw, 5rem); display: flex; align-items: center; flex-wrap: wrap; gap: .15em .3em; }
@@ -237,7 +248,10 @@ details summary { font-weight: 800; font-size: 1.2rem; cursor: pointer; }
   .resultado > .aviso-prueba { grid-column: 1 / -1; }
   .resultado .res-izq { position: sticky; top: 36px; }
   .resultado .res-der { gap: 20px; }
-  .resultado .escena { min-height: 520px; }
+  .resultado .escena { height: clamp(470px, 56vh, 560px); }
+  .acomps.en-escena { display: none; }
+  .acomps.en-columna { display: flex; margin-top: 4px; padding: 0 14px; height: clamp(110px, 17vh, 170px); }
+  .acomps.en-columna img { height: 100%; }
   .titular h1 { font-size: clamp(3.6rem, 5vw, 5.2rem); }
   .res-der .compartir .btn:first-child { flex-basis: 100%; }
   .intersticio .tarjeta { max-width: 600px; }

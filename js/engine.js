@@ -519,7 +519,7 @@ export class Motor {
     const probados = [this.candidato, this.extraTipo].filter((x) => x !== null).map((x) => this.modelo.tipos[x].codigo);
     const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
-      ganador: { ...g, codigoSubtipo: ganadora.codigo },
+      ganador: { ...g, codigoSubtipo: ganadora.codigo, rol: ganadora.rol, funcion: ganadora.funcion, protagonista: this.modelo.tipos[this.modelo.indice[g.codigo]].protagonista ?? null },
       descripcion: ganadora.descripcion || null,
       subtipo: st, variantes, top, mejorVariante: variantes[0],
       otros: Math.max(0, 1 - top.reduce((s, x) => s + x.prob, 0)),

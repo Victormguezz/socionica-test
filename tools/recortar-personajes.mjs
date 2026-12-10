@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// Personajes con transparencia para el resultado: assets/personajes/<TIPO>-<n>.webp (600 px de ancho).
+// Origen: los personajes sueltos en alta resolución de assets/fuentes/personajes/ y assets/fuentes/personajes-reserva/ (fondo blanco).
+// El fondo blanco y la sombra del suelo se eliminan por relleno desde los bordes (los blancos interiores del dibujo se conservan).
+// Uso: npm run personajes
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readdirSync, existsSync } from 'node:fs';
+const raiz = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const salida = `${raiz}/assets/personajes`;
+mkdirSync(salida, { recursive: true });
+const lista = [];
+for (const d of ['personajes', 'personajes-reserva']) {
+  const dir = `${raiz}/assets/fuentes/${d}`;
+  if (existsSync(dir)) for (const f of readdirSync(dir)) if (/^[A-Z]{3}-[123]\.(jpg|png)$/.test(f)) lista.push(`${dir}/${f}:${f.slice(0, 5)}`);
+}
+const ANCHO = 600;
+for (const par of lista) {
+  const [ruta, nombre] = par.split(':');
+  const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', ruta]).stdout.toString().trim().split(',').map(Number);
+  const W = ANCHO, H = Math.round(p[1] * ANCHO / p[0]);
+  const raw = spawnSync('ffmpeg', ['-v', 'error', '-i', ruta, '-vf', `scale=${W}:${H}:flags=lanczos,format=rgba`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 }).stdout;
+  const px = new Uint8Array(raw);
+  const N = W * H;
+  const idx = (x, y) => (y * W + x) * 4;
+  const mn = (k) => Math.min(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]);
+  const sat = (k) => Math.max(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]) - mn(k);
+  const opaco = (k) => px[k * 4 + 3] !== 0;
+  const vecinos = (k, f) => { const x = k % W, y = (k - x) / W; if (x > 0) f(k - 1); if (x < W - 1) f(k + 1); if (y > 0) f(k - W); if (y < H - 1) f(k + W); };
+
+  // 1) Fondo blanco: relleno desde los bordes (el blanco con ruido JPEG llega a ~244).
+  const visto = new Uint8Array(N); let pila = [];
+  const empuja = (k) => { if (!visto[k]) { visto[k] = 1; pila.push(k); } };
+  for (let x = 0; x < W; x++) { empuja(x); empuja((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { empuja(y * W); empuja(y * W + W - 1); }
+  const FONDO = 244;
+  const borrar = (k) => { px[k * 4 + 3] = 0; };
+  while (pila.length) {
+    const k = pila.pop();
+    if (mn(k) < FONDO) { visto[k] = 0; continue; }
+    borrar(k); vecinos(k, empuja);
+  }
+  // 2) Sombra del suelo: gris plano. Su tono es el gris claro más frecuente en la mitad inferior.
+  //    Se borran los componentes de ese tono (±2) que llegan al borde inferior o son grandes; los blancos del dibujo (calcetines,
+  //    camisas) tienen un tono distinto por unos niveles y no se tocan.
+  const cuenta = new Map();
+  for (let k = Math.floor(N * 0.55); k < N; k++) {
+    if (!opaco(k) || sat(k) > 9 || mn(k) < 222 || mn(k) > 243) continue;
+    cuenta.set(px[k * 4], (cuenta.get(px[k * 4]) || 0) + 1);
+  }
+  if (cuenta.size) {
+    const S = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    // color medio del tono de la sombra (puede llevar un ligero tinte)
+    let sr = 0, sg = 0, sb = 0, sn = 0;
+    for (let k = Math.floor(N * 0.55); k < N; k++) if (opaco(k) && sat(k) <= 9 && Math.abs(px[k * 4] - S) <= 2) { sr += px[k * 4]; sg += px[k * 4 + 1]; sb += px[k * 4 + 2]; sn++; }
+    const [mr, mg, mb] = [sr / sn, sg / sn, sb / sn];
+    const tono = (k) => opaco(k) && Math.abs(px[k * 4] - mr) <= 3 && Math.abs(px[k * 4 + 1] - mg) <= 3 && Math.abs(px[k * 4 + 2] - mb) <= 3;
+    const cs = new Uint8Array(N);
+    for (let k0 = Math.floor(N * 0.55); k0 < N; k0++) {
+      if (!tono(k0) || cs[k0]) continue;
+      const lista = [k0]; cs[k0] = 1; let maxY = 0;
+      for (let i = 0; i < lista.length; i++) { const k = lista[i]; maxY = Math.max(maxY, Math.floor(k / W)); vecinos(k, (j) => { if (tono(j) && !cs[j]) { cs[j] = 1; lista.push(j); } }); }
+      if (maxY >= H - 4 || lista.length >= 300) lista.forEach(borrar);
+    }
+  }
+  // 2b) Segundo relleno: el blanco que quedó encerrado tras la sombra (entre las piernas, bajo los pies) ahora toca zonas ya borradas.
+  pila = [];
+  for (let k = 0; k < N; k++) if (opaco(k) && mn(k) >= FONDO) { let junto = false; vecinos(k, (j) => { if (!opaco(j)) junto = true; }); if (junto) { visto[k] = 1; pila.push(k); } }
+  while (pila.length) {
+    const k = pila.pop(); borrar(k);
+    vecinos(k, (j) => { if (opaco(j) && mn(j) >= FONDO && !visto[j]) { visto[j] = 1; pila.push(j); } });
+  }
+  // 2c) Bolsas de fondo blanco encerradas por el dibujo (entre las piernas): componentes grandes de blanco casi puro.
+  const bl = new Uint8Array(N);
+  for (let k0 = 0; k0 < N; k0++) {
+    if (!opaco(k0) || bl[k0] || mn(k0) < 250) continue;
+    const lista = [k0]; bl[k0] = 1;
+    for (let i = 0; i < lista.length; i++) { const k = lista[i]; vecinos(k, (j) => { if (opaco(j) && !bl[j] && mn(j) >= 250) { bl[j] = 1; lista.push(j); } }); }
+    if (lista.length >= 800) lista.forEach(borrar);
+  }
+  // 3) Motas sueltas: componentes opacos diminutos (ruido) fuera del cuerpo principal.
+  const comp = new Int32Array(N).fill(-1); const tam = [];
+  for (let k0 = 0; k0 < N; k0++) {
+    if (!opaco(k0) || comp[k0] >= 0) continue;
+    const id = tam.length; let n = 0; const st = [k0]; comp[k0] = id;
+    while (st.length) { const k = st.pop(); n++; vecinos(k, (j) => { if (opaco(j) && comp[j] < 0) { comp[j] = id; st.push(j); } }); }
+    tam.push(n);
+  }
+  const MIN = 120;
+  for (let k = 0; k < N; k++) if (opaco(k) && tam[comp[k]] < MIN) borrar(k);
+  // 4) Halo claro del borde: se pelan 3 pasadas de píxeles casi blancos y poco saturados pegados a la transparencia.
+  for (let pasada = 0; pasada < 3; pasada++) {
+    const quitar = [];
+    for (let k = 0; k < N; k++) {
+      if (!opaco(k)) continue;
+      let borde = false; vecinos(k, (j) => { if (!opaco(j)) borde = true; });
+      if (borde && mn(k) > 205 && sat(k) <= 34) quitar.push(k);
+    }
+    quitar.forEach(borrar);
+  }
+  // 5) Contaminación de color: en el anillo exterior (2 px) los tonos claros se sustituyen por la media de los vecinos interiores oscuros.
+  const dist = new Int16Array(N).fill(-1); let cola = [];
+  for (let k = 0; k < N; k++) if (opaco(k)) { let b = false; vecinos(k, (j) => { if (!opaco(j)) b = true; }); if (b) { dist[k] = 0; cola.push(k); } }
+  for (let paso = 1; paso <= 2; paso++) { const sig = []; for (const k of cola) vecinos(k, (j) => { if (opaco(j) && dist[j] < 0) { dist[j] = paso; sig.push(j); } }); cola = cola.concat(sig); }
+  const nuevos = [];
+  for (let k = 0; k < N; k++) {
+    if (dist[k] < 0 || dist[k] > 1 || mn(k) < 190) continue;
+    const x = k % W, y = (k - x) / W; let r = 0, g = 0, b2 = 0, c = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const j = yy * W + xx; if (!opaco(j) || dist[j] < 2 || mn(j) > 225) continue;
+      r += px[j * 4]; g += px[j * 4 + 1]; b2 += px[j * 4 + 2]; c++;
+    }
+    if (c) nuevos.push([k, r / c, g / c, b2 / c]);
+  }
+  for (const [k, r, g, b2] of nuevos) { px[k * 4] = r; px[k * 4 + 1] = g; px[k * 4 + 2] = b2; }
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${W}x${H}`, '-i', '-', '-c:v', 'libwebp', '-quality', '90', '-compression_level', '6', `${salida}/${nombre}.webp`], { input: Buffer.from(px) });
+  console.log(nombre, `${W}x${H}`, r.status);
+}

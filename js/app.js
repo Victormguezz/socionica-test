@@ -1,6 +1,6 @@
 import { Motor } from './engine.js';
 import { validarBanco } from './schema.js';
-import { busto, trio, cargarBustos } from './avatars.js';
+import { busto, cargarBustos, urlPersonaje, elenco } from './avatars.js';
 import { textoCompartir, dibujarTarjeta, canvasABlob, pct } from './share.js';
 
 const GUARDADO = 'socio-progreso-v2';
@@ -198,15 +198,19 @@ function resultado() {
     <div class="fila" style="--c:${d.apoya ? 'var(--gamma)' : 'var(--beta)'}"><div>${d.polo}<small>${d.apoya ? 'respalda a este tipo' : 'va en contra'}</small></div>
       <div class="barrita"><i data-w="${Math.min(100, Math.abs(d.valor) * 20)}"></i></div><b>${d.valor.toFixed(1)}</b></div>`).join('');
 
+  const ele = elenco(g.codigo, g.rol, g.protagonista);
+  const acomps = (clase) => `<div class="acomps ${clase}" aria-hidden="true">${ele.acompanantes.map((v) => `<img src="${urlPersonaje(g.codigo, v)}" alt="" width="600" loading="lazy">`).join('')}</div>`;
   montar(`
     ${aviso()}
     <div class="res-izq">
     <section class="escena" id="escena" aria-label="Revelado de tu resultado">
       <div class="foco"></div>
-      <div class="carta ${g.quadra === 'Alpha' ? 'alpha' : ''}" id="carta">
-        <div class="arte" id="arte"></div>
-        <div class="nombre"><h3>${g.codigoSubtipo}</h3><span>${esc(g.jung)}</span></div>
+      <div class="carta" id="carta">
+        <div class="marco"></div><div class="tira"></div>
+        <img class="prota" src="${urlPersonaje(g.codigo, ele.protagonista)}" alt="Personaje de ${esc(g.codigoSubtipo)}" width="600">
+        <div class="pie"><div class="cod">${g.codigoSubtipo}<small>${esc(g.jung)}</small></div><div class="sub">${esc(g.apodo)}${r.descripcion ? ` · ${esc(r.descripcion.nombre)}` : ''}</div></div>
       </div>
+      ${acomps('en-escena')}
       <div class="cortina i"></div><div class="cortina d"></div>
     </section>
     <header class="titular">
@@ -214,6 +218,7 @@ function resultado() {
       <p class="apodo">${esc(g.apodo)}</p>
       <div class="etiquetas"><span class="chip">Quadra ${g.quadra}</span><span class="chip neutro">${CONFIANZA[r.confianza]}</span><span class="chip neutro">${r.preguntas} preguntas</span></div>
     </header>
+    ${acomps('en-columna')}
     </div>
     <div class="res-der">
     ${descripcion(r.descripcion)}
@@ -240,8 +245,6 @@ function resultado() {
     <footer class="credito">${CREDITOS}</footer>
     </div>`, `resultado ${clase(g.quadra)}`);
 
-  const tr = trio(g.codigo); tr.classList.add('triangulo'); // como en la ilustración original: uno arriba y dos abajo
-  document.getElementById('arte').appendChild(tr);
   requestAnimationFrame(() => requestAnimationFrame(() => $app.querySelectorAll('[data-w]').forEach((el) => { el.style.width = `${el.dataset.w}%`; })));
   const escena = document.getElementById('escena');
   escena.addEventListener('click', () => escena.classList.add('sin-anim')); // un toque salta el revelado
