@@ -1,3 +1,3 @@
-Tres personajes por sociotipo: <TIPO>-1.png, <TIPO>-2.png, <TIPO>-3.png (48 en total, 228x240, fondo blanco).
-Se generan con `npm run avatares` a partir de assets/fuentes/*.jpg (ilustraciones de @binkybee_art). No los edites a mano:
-si hay que corregir un recorte usa tools/avatares-ajustes.json. cajas.json documenta de dónde sale cada uno.
+Tres personajes por sociotipo: <TIPO>-1.webp, <TIPO>-2.webp, <TIPO>-3.webp (48 en total, 456x480, fondo blanco).
+Se generan con `npm run avatares` a partir de assets/fuentes/tipos/<TIPO>.jpg (ilustraciones de @binkybee_art).
+No los edites a mano: si hay que corregir un recorte usa tools/avatares-ajustes.json. cajas.json documenta de dónde sale cada uno.

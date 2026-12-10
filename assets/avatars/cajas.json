@@ -1,489 +1,601 @@
 {
  "lienzo": [
-  228,
-  240
+  456,
+  480
  ],
- "margen": 6,
- "personajes": [
-  {
-   "id": "ILE-1",
-   "hoja": "alpha",
-   "caja": [
-    115,
-    61,
-    107,
-    208
+ "margen": 12,
+ "tipos": {
+  "ILE": {
+   "fuente": "assets/fuentes/tipos/ILE.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.714,
+   "personajes": [
+    {
+     "id": "ILE-1",
+     "caja": [
+      78,
+      280,
+      148,
+      266
+     ]
+    },
+    {
+     "id": "ILE-2",
+     "caja": [
+      172,
+      21,
+      208,
+      253
+     ]
+    },
+    {
+     "id": "ILE-3",
+     "caja": [
+      261,
+      296,
+      217,
+      249
+     ]
+    }
    ]
   },
-  {
-   "id": "ILE-2",
-   "hoja": "alpha",
-   "caja": [
-    301,
-    69,
-    215,
-    199
+  "SEI": {
+   "fuente": "assets/fuentes/tipos/SEI.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.734,
+   "personajes": [
+    {
+     "id": "SEI-1",
+     "caja": [
+      60,
+      289,
+      194,
+      259
+     ]
+    },
+    {
+     "id": "SEI-2",
+     "caja": [
+      178,
+      36,
+      196,
+      242
+     ]
+    },
+    {
+     "id": "SEI-3",
+     "caja": [
+      356,
+      281,
+      147,
+      263
+     ]
+    }
    ]
   },
-  {
-   "id": "ILE-3",
-   "hoja": "alpha",
-   "caja": [
-    528,
-    74,
-    96,
-    195
+  "ESE": {
+   "fuente": "assets/fuentes/tipos/ESE.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.734,
+   "personajes": [
+    {
+     "id": "ESE-1",
+     "caja": [
+      51,
+      282,
+      197,
+      263
+     ]
+    },
+    {
+     "id": "ESE-2",
+     "caja": [
+      177,
+      23,
+      200,
+      257
+     ]
+    },
+    {
+     "id": "ESE-3",
+     "caja": [
+      317,
+      285,
+      183,
+      262
+     ]
+    }
    ]
   },
-  {
-   "id": "SEI-1",
-   "hoja": "alpha",
-   "caja": [
-    98,
-    316,
-    153,
-    205
+  "LII": {
+   "fuente": "assets/fuentes/tipos/LII.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.494,
+   "personajes": [
+    {
+     "id": "LII-1",
+     "caja": [
+      288,
+      1006,
+      595,
+      902
+     ]
+    },
+    {
+     "id": "LII-2",
+     "caja": [
+      704,
+      56,
+      524,
+      924
+     ]
+    },
+    {
+     "id": "LII-3",
+     "caja": [
+      1053,
+      1043,
+      590,
+      859
+     ]
+    }
    ]
   },
-  {
-   "id": "SEI-2",
-   "hoja": "alpha",
-   "caja": [
-    290,
-    329,
-    156,
-    192
+  "SLE": {
+   "fuente": "assets/fuentes/tipos/SLE.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.502,
+   "personajes": [
+    {
+     "id": "SLE-1",
+     "caja": [
+      252,
+      985,
+      583,
+      909
+     ]
+    },
+    {
+     "id": "SLE-2",
+     "caja": [
+      589,
+      61,
+      750,
+      899
+     ]
+    },
+    {
+     "id": "SLE-3",
+     "caja": [
+      1139,
+      995,
+      541,
+      895
+     ]
+    }
    ]
   },
-  {
-   "id": "SEI-3",
-   "hoja": "alpha",
-   "caja": [
-    500,
-    315,
-    117,
-    206
+  "IEI": {
+   "fuente": "assets/fuentes/tipos/IEI.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.459,
+   "personajes": [
+    {
+     "id": "IEI-1",
+     "caja": [
+      266,
+      966,
+      455,
+      960
+     ]
+    },
+    {
+     "id": "IEI-2",
+     "caja": [
+      684,
+      24,
+      568,
+      994
+     ]
+    },
+    {
+     "id": "IEI-3",
+     "caja": [
+      1206,
+      1016,
+      460,
+      888
+     ]
+    }
    ]
   },
-  {
-   "id": "ESE-1",
-   "hoja": "alpha",
-   "caja": [
-    87,
-    568,
-    152,
-    202
+  "EIE": {
+   "fuente": "assets/fuentes/tipos/EIE.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.469,
+   "personajes": [
+    {
+     "id": "EIE-1",
+     "caja": [
+      127,
+      966,
+      748,
+      958
+     ]
+    },
+    {
+     "id": "EIE-2",
+     "caja": [
+      662,
+      29,
+      603,
+      972
+     ]
+    },
+    {
+     "id": "EIE-3",
+     "caja": [
+      1041,
+      982,
+      763,
+      941
+     ]
+    }
    ]
   },
-  {
-   "id": "ESE-2",
-   "hoja": "alpha",
-   "caja": [
-    292,
-    575,
-    152,
-    195
+  "LSI": {
+   "fuente": "assets/fuentes/tipos/LSI.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.462,
+   "personajes": [
+    {
+     "id": "LSI-1",
+     "caja": [
+      284,
+      998,
+      461,
+      915
+     ]
+    },
+    {
+     "id": "LSI-2",
+     "caja": [
+      752,
+      35,
+      438,
+      987
+     ]
+    },
+    {
+     "id": "LSI-3",
+     "caja": [
+      1141,
+      950,
+      511,
+      955
+     ]
+    }
    ]
   },
-  {
-   "id": "ESE-3",
-   "hoja": "alpha",
-   "caja": [
-    507,
-    566,
-    142,
-    203
+  "SEE": {
+   "fuente": "assets/fuentes/tipos/SEE.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.567,
+   "personajes": [
+    {
+     "id": "SEE-1",
+     "caja": [
+      76,
+      284,
+      166,
+      258
+     ]
+    },
+    {
+     "id": "SEE-2",
+     "caja": [
+      185,
+      3,
+      183,
+      291
+     ]
+    },
+    {
+     "id": "SEE-3",
+     "caja": [
+      344,
+      279,
+      130,
+      263
+     ]
+    }
    ]
   },
-  {
-   "id": "LII-1",
-   "hoja": "alpha",
-   "caja": [
-    119,
-    834,
-    131,
-    198
+  "ILI": {
+   "fuente": "assets/fuentes/tipos/ILI.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.721,
+   "personajes": [
+    {
+     "id": "ILI-1",
+     "caja": [
+      78,
+      282,
+      154,
+      265
+     ]
+    },
+    {
+     "id": "ILI-2",
+     "caja": [
+      205,
+      14,
+      145,
+      263
+     ]
+    },
+    {
+     "id": "ILI-3",
+     "caja": [
+      350,
+      290,
+      128,
+      258
+     ]
+    }
    ]
   },
-  {
-   "id": "LII-2",
-   "hoja": "alpha",
-   "caja": [
-    311,
-    829,
-    114,
-    203
+  "LIE": {
+   "fuente": "assets/fuentes/tipos/LIE.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.676,
+   "personajes": [
+    {
+     "id": "LIE-1",
+     "caja": [
+      29,
+      292,
+      242,
+      255
+     ]
+    },
+    {
+     "id": "LIE-2",
+     "caja": [
+      181,
+      7,
+      189,
+      271
+     ]
+    },
+    {
+     "id": "LIE-3",
+     "caja": [
+      316,
+      277,
+      223,
+      272
+     ]
+    }
    ]
   },
-  {
-   "id": "LII-3",
-   "hoja": "alpha",
-   "caja": [
-    509,
-    836,
-    132,
-    194
+  "ESI": {
+   "fuente": "assets/fuentes/tipos/ESI.jpg",
+   "tamañoFuente": [
+    554,
+    554
+   ],
+   "escala": 1.761,
+   "personajes": [
+    {
+     "id": "ESI-1",
+     "caja": [
+      81,
+      281,
+      111,
+      259
+     ]
+    },
+    {
+     "id": "ESI-2",
+     "caja": [
+      181,
+      16,
+      192,
+      258
+     ]
+    },
+    {
+     "id": "ESI-3",
+     "caja": [
+      328,
+      304,
+      142,
+      233
+     ]
+    }
    ]
   },
-  {
-   "id": "SLE-1",
-   "hoja": "beta",
-   "caja": [
-    127,
-    76,
-    118,
-    186
+  "IEE": {
+   "fuente": "assets/fuentes/tipos/IEE.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.418,
+   "personajes": [
+    {
+     "id": "IEE-1",
+     "caja": [
+      262,
+      1013,
+      518,
+      902
+     ]
+    },
+    {
+     "id": "IEE-2",
+     "caja": [
+      539,
+      37,
+      629,
+      1090
+     ]
+    },
+    {
+     "id": "IEE-3",
+     "caja": [
+      1090,
+      905,
+      819,
+      1012
+     ]
+    }
    ]
   },
-  {
-   "id": "SLE-2",
-   "hoja": "beta",
-   "caja": [
-    284,
-    79,
-    154,
-    183
+  "SLI": {
+   "fuente": "assets/fuentes/tipos/SLI.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.495,
+   "personajes": [
+    {
+     "id": "SLI-1",
+     "caja": [
+      196,
+      1016,
+      483,
+      843
+     ]
+    },
+    {
+     "id": "SLI-2",
+     "caja": [
+      722,
+      48,
+      487,
+      921
+     ]
+    },
+    {
+     "id": "SLI-3",
+     "caja": [
+      1001,
+      945,
+      735,
+      921
+     ]
+    }
    ]
   },
-  {
-   "id": "SLE-3",
-   "hoja": "beta",
-   "caja": [
-    499,
-    78,
-    110,
-    183
+  "LSE": {
+   "fuente": "assets/fuentes/tipos/LSE.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.483,
+   "personajes": [
+    {
+     "id": "LSE-1",
+     "caja": [
+      227,
+      987,
+      662,
+      891
+     ]
+    },
+    {
+     "id": "LSE-2",
+     "caja": [
+      743,
+      80,
+      565,
+      945
+     ]
+    },
+    {
+     "id": "LSE-3",
+     "caja": [
+      1071,
+      994,
+      633,
+      876
+     ]
+    }
    ]
   },
-  {
-   "id": "IEI-1",
-   "hoja": "beta",
-   "caja": [
-    136,
-    318,
-    95,
-    201
-   ]
-  },
-  {
-   "id": "IEI-2",
-   "hoja": "beta",
-   "caja": [
-    318,
-    309,
-    108,
-    210
-   ]
-  },
-  {
-   "id": "IEI-3",
-   "hoja": "beta",
-   "caja": [
-    502,
-    328,
-    98,
-    189
-   ]
-  },
-  {
-   "id": "EIE-1",
-   "hoja": "beta",
-   "caja": [
-    96,
-    568,
-    159,
-    205
-   ]
-  },
-  {
-   "id": "EIE-2",
-   "hoja": "beta",
-   "caja": [
-    298,
-    564,
-    131,
-    207
-   ]
-  },
-  {
-   "id": "EIE-3",
-   "hoja": "beta",
-   "caja": [
-    491,
-    571,
-    164,
-    203
-   ]
-  },
-  {
-   "id": "LSI-1",
-   "hoja": "beta",
-   "caja": [
-    136,
-    833,
-    85,
-    190
-   ]
-  },
-  {
-   "id": "LSI-2",
-   "hoja": "beta",
-   "caja": [
-    325,
-    820,
-    90,
-    202
-   ]
-  },
-  {
-   "id": "LSI-3",
-   "hoja": "beta",
-   "caja": [
-    523,
-    825,
-    102,
-    198
-   ]
-  },
-  {
-   "id": "SEE-1",
-   "hoja": "gamma",
-   "caja": [
-    142,
-    78,
-    114,
-    190
-   ]
-  },
-  {
-   "id": "SEE-2",
-   "hoja": "gamma",
-   "caja": [
-    301,
-    52,
-    135,
-    214
-   ]
-  },
-  {
-   "id": "SEE-3",
-   "hoja": "gamma",
-   "caja": [
-    506,
-    70,
-    92,
-    196
-   ]
-  },
-  {
-   "id": "ILI-1",
-   "hoja": "gamma",
-   "caja": [
-    130,
-    322,
-    112,
-    195
-   ]
-  },
-  {
-   "id": "ILI-2",
-   "hoja": "gamma",
-   "caja": [
-    317,
-    322,
-    105,
-    194
-   ]
-  },
-  {
-   "id": "ILI-3",
-   "hoja": "gamma",
-   "caja": [
-    513,
-    327,
-    94,
-    192
-   ]
-  },
-  {
-   "id": "LIE-1",
-   "hoja": "gamma",
-   "caja": [
-    99,
-    583,
-    177,
-    188
-   ]
-  },
-  {
-   "id": "LIE-2",
-   "hoja": "gamma",
-   "caja": [
-    298,
-    572,
-    138,
-    198
-   ]
-  },
-  {
-   "id": "LIE-3",
-   "hoja": "gamma",
-   "caja": [
-    499,
-    572,
-    162,
-    200
-   ]
-  },
-  {
-   "id": "ESI-1",
-   "hoja": "gamma",
-   "caja": [
-    119,
-    827,
-    83,
-    193
-   ]
-  },
-  {
-   "id": "ESI-2",
-   "hoja": "gamma",
-   "caja": [
-    269,
-    826,
-    146,
-    195
-   ]
-  },
-  {
-   "id": "ESI-3",
-   "hoja": "gamma",
-   "caja": [
-    514,
-    843,
-    108,
-    177
-   ]
-  },
-  {
-   "id": "IEE-1",
-   "hoja": "delta",
-   "caja": [
-    140,
-    76,
-    110,
-    194
-   ]
-  },
-  {
-   "id": "IEE-2",
-   "hoja": "delta",
-   "caja": [
-    304,
-    56,
-    127,
-    214
-   ]
-  },
-  {
-   "id": "IEE-3",
-   "hoja": "delta",
-   "caja": [
-    485,
-    54,
-    173,
-    213
-   ]
-  },
-  {
-   "id": "SLI-1",
-   "hoja": "delta",
-   "caja": [
-    138,
-    326,
-    103,
-    181
-   ]
-  },
-  {
-   "id": "SLI-2",
-   "hoja": "delta",
-   "caja": [
-    315,
-    313,
-    105,
-    198
-   ]
-  },
-  {
-   "id": "SLI-3",
-   "hoja": "delta",
-   "caja": [
-    474,
-    318,
-    155,
-    196
-   ]
-  },
-  {
-   "id": "LSE-1",
-   "hoja": "delta",
-   "caja": [
-    124,
-    580,
-    140,
-    188
-   ]
-  },
-  {
-   "id": "LSE-2",
-   "hoja": "delta",
-   "caja": [
-    312,
-    563,
-    121,
-    202
-   ]
-  },
-  {
-   "id": "LSE-3",
-   "hoja": "delta",
-   "caja": [
-    495,
-    581,
-    134,
-    185
-   ]
-  },
-  {
-   "id": "EII-1",
-   "hoja": "delta",
-   "caja": [
-    119,
-    832,
-    126,
-    203
-   ]
-  },
-  {
-   "id": "EII-2",
-   "hoja": "delta",
-   "caja": [
-    287,
-    822,
-    163,
-    197
-   ]
-  },
-  {
-   "id": "EII-3",
-   "hoja": "delta",
-   "caja": [
-    477,
-    808,
-    140,
-    228
+  "EII": {
+   "fuente": "assets/fuentes/tipos/EII.jpg",
+   "tamañoFuente": [
+    1932,
+    1932
+   ],
+   "escala": 0.458,
+   "personajes": [
+    {
+     "id": "EII-1",
+     "caja": [
+      228,
+      1016,
+      554,
+      885
+     ]
+    },
+    {
+     "id": "EII-2",
+     "caja": [
+      608,
+      56,
+      717,
+      861
+     ]
+    },
+    {
+     "id": "EII-3",
+     "caja": [
+      1212,
+      909,
+      612,
+      996
+     ]
+    }
    ]
   }
- ]
+ }
 }

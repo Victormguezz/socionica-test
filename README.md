@@ -14,8 +14,8 @@ Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo 
 | `data/tipos.json` | Los 16 sociotipos (base, creativa, quadra, apodo, descripciones por subtipo, rasgos opcionales). |
 | `data/config.json` | Todos los parámetros del algoritmo. |
 | `data/preguntas.json` | **Banco de preguntas (a rellenar).** |
-| `assets/avatars/` | 48 PNG: `ILE-1.png`, `ILE-2.png`, `ILE-3.png`… (tres personajes por sociotipo, recortados de `assets/fuentes/`). |
-| `assets/fuentes/` | Las 4 hojas originales (una por quadra) de @binkybee_art. No se publican. |
+| `assets/avatars/` | 48 WebP de 456×480: `ILE-1.webp`, `ILE-2.webp`, `ILE-3.webp`… (tres personajes por sociotipo, recortados de `assets/fuentes/tipos/`). |
+| `assets/fuentes/` | Ilustraciones originales de @binkybee_art (no se publican): `tipos/<TIPO>.jpg` (una por sociotipo, la fuente actual) y `hojas/` (las 4 hojas por quadra, versión anterior). |
 | `css/quadras.css` | Paleta de las 4 quadras, muestreada del propio arte. |
 | `maquetas/` | Tres direcciones de diseño (Teatro, Tablero, Carta) con datos de ejemplo. |
 | `tests/`, `tools/` | Pruebas, validador y simulador. |
@@ -118,7 +118,11 @@ Variante principal `<TIM>-<función>` (p. ej. `ESI-Fi`) **acompañada siempre de
 
 ## Avatares
 
-Cada sociotipo tiene **tres personajes** (`<TIPO>-1/2/3.png`), recortados de las cuatro hojas de `assets/fuentes/` con `npm run avatares` (detecta a cada personaje, descarta los rótulos y los centra en un lienzo común). Los PNG **conservan el fondo blanco**: hay prendas blancas y la sombra del suelo es parte del dibujo, así que en la web se funden sobre fondos claros (`mix-blend-mode: multiply`) o van sobre una placa clara. Si llegan hojas de mayor resolución, sustituye los JPG (y, si cambian de tamaño, `HOJAS` en `tools/recortar-avatares.mjs`) y vuelve a ejecutar el script; añade `--contacto /tmp/contacto.png` para revisar los 48 de un vistazo. Ajustes manuales por personaje en `tools/avatares-ajustes.json`.
+Cada sociotipo tiene **tres personajes** (`<TIPO>-1/2/3.webp`: 1 = abajo a la izquierda, 2 = arriba, 3 = abajo a la derecha en la imagen fuente). `npm run avatares` los recorta de `assets/fuentes/tipos/<TIPO>.jpg`: detecta los 3 componentes grandes de cada imagen, les une sus piezas sueltas (objetos, destellos, sombra), descarta la etiqueta y la marca de agua, blanquea lo que pertenezca a un personaje vecino y los centra en un lienzo común de 456×480 con los pies alineados abajo. Se conserva la escala relativa dentro de cada trío.
+
+- Los WebP **conservan el fondo blanco** (el fondo de las fuentes, un blanco con tinte azul, se lleva a blanco puro): hay prendas blancas y la sombra del suelo es parte del dibujo. En la web se funden sobre fondos claros (`mix-blend-mode: multiply`) o van sobre una placa clara.
+- **Resolución:** las fuentes de 1932 px (LII, Beta y Delta) salen nítidas; las de 554 px (Gamma, ILE, ESE y SEI) se amplían ×1,7 y se ven más blandas. Para mejorarlas, sustituye `assets/fuentes/tipos/<TIPO>.jpg` y vuelve a ejecutar el script.
+- Revisión de un vistazo: `node tools/recortar-avatares.mjs --contacto /tmp/contacto.png`. Un solo tipo: `--solo ESI`. Si un recorte falla, ajústalo a mano en `tools/avatares-ajustes.json` (`{"ILE-2": [x, y, ancho, alto]}`, en píxeles de la fuente); `--depurar ESI` lista las piezas detectadas.
 
 ## Despliegue
 

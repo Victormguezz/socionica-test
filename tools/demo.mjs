@@ -14,7 +14,7 @@ for (const x of ['index.html', 'css', 'js', 'data', 'assets', 'maquetas']) cpSyn
 const banco = bancoSintetico().map((q) => ({ ...q, texto: `[DEMO · ${q.etapas.join('/')}] ${q.tema ?? q.id}: pregunta de relleno, no es contenido real` }));
 writeFileSync(join(dir, 'data/preguntas.json'), JSON.stringify({ preguntas: banco }));
 
-const tipos = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const tipos = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const puerto = +(process.argv[2] ?? 8080);
 createServer((req, res) => {
   const ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');

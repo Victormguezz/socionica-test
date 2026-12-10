@@ -132,8 +132,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- resultado ----------
-function avatarHTML(cod) { // los 3 personajes del sociotipo: assets/avatars/<TIPO>-<1|2|3>.png
-  return `<div class="trio-av">${[1, 2, 3].map((v) => `<img src="assets/avatars/${cod}-${v}.png" alt="Personaje ${v} del sociotipo ${cod}" width="228" height="240" decoding="async">`).join('')}</div>`;
+function avatarHTML(cod) { // los 3 personajes del sociotipo: assets/avatars/<TIPO>-<1|2|3>.webp
+  return `<div class="trio-av">${[1, 2, 3].map((v) => `<img src="assets/avatars/${cod}-${v}.webp" alt="Personaje ${v} del sociotipo ${cod}" width="228" height="240" decoding="async">`).join('')}</div>`;
 }
 function resultado() {
   const r = motor.resultado();

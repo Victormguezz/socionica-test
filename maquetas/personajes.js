@@ -1,4 +1,4 @@
-// Carga las ilustraciones reales (assets/avatars/<TIPO>-<1|2|3>.png) en las maquetas.
+// Carga las ilustraciones reales (assets/avatars/<TIPO>-<1|2|3>.webp) en las maquetas.
 //  [data-q="Alpha"]    → los 4 sociotipos de la quadra, un busto cada uno (variante al azar)
 //  [data-trio="ESI"]   → los 3 personajes del sociotipo
 //  [data-uno="ESI"]    → un personaje de cuerpo entero (data-v="2" para elegir variante)
@@ -16,7 +16,7 @@ export function img(codigo, v) {
   i.className = 'av';
   i.alt = `Personaje ${v} de ${codigo}`;
   i.width = 228; i.height = 240; i.decoding = 'async';
-  i.src = `../assets/avatars/${codigo}-${v}.png`;
+  i.src = `../assets/avatars/${codigo}-${v}.webp`;
   return i;
 }
 const azar = () => 1 + Math.floor(Math.random() * 3);
