@@ -42,13 +42,20 @@ for (const par of lista) {
   // 2) Sombra del suelo: gris plano. Su tono es el gris claro más frecuente en la mitad inferior.
   //    Se borran los componentes de ese tono (±2) que llegan al borde inferior o son grandes; los blancos del dibujo (calcetines,
   //    camisas) tienen un tono distinto por unos niveles y no se tocan.
-  const cuenta = new Map();
-  for (let k = Math.floor(N * 0.55); k < N; k++) {
-    if (!opaco(k) || sat(k) > 9 || mn(k) < 222 || mn(k) > 243) continue;
-    cuenta.set(px[k * 4], (cuenta.get(px[k * 4]) || 0) + 1);
-  }
-  if (cuenta.size) {
-    const S = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const modo = (desde) => {
+    const cuenta = new Map();
+    for (let k = Math.floor(N * desde); k < N; k++) {
+      if (!opaco(k) || sat(k) > 9 || mn(k) < 222 || mn(k) > 243) continue;
+      cuenta.set(px[k * 4], (cuenta.get(px[k * 4]) || 0) + 1);
+    }
+    const o = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0];
+    return o ? { S: o[0], n: o[1] } : null;
+  };
+  // El recorte suele terminar justo en la sombra: se mira primero el 8 % inferior; si hay poco gris ahí, la mitad inferior.
+  const m1 = modo(0.92); const m2 = modo(0.55);
+  const elegido = m1 && m1.n >= 300 ? m1 : m2;
+  if (elegido) {
+    const S = elegido.S;
     // color medio del tono de la sombra (puede llevar un ligero tinte)
     let sr = 0, sg = 0, sb = 0, sn = 0;
     for (let k = Math.floor(N * 0.55); k < N; k++) if (opaco(k) && sat(k) <= 9 && Math.abs(px[k * 4] - S) <= 2) { sr += px[k * 4]; sg += px[k * 4 + 1]; sb += px[k * 4 + 2]; sn++; }
@@ -59,7 +66,7 @@ for (const par of lista) {
       if (!tono(k0) || cs[k0]) continue;
       const lista = [k0]; cs[k0] = 1; let maxY = 0;
       for (let i = 0; i < lista.length; i++) { const k = lista[i]; maxY = Math.max(maxY, Math.floor(k / W)); vecinos(k, (j) => { if (tono(j) && !cs[j]) { cs[j] = 1; lista.push(j); } }); }
-      if (maxY >= H - 4 || lista.length >= 300) lista.forEach(borrar);
+      if (maxY >= H - 4 || lista.length >= (maxY >= H * 0.95 ? 40 : 300)) lista.forEach(borrar);
     }
   }
   // 2b) Segundo relleno: el blanco que quedó encerrado tras la sombra (entre las piernas, bajo los pies) ahora toca zonas ya borradas.
@@ -96,6 +103,41 @@ for (const par of lista) {
       if (borde && mn(k) > 205 && sat(k) <= 34) quitar.push(k);
     }
     quitar.forEach(borrar);
+  }
+  // 4b) Hilos claros del borde de la sombra (parte baja): los restos claros delgados (menos de ~7 px de grosor) se borran;
+  //     los blancos con cuerpo (calcetines, suelas, camisas) tienen un núcleo que sobrevive a la erosión y se conservan.
+  {
+    const desde = Math.floor(N * 0.95);
+    const luz = new Uint8Array(N);
+    for (let k = desde; k < N; k++) if (opaco(k) && mn(k) >= 205 && sat(k) <= 24) luz[k] = 1;
+    let nucleo = luz;
+    for (let i = 0; i < 3; i++) {
+      const sig = new Uint8Array(N);
+      for (let k = desde; k < N; k++) {
+        if (!nucleo[k]) continue;
+        let ok = true; vecinos(k, (j) => { if (!nucleo[j]) ok = false; });
+        if (ok) sig[k] = 1;
+      }
+      nucleo = sig;
+    }
+    let cerca = nucleo;
+    for (let i = 0; i < 3; i++) {
+      const sig = new Uint8Array(cerca);
+      for (let k = desde; k < N; k++) { if (cerca[k]) vecinos(k, (j) => { if (luz[j]) sig[j] = 1; }); }
+      cerca = sig;
+    }
+    for (let k = desde; k < N; k++) if (luz[k] && !cerca[k]) borrar(k);
+  }
+  // 4c) Motas que hayan quedado sueltas tras limpiar los hilos del borde.
+  {
+    const comp2 = new Int32Array(N).fill(-1); const tam2 = [];
+    for (let k0 = 0; k0 < N; k0++) {
+      if (!opaco(k0) || comp2[k0] >= 0) continue;
+      const id = tam2.length; let n = 0; const st = [k0]; comp2[k0] = id;
+      while (st.length) { const k = st.pop(); n++; vecinos(k, (j) => { if (opaco(j) && comp2[j] < 0) { comp2[j] = id; st.push(j); } }); }
+      tam2.push(n);
+    }
+    for (let k = 0; k < N; k++) if (opaco(k) && tam2[comp2[k]] < 150) borrar(k);
   }
   // 5) Contaminación de color: en el anillo exterior (2 px) los tonos claros se sustituyen por la media de los vecinos interiores oscuros.
   const dist = new Int16Array(N).fill(-1); let cola = [];
