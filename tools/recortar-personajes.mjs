@@ -9,7 +9,10 @@ const raiz = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const salida = `${raiz}/assets/personajes`;
 mkdirSync(salida, { recursive: true });
 // Personajes cuya base necesita un repaso extra (restos de sombra visibles en la carta)
-const BASE_EXTRA = new Set(['IEI-2', 'ESE-2', 'SEI-2']);
+const BASE_EXTRA = new Set(['IEI-2', 'ESE-2']);
+// Pies de piel muy clara sobre correas oscuras (SEI-2): los pelados de halo se comerían la piel, así que no se aplican en la parte baja
+const SIN_PELADO_BAJO = new Set(['SEI-2']);
+const COOL_BAJO = new Set(['SEI-2']); // además se borran los grises azulados pálidos del fondo que quedan entre los pies
 const lista = [];
 for (const d of ['personajes', 'personajes-reserva']) {
   const dir = `${raiz}/assets/fuentes/${d}`;
@@ -128,7 +131,7 @@ for (const par of lista) {
       for (let k = desde; k < N; k++) { if (cerca[k]) vecinos(k, (j) => { if (luz[j]) sig[j] = 1; }); }
       cerca = sig;
     }
-    for (let k = desde; k < N; k++) if (luz[k] && !cerca[k]) borrar(k);
+    for (let k = desde; k < N; k++) if (luz[k] && !cerca[k] && !SIN_PELADO_BAJO.has(nombre)) borrar(k);
   }
   // 4c) Motas que hayan quedado sueltas tras limpiar los hilos del borde.
   {
@@ -148,6 +151,7 @@ for (const par of lista) {
     for (let k = 0; k < N; k++) {
       if (!opaco(k)) continue;
       const x = k % W, y = (k - x) / W; let dx = 0, dy = 0;
+      if (SIN_PELADO_BAJO.has(nombre) && y > H * 0.82) continue;
       if (x === 0 || !opaco(k - 1)) dx += 1; if (x === W - 1 || !opaco(k + 1)) dx -= 1;
       if (y === 0 || !opaco(k - W)) dy += 1; if (y === H - 1 || !opaco(k + W)) dy -= 1;
       if (!dx && !dy) continue;
@@ -188,6 +192,24 @@ for (const par of lista) {
       }
       quitar.forEach(borrar);
     }
+  }
+  // 4g) Blancos y grises pálidos (restos del fondo y su tinte azulado) que quedaron encerrados entre los pies: se borran en la parte baja.
+  if (COOL_BAJO.has(nombre)) {
+    const quitar = [];
+    for (let k = Math.floor(N * 0.8); k < N; k++) {
+      if (!opaco(k) || mn(k) < 205) continue;
+      if (sat(k) <= 16) quitar.push(k); // blancos y grises pálidos: la piel (cálida) y las correas no entran
+    }
+    quitar.forEach(borrar);
+    // motas que hayan quedado sueltas
+    const cm = new Int32Array(N).fill(-1); const tm = [];
+    for (let k0 = 0; k0 < N; k0++) {
+      if (!opaco(k0) || cm[k0] >= 0) continue;
+      const id = tm.length; let n = 0; const st = [k0]; cm[k0] = id;
+      while (st.length) { const k = st.pop(); n++; vecinos(k, (j) => { if (opaco(j) && cm[j] < 0) { cm[j] = id; st.push(j); } }); }
+      tm.push(n);
+    }
+    for (let k = 0; k < N; k++) if (opaco(k) && tm[cm[k]] < 200) borrar(k);
   }
   // 5) Contaminación de color: en el anillo exterior (2 px) los tonos claros se sustituyen por la media de los vecinos interiores oscuros.
   const dist = new Int16Array(N).fill(-1); let cola = [];
