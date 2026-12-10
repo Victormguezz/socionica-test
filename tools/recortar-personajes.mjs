@@ -8,6 +8,8 @@ import { mkdirSync, readdirSync, existsSync } from 'node:fs';
 const raiz = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const salida = `${raiz}/assets/personajes`;
 mkdirSync(salida, { recursive: true });
+// Personajes cuya base necesita un repaso extra (restos de sombra visibles en la carta)
+const BASE_EXTRA = new Set(['IEI-2', 'ESE-2', 'SEI-2']);
 const lista = [];
 for (const d of ['personajes', 'personajes-reserva']) {
   const dir = `${raiz}/assets/fuentes/${d}`;
@@ -107,7 +109,7 @@ for (const par of lista) {
   // 4b) Hilos claros del borde de la sombra (parte baja): los restos claros delgados (menos de ~7 px de grosor) se borran;
   //     los blancos con cuerpo (calcetines, suelas, camisas) tienen un núcleo que sobrevive a la erosión y se conservan.
   {
-    const desde = Math.floor(N * 0.95);
+    const desde = Math.floor(N * 0.935);
     const luz = new Uint8Array(N);
     for (let k = desde; k < N; k++) if (opaco(k) && mn(k) >= 205 && sat(k) <= 24) luz[k] = 1;
     let nucleo = luz;
@@ -138,6 +140,54 @@ for (const par of lista) {
       tam2.push(n);
     }
     for (let k = 0; k < N; k++) if (opaco(k) && tam2[comp2[k]] < 150) borrar(k);
+  }
+  // 4d) Halos claros: un píxel del borde bastante más claro que el interior a 4 px (hacia dentro) es un resto del fondo o de la sombra
+  //     mezclado en el antialiasing; se pela en tres pasadas. Las facetas claras legítimas no se tocan porque su interior es igual de claro.
+  for (let pasada = 0; pasada < 5; pasada++) {
+    const quitar = [];
+    for (let k = 0; k < N; k++) {
+      if (!opaco(k)) continue;
+      const x = k % W, y = (k - x) / W; let dx = 0, dy = 0;
+      if (x === 0 || !opaco(k - 1)) dx += 1; if (x === W - 1 || !opaco(k + 1)) dx -= 1;
+      if (y === 0 || !opaco(k - W)) dy += 1; if (y === H - 1 || !opaco(k + W)) dy -= 1;
+      if (!dx && !dy) continue;
+      const sx = Math.max(0, Math.min(W - 1, x + 5 * Math.sign(dx))); const sy = Math.max(0, Math.min(H - 1, y + 5 * Math.sign(dy)));
+      const j = sy * W + sx;
+      if (!opaco(j)) { // protuberancia fina (menos de 5 px): si es clara, es un resto del halo
+        const libres = (x === 0 || !opaco(k - 1) ? 1 : 0) + (x === W - 1 || !opaco(k + 1) ? 1 : 0) + (y === 0 || !opaco(k - W) ? 1 : 0) + (y === H - 1 || !opaco(k + W) ? 1 : 0);
+        if (libres >= 2 && mn(k) > 195) quitar.push(k);
+        continue;
+      }
+      const luz = (q) => (px[q * 4] + px[q * 4 + 1] + px[q * 4 + 2]) / 3;
+      if (luz(k) - luz(j) > 28 && mn(k) > 150) quitar.push(k);
+    }
+    quitar.forEach(borrar);
+  }
+  // 4e) Motas que hayan quedado sueltas tras limpiar los hilos del borde.
+  {
+    const comp2 = new Int32Array(N).fill(-1); const tam2 = [];
+    for (let k0 = 0; k0 < N; k0++) {
+      if (!opaco(k0) || comp2[k0] >= 0) continue;
+      const id = tam2.length; let n = 0; const st = [k0]; comp2[k0] = id;
+      while (st.length) { const k = st.pop(); n++; vecinos(k, (j) => { if (opaco(j) && comp2[j] < 0) { comp2[j] = id; st.push(j); } }); }
+      tam2.push(n);
+    }
+    for (let k = 0; k < N; k++) if (opaco(k) && tam2[comp2[k]] < 150) borrar(k);
+  }
+  // 4f) Repaso extra de la base (solo personajes con restos conocidos, p. ej. un dobladillo o pies sobre la sombra): se pela la cara inferior
+  //     de la silueta mientras el píxel sea claramente más claro que el que tiene 6 px más arriba.
+  if (BASE_EXTRA.has(nombre)) {
+    for (let pasada = 0; pasada < 7; pasada++) {
+      const quitar = [];
+      for (let k = Math.floor(N * 0.88); k < N - 2 * W; k++) {
+        if (!opaco(k) || mn(k) < 185) continue;
+        if (opaco(k + W) && opaco(k + 2 * W)) continue;            // solo la cara inferior
+        const arriba = k - 6 * W; if (arriba < 0 || !opaco(arriba)) continue;
+        const luz = (q) => (px[q * 4] + px[q * 4 + 1] + px[q * 4 + 2]) / 3;
+        if (luz(k) - luz(arriba) > 22) quitar.push(k);
+      }
+      quitar.forEach(borrar);
+    }
   }
   // 5) Contaminación de color: en el anillo exterior (2 px) los tonos claros se sustituyen por la media de los vecinos interiores oscuros.
   const dist = new Int16Array(N).fill(-1); let cola = [];
