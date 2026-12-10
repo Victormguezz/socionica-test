@@ -12,7 +12,9 @@ mkdirSync(salida, { recursive: true });
 const BASE_EXTRA = new Set(['IEI-2', 'ESE-2']);
 // Pies de piel muy clara sobre correas oscuras (SEI-2): los pelados de halo se comerían la piel, así que no se aplican en la parte baja
 const SIN_PELADO_BAJO = new Set(['SEI-2']);
-const COOL_BAJO = new Set(['SEI-2']); // además se borran los grises azulados pálidos del fondo que quedan entre los pies
+const COOL_BAJO = new Set(['SEI-2']);
+// Personajes sin piel clara en la base: todo lo claro (blancos, cremas) del 10 % inferior es resto de sombra
+const BAJO_CLARO = new Set(['IEI-2', 'ESE-1', 'ESE-2']); // además se borran los grises azulados pálidos del fondo que quedan entre los pies
 const lista = [];
 for (const d of ['personajes', 'personajes-reserva']) {
   const dir = `${raiz}/assets/fuentes/${d}`;
@@ -210,6 +212,18 @@ for (const par of lista) {
       tm.push(n);
     }
     for (let k = 0; k < N; k++) if (opaco(k) && tm[cm[k]] < 200) borrar(k);
+  }
+  // 4h) Base limpia: se borran los claros del 10 % inferior y las motas que queden sueltas.
+  if (BAJO_CLARO.has(nombre)) {
+    for (let k = Math.floor(N * 0.9); k < N; k++) if (opaco(k) && mn(k) >= 195 && sat(k) <= 60) borrar(k);
+    const ch = new Int32Array(N).fill(-1); const th = [];
+    for (let k0 = 0; k0 < N; k0++) {
+      if (!opaco(k0) || ch[k0] >= 0) continue;
+      const id = th.length; let n = 0; const st = [k0]; ch[k0] = id;
+      while (st.length) { const k = st.pop(); n++; vecinos(k, (j) => { if (opaco(j) && ch[j] < 0) { ch[j] = id; st.push(j); } }); }
+      th.push(n);
+    }
+    for (let k = 0; k < N; k++) if (opaco(k) && th[ch[k]] < 200) borrar(k);
   }
   // 5) Contaminación de color: en el anillo exterior (2 px) los tonos claros se sustituyen por la media de los vecinos interiores oscuros.
   const dist = new Int16Array(N).fill(-1); let cola = [];
