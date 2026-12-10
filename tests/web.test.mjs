@@ -46,3 +46,11 @@ test('Banco de relleno (mientras exista): válido, marcado y con textos genéric
   assert.ok(banco.preguntas.filter((q) => q.tipo === 'choice').every((q) => q.opciones.every((o) => /^Opción [A-D]$/.test(o.texto))));
   for (const tp of tipos.tipos) assert.ok(banco.preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === tp.codigo).length >= 15, tp.codigo);
 });
+
+test('El crédito de la tarjeta se parte en dos líneas sin perder texto', async () => {
+  const { lineasCredito, CREDITO_TEXTO } = await import('../js/share.js');
+  const l = lineasCredito();
+  assert.equal(l.length, 2);
+  assert.equal(l.join(' '), CREDITO_TEXTO);
+  assert.ok(l.every((x) => x.length < 50));
+});

@@ -20,7 +20,7 @@ const leerJSON = async (url) => { const r = await fetch(url); if (!r.ok) throw n
 const clase = (q) => `q-${q.toLowerCase()}`;
 
 let motor; let datos; let bloqueado = false; let parteVista = 0;
-const aviso = () => (datos.placeholder ? '<p class="aviso-prueba" role="note">Versión de prueba: las preguntas son de relleno y el resultado no significa nada.</p>' : '');
+const aviso = () => (datos.placeholder ? '<p class="aviso-prueba" role="note">Versión de prueba: preguntas de relleno; el resultado no significa nada.</p>' : '');
 
 // ---------- tema ----------
 const $tema = document.getElementById('tema');
@@ -205,8 +205,8 @@ function resultado() {
       <p class="nota">Ranking entre las 32 variantes (sociotipo y subtipo). Son estimaciones, no certezas.</p>${filas}</section>
     <section class="tarjeta bloque"><h2>Base o Creativa: tu subtipo</h2>
       ${sub.sinDatos ? '<p class="nota">Hubo pocas preguntas sobre el matiz de subtipo: tómalo como una pista débil.</p>' : ''}
-      <div class="sub" role="img" aria-label="${s1.codigo} ${pct(s1.prob)}, ${s2.codigo} ${pct(s2.prob)}">
-        <div style="flex:${s1.prob}">${s1.codigo} ${pct(s1.prob)}</div><div style="flex:${s2.prob}">${s2.codigo} ${pct(s2.prob)}</div></div></section>
+      <div class="sub" role="img" aria-label="${s1.codigo} ${pct(s1.prob)}, ${s2.codigo} ${pct(s2.prob)}"><div style="flex:${s1.prob}"></div><div style="flex:${s2.prob}"></div></div>
+      <div class="leyenda"><span><i></i>${s1.codigo} ${pct(s1.prob)}</span><span><i></i>${s2.codigo} ${pct(s2.prob)}</span></div></section>
     <section class="compartir" aria-label="Compartir">
       <button class="btn" id="descargar" type="button">Descargar mi carta</button>
       <button class="btn sec" id="compartir" type="button">Compartir</button>
@@ -221,7 +221,8 @@ function resultado() {
     <div class="compartir"><button class="btn sec" id="otra" type="button">Repetir el test</button></div>
     <footer class="credito">${CREDITOS}</footer>`, `resultado ${clase(g.quadra)}`);
 
-  document.getElementById('arte').appendChild(trio(g.codigo));
+  const tr = trio(g.codigo); tr.classList.add('triangulo'); // como en la ilustración original: uno arriba y dos abajo
+  document.getElementById('arte').appendChild(tr);
   requestAnimationFrame(() => requestAnimationFrame(() => $app.querySelectorAll('[data-w]').forEach((el) => { el.style.width = `${el.dataset.w}%`; })));
   const escena = document.getElementById('escena');
   escena.addEventListener('click', () => escena.classList.add('sin-anim')); // un toque salta el revelado

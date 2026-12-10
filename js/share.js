@@ -11,6 +11,9 @@ export function textoCompartir(r) {
     + r.top.map((t) => `${pct(t.prob)} ${t.codigo}`).join(' / ');
 }
 
+/** El crédito en dos líneas para que quepa en la tarjeta. */
+export const lineasCredito = (t = CREDITO_TEXTO) => { const [a, ...b] = t.split('. '); return [`${a}.`, b.join('. ')]; };
+
 /** Datos que dibuja la tarjeta (separados del canvas para poder probarlos). */
 export function lineasTarjeta(r) {
   const g = r.ganador;
@@ -38,32 +41,35 @@ export async function dibujarTarjeta(r, colores) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffffff22'); g.addColorStop(1, '#00000044');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-  const px = 60; const py = 60; const pw = W - 120; const ph = 700;           // placa con el trío
+  const px = 60; const py = 60; const pw = W - 120; const ph = 640;           // placa con el trío
   ctx.save(); rect(ctx, px, py, pw, ph, 44); ctx.clip();
   const rg = ctx.createRadialGradient(W / 2, py + ph, 40, W / 2, py + ph, 640); rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, colores.qt);
   ctx.fillStyle = rg; ctx.fillRect(px, py, pw, ph);
   ctx.globalCompositeOperation = 'multiply';                                  // el blanco de los PNG desaparece sobre la placa
-  const aw = 330; const ah = aw * 480 / 456;
-  imgs.forEach((im, k) => { if (im) ctx.drawImage(im, px + 15 + k * 345, py + ph - ah - 14, aw, ah); });
+  const aw = 330; const ah = aw * 480 / 456;                                  // triángulo: 1 abajo-izq., 2 arriba, 3 abajo-der.
+  const yb = py + ph - ah - 6; const cx = px + pw / 2;
+  const sitios = [[cx - aw - 10, yb], [cx - aw / 2, yb - ah + 70], [cx + 10, yb]];
+  [1, 0, 2].forEach((k) => { if (imgs[k]) ctx.drawImage(imgs[k], sitios[k][0], sitios[k][1], aw, ah); }); // el de arriba, primero (queda detrás)
   ctx.restore();
 
   ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
-  ctx.font = `800 170px ${FUENTE}`; ctx.fillText(L.titulo, 60, 960);
+  ctx.font = `800 170px ${FUENTE}`; ctx.fillText(L.titulo, 60, 900);
   const wT = ctx.measureText(L.titulo).width;
   ctx.font = `800 54px ${FUENTE}`;
   const wJ = ctx.measureText(L.jung).width + 44;
-  ctx.fillStyle = '#ffffff30'; rect(ctx, 60 + wT + 26, 850, wJ, 84, 22); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(L.jung, 60 + wT + 48, 910);
-  ctx.font = `600 62px ${FUENTE}`; ctx.fillText(L.apodo, 60, 1040);
-  ctx.font = `500 40px ${FUENTE}`; ctx.fillStyle = '#ffffffcc'; ctx.fillText(L.quadra, 60, 1096);
+  ctx.fillStyle = '#ffffff30'; rect(ctx, 60 + wT + 26, 790, wJ, 84, 22); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(L.jung, 60 + wT + 48, 850);
+  ctx.font = `600 62px ${FUENTE}`; ctx.fillText(L.apodo, 60, 980);
+  ctx.font = `500 40px ${FUENTE}`; ctx.fillStyle = '#ffffffcc'; ctx.fillText(L.quadra, 60, 1036);
 
   ctx.font = `700 44px ${FUENTE}`;
   L.top.forEach((t, i) => {
-    const y = 1170 + i * 52;
+    const y = 1110 + i * 52;
     ctx.fillStyle = '#fff'; ctx.fillText(`${t.pct}  ${t.etiqueta}`, 60, y);
     ctx.fillStyle = '#ffffffaa'; ctx.font = `500 34px ${FUENTE}`; ctx.fillText(t.jung, 60 + 330, y); ctx.font = `700 44px ${FUENTE}`;
   });
-  ctx.font = `500 30px ${FUENTE}`; ctx.fillStyle = '#ffffffcc'; ctx.fillText(L.credito, 60, H - 36);
+  ctx.font = `500 28px ${FUENTE}`; ctx.fillStyle = '#ffffffcc';
+  lineasCredito(L.credito).forEach((l, i) => ctx.fillText(l, 60, H - 62 + i * 34));
   return c;
 }
 export const canvasABlob = (canvas) => new Promise((ok) => canvas.toBlob(ok, 'image/png'));
