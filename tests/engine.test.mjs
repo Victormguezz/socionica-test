@@ -855,3 +855,16 @@ test('Desempate: con `desempate.maximo` = 0 nunca se lanza', () => {
   m.responder(k);
   assert.equal(m.siguiente().fase, 'especial');
 });
+
+test('Interfaz limpia: ningún texto visible (enunciados, opciones) contiene jerga de Sociónica ni paréntesis explicativos', () => {
+  const jerga = /`|\bPoLR\b|\bEgo\b|\bCuadra\b|\btemperamento\b|\b(?:Base|Creativa|Sugestiva|Activadora|Vulnerable|Demostrativa|Ignorante)\b|\bRol\b|\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b(?= (?:y (?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b|Creativa|Base|Rol|PoLR|en el)|\s*[-:,;)])|Confirma|Redirige|\[\d/;
+  for (const q of banco) {
+    for (const t of [q.texto, ...(q.opciones ?? []).map((o) => o.texto)]) {
+      assert.ok(!jerga.test(t), `${q.id}: «${t.slice(0, 90)}»`);
+      for (const par of t.matchAll(/\(([^)]*)\)/g)) assert.ok(!/\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi|PoLR|Rol|Base)\b/.test(par[1]), `${q.id}: paréntesis «${par[1]}»`);
+    }
+  }
+  // los enunciados «Ambos … comparten Fe y Ni en el Ego, pero ¿…?» quedan solo con la pregunta
+  assert.equal(banco.find((q) => q.id === 'E-EIE-05').texto, '¿Cómo manejas la tensión, los objetivos y los cambios de humor?');
+  assert.equal(banco.find((q) => q.id === 'E-LSE-10').texto, '¿Qué pesa más en tu día a día?');
+});

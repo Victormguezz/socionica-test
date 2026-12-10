@@ -64,6 +64,16 @@ export function parNegocios(modelo, codigo) {
 /** Cuarteto de un tipo: los que comparten E/I y N/S (p. ej. «EN» = ILE, IEE, LIE, EIE). */
 export const cuartetoDe = (modelo, codigo) => { const t = modelo.tipos[modelo.indice[codigo]]; return t.dic[0] + t.dic[1]; };
 
+/**
+ * Enunciados del tipo «Ambos tipos comparten Fe y Ni en el Ego y pertenecen a Cuadra Delta, pero ¿cómo…?»: si la cláusula previa
+ * a «pero ¿» nombra jerga de Sociónica (funciones, PoLR, Ego, Cuadra, temperamento), se quita y queda solo la pregunta.
+ */
+export function limpiarEnunciado(t) {
+  const m = t.match(/^(Ambos[^¿]*?),?\s+pero\s+(¿.*)$/);
+  if (!m || !/\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b|PoLR|\bEgo\b|Cuadra|temperamento/.test(m[1])) return t;
+  return m[2].replace(/^¿(\p{L})/u, (_, c) => `¿${c.toUpperCase()}`);
+}
+
 /** Analiza el Markdown de una división. Devuelve {tipo, preguntas, avisos, errores}. */
 export function analizarDivision(md, modelo) {
   const avisos = [];
@@ -91,7 +101,7 @@ export function analizarDivision(md, modelo) {
       continue;
     }
     if (!q) continue;
-    if (!q.enunciado && /^\*[^*].*\*$/.test(l) && !l.startsWith('* **')) { q.enunciado = limpiarTexto(l.replace(/^\*|\*$/g, '')); continue; }
+    if (!q.enunciado && /^\*[^*].*\*$/.test(l) && !l.startsWith('* **')) { q.enunciado = limpiarEnunciado(limpiarTexto(l.replace(/^\*|\*$/g, ''))); continue; }
     if ((m = l.match(/^\*\s+\*\*([A-D])\)\*\*\s+(.*)$/))) {
       const sinCitas = m[2].replace(CITAS, '');
       const et = sinCitas.match(/\*\(([^*]*)\)\*(?=\.?\s*$)/);
