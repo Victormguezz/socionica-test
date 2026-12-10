@@ -75,6 +75,7 @@ test('Portada: texto breve, sin explicar la estructura del test', () => {
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const portada = app.slice(app.indexOf('function portada()'), app.indexOf('// ---------- entre partes'));
   assert.ok(portada.includes('Descubre tu sociotipo y tu subtipo.'));
-  assert.ok(!/Dos tests en uno|hasta 50|prueba de contraste/.test(portada));
+  assert.ok(!/Dos tests en uno|hasta 5\d|prueba de contraste/.test(portada));
+  assert.ok(portada.includes('datos.config.partes.general + datos.config.partes.especial'), 'el total de la portada se deriva de la configuración');
   assert.ok(!portada.includes('azar'));
 });

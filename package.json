@@ -13,6 +13,7 @@
     "dummy": "node tools/generar-dummy.mjs",
     "simular": "node tools/simular.mjs",
     "placeholder": "node tools/generar-placeholder.mjs",
-    "bustos": "node tools/encuadre-bustos.mjs"
+    "bustos": "node tools/encuadre-bustos.mjs",
+    "importar": "node tools/importar-division.mjs"
   }
 }

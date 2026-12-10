@@ -1,8 +1,11 @@
 {
-  "partes": { "general": 20, "especial": 15, "extra": 15 },
-  "maximoTotal": 50,
-  "pesoEspecial": 2.0,
-  "minimoSubtipoEspecial": 4,
+  "partes": { "general": 20, "especial": 16, "extra": 16 },
+  "maximoTotal": 52,
+  "desempate": { "banda": 2.0, "minTipos": 2, "maximo": 2 },
+  "rebote": { "umbral": 1.0, "bono": 3.0 },
+  "pesoEspecial": 1.0,
+  "amplificacionContradiccionEspecial": 1.0,
+  "minimoSubtipoEspecial": 3,
 
   "umbralConfianza": 0.55,
   "margenMinimo": 0.20,

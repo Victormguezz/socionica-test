@@ -63,7 +63,7 @@ function portada() {
       <button class="btn grande" id="empezar" type="button">Empezar el test</button>
       ${continuar ? `<button class="btn sec" id="continuar" type="button">Continuar donde lo dejé (${previo.respuestas.length} respondidas)</button>` : ''}
     </div>
-    <ul class="datos"><li>Unas 35 preguntas</li><li>Gratis y sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+    <ul class="datos"><li>Unas ${datos.config.partes.general + datos.config.partes.especial} preguntas</li><li>Gratis y sin registro</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
     <footer class="credito">${CREDITOS}</footer>`, 'portada');
   datos.tipos.tipos.forEach((t) => $app.querySelector(`.grupo[data-q="${t.quadra}"]`)?.appendChild(busto(t.codigo)));
   document.getElementById('empezar').onclick = () => { borrarGuardado(); nuevoMotor(Math.floor(Math.random() * 2 ** 31)); parteVista = 0; pregunta(); };
@@ -74,10 +74,12 @@ function portada() {
 // ---------- entre partes ----------
 function intersticio(parte) {
   const textos = parte === 2
-    ? { t: 'Parte 1 completada', p: 'Ya tenemos una primera imagen de ti. Ahora viene una prueba de contraste de 15 preguntas: sirve para comprobar tu resultado y afinarlo.', b: 'Empezar la Parte 2' }
+    ? { t: 'Parte 1 completada', p: `Ya tenemos una primera imagen de ti. Ahora viene una prueba de contraste de ${datos.config.partes.especial} preguntas: sirve para comprobar tu resultado y afinarlo.`, b: 'Empezar la Parte 2' }
     : motor.ruta === 'vuelta'
-      ? { t: 'La prueba abrió otra posibilidad', p: 'Tus respuestas apuntan en otra dirección que la primera imagen. Hacemos una segunda comprobación, 15 preguntas más, para decidir.', b: 'Empezar la Parte 3' }
-      : { t: 'Tus respuestas están parejas', p: 'Para salir de dudas hacemos una segunda comprobación de 15 preguntas más. Es la última parte.', b: 'Empezar la Parte 3' };
+      ? { t: 'La prueba abrió otra posibilidad', p: `Tus respuestas apuntan en otra dirección que la primera imagen. Hacemos una segunda comprobación, ${motor.limExtra} preguntas más, para decidir.`, b: 'Empezar la Parte 3' }
+      : motor.ruta === 'rol'
+        ? { t: 'Una de tus respuestas abrió otra posibilidad', p: `Tu última respuesta apunta a un tipo muy cercano al primero. Hacemos una segunda comprobación con su prueba, ${motor.limExtra} preguntas más, para decidir.`, b: 'Empezar la Parte 3' }
+        : { t: 'Tus respuestas están parejas', p: `Para salir de dudas hacemos una segunda comprobación de ${motor.limExtra} preguntas más. Es la última parte.`, b: 'Empezar la Parte 3' };
   montar(`
     ${aviso()}
     <div class="tarjeta"><p class="marca">${PARTES[parte]}</p><h2>${textos.t}</h2><p>${textos.p}</p>
@@ -100,7 +102,7 @@ function pregunta() {
   const total = q.total;
   const p = datos.config.partes;
   const segs = [{ n: p.general, h: motor.cuenta.general }, { n: p.especial, h: motor.cuenta.especial }];
-  if (total > p.general + p.especial) segs.push({ n: motor.limExtra, h: motor.cuenta.extra });
+  if (motor.limExtra > 0) segs.push({ n: motor.limExtra, h: motor.cuenta.extra });
   const texto = q.relleno ? `Pregunta ${q.numero}` : q.texto;
   let cuerpo;
   if (q.tipo === 'likert') {
@@ -155,6 +157,7 @@ function camino(r) {
   const nom = (t) => `${t.codigoSubtipo} (${t.jung})`;
   const pasos = [`Parte 1: tu perfil general apuntaba a ${nom(h1.top[0])}, con un ${pct(h1.top[0].prob)}.`];
   if (r.ruta === 'confirmado') pasos.push(`Parte 2: la prueba de contraste lo confirmó, con un ${pct(h2.top[0].prob)}.`);
+  else if (r.ruta === 'rol') pasos.push(`Parte 2: una de tus respuestas apuntó a un tipo muy cercano al primero (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
   else if (r.ruta === 'vuelta') pasos.push(`Parte 2: la prueba de contraste apuntó a ${nom(h2.top[0])}, con un ${pct(h2.top[0].prob)}, y no al primero.`);
   else pasos.push(`Parte 2: la prueba de contraste no lo aclaró: ${nom(h2.top[0])} ${pct(h2.top[0].prob)} frente a ${nom(h2.top[1])} ${pct(h2.top[1].prob)}.`);
   const fin = r.trayectoria.hitos[r.trayectoria.hitos.length - 1].top[0];
