@@ -223,10 +223,10 @@ function resultado() {
     <div class="res-der">
     ${descripcion(r.descripcion)}
     ${r.espejo?.aviso ? `<p class="aviso">${esc(r.espejo.aviso)}</p>` : ''}
-    <section class="tarjeta bloque"><h2>Cómo llegamos aquí</h2><ol class="camino">${camino(r).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>
+    <details class="bloque"><summary>Cómo llegamos aquí</summary><ol class="camino" style="margin-top:14px">${camino(r).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
     <section class="tarjeta bloque"><h2>Tus variantes más probables</h2>
       <p class="nota">Ranking entre las 32 variantes (sociotipo y subtipo). Son estimaciones, no certezas.</p>${filas}</section>
-    <section class="tarjeta bloque"><h2>Base o Creativa: tu subtipo</h2>
+    <section class="tarjeta bloque"><h2>Tu subtipo</h2>
       ${sub.sinDatos ? '<p class="nota">Hubo pocas preguntas sobre el matiz de subtipo: tómalo como una pista débil.</p>' : ''}
       <div class="sub" role="img" aria-label="${s1.codigo} ${pct(s1.prob)}, ${s2.codigo} ${pct(s2.prob)}"><div style="flex:${s1.prob}"></div><div style="flex:${s2.prob}"></div></div>
       <div class="leyenda"><span><i></i>${s1.codigo} ${pct(s1.prob)}</span><span><i></i>${s2.codigo} ${pct(s2.prob)}</span></div></section>

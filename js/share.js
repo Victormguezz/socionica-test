@@ -8,7 +8,7 @@ export const pct = (x) => `${Math.round(x * 100)}%`;
 export function textoCompartir(r) {
   const g = r.ganador;
   return `Mi resultado en el Test de Sociónica: ${g.codigoSubtipo} (${g.jung}), ${g.apodo}. `
-    + r.top.map((t) => `${pct(t.prob)} ${t.codigo}`).join(' / ');
+    + r.top.slice(0, 3).map((t) => `${pct(t.prob)} ${t.codigo}`).join(' / ');
 }
 
 /** El crédito en dos líneas para que quepa en la tarjeta. */
@@ -19,7 +19,7 @@ export function lineasTarjeta(r) {
   const g = r.ganador;
   return {
     titulo: g.codigoSubtipo, jung: g.jung, apodo: g.apodo, quadra: `Quadra ${g.quadra}`, tipo: g.codigo,
-    top: r.top.map((t) => ({ etiqueta: `${t.codigo}`, jung: t.jung, pct: pct(t.prob), prob: t.prob })),
+    top: r.top.slice(0, 3).map((t) => ({ etiqueta: `${t.codigo}`, jung: t.jung, pct: pct(t.prob), prob: t.prob })),
     credito: CREDITO_TEXTO, subtipo: r.descripcion?.nombre ?? '', elenco: elenco(g.codigo, g.rol, g.protagonista),
   };
 }

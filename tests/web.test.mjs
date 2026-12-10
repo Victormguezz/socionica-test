@@ -13,7 +13,7 @@ test('Texto para compartir: subtipo, notación Jung, apodo y top 3 (nunca el tip
   const t = textoCompartir(r);
   assert.match(t, /ESI-(Fi|Se) \(ISFj\)/);
   assert.ok(t.includes(r.ganador.apodo));
-  r.top.forEach((v) => assert.ok(t.includes(`${pct(v.prob)} ${v.codigo}`)));
+  r.top.slice(0, 3).forEach((v) => assert.ok(t.includes(`${pct(v.prob)} ${v.codigo}`)));
   assert.equal(t.match(/\d+% [A-Z]{3}(?!-)/g), null, 'ninguna variante del top sin subtipo');
 });
 test('Datos de la tarjeta: titular con subtipo, Jung, quadra, top 3 y crédito exacto', () => {
