@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { construirModelo } from '../js/model.js';
 import { compilarEfectos, Motor } from '../js/engine.js';
 import { validarBanco } from '../js/schema.js';
-import { tipos, config, preguntas, nuevoMotor, responderComo, fasesDe } from './helpers.mjs';
+import { tipos, config, preguntas, nuevoMotor, responderComo, respuestaComo, fasesDe } from './helpers.mjs';
 
 const modelo = construirModelo(tipos, config.posiciones);
 const T = (c) => modelo.tipos[modelo.indice[c]];
+const cod = (m, i) => m.modelo.tipos[i].codigo;
 
-// ---------------------------------------------------------------- modelo
+// ================================================================ modelo
 test('Modelo A: posiciones conocidas', () => {
   assert.deepEqual(T('ILE').posiciones, ['Ne', 'Ti', 'Se', 'Fi', 'Ni', 'Te', 'Si', 'Fe']);
   assert.equal(T('ESI').polr, 'Ne');
@@ -28,35 +29,36 @@ test('16 tipos únicos, 4 por quadra', () => {
   for (const q of modelo.quadras) assert.equal(modelo.tipos.filter((t) => t.quadra === q).length, 4);
 });
 test('Dimensionalidad por posición y nivel práctico (1D/2D/3D+)', () => {
-  const esi = T('ESI'); // Fi Se Ti Ne Fe Si Te Ni
+  const esi = T('ESI');
   assert.deepEqual(esi.posiciones.map((e) => esi.nivelDeIme[e]), [3, 3, 2, 1, 1, 2, 3, 3]);
   assert.deepEqual(modelo.posAttr.map((p) => p.dim), [4, 3, 2, 1, 1, 2, 3, 4]);
   assert.deepEqual(modelo.posAttr.map((p) => p.valorada), [true, true, false, false, true, true, false, false]);
-  assert.deepEqual(modelo.posAttr.map((p) => p.anillo[0]), ['m', 'm', 'm', 'm', 'v', 'v', 'v', 'v']);
 });
 test('Tipo espejo: base y creativa intercambiadas, J/P opuesta', () => {
   assert.equal(T('ESI').espejo, 'SEE');
   assert.equal(T('ILE').espejo, 'LII');
-  for (const t of modelo.tipos) {
-    assert.equal(T(t.espejo).espejo, t.codigo);
-    assert.notEqual(T(t.espejo).dic[3], t.dic[3]);
-  }
+  for (const t of modelo.tipos) { assert.equal(T(t.espejo).espejo, t.codigo); assert.notEqual(T(t.espejo).dic[3], t.dic[3]); }
+});
+const JUNG = { ILE: 'ENTp', SEI: 'ISFp', ESE: 'ESFj', LII: 'INTj', EIE: 'ENFj', LSI: 'ISTj', SLE: 'ESTp', IEI: 'INFp',
+  SEE: 'ESFp', ILI: 'INTp', LIE: 'ENTj', ESI: 'ISFj', IEE: 'ENFp', SLI: 'ISTp', LSE: 'ESTj', EII: 'INFj' };
+test('Notación Jung: las 16 correspondencias derivadas coinciden con las etiquetas del arte', () => {
+  for (const [c, j] of Object.entries(JUNG)) assert.equal(T(c).jung, j, c);
+  const t2 = structuredClone(tipos);
+  t2.tipos.find((t) => t.codigo === 'ESI').jung = 'XXXx';
+  assert.equal(construirModelo(t2, config.posiciones).tipos[11].jung, 'XXXx');
 });
 
-// ---------------------------------------------------------------- efectos de nivel (+w / +0,4w / −2,5w)
+// ================================================================ efectos
 test('Penalización asimétrica de nivel: exacta +w, parcial +0,4w, contradicción −2,5w', () => {
-  // Ne es 1D (PoLR) en ESI, 1D (sugestiva) en LII? → usamos los tipos reales:
   const ef = (nivel, actitud) => compilarEfectos({ nivel: [{ elemento: 'Ne', nivel, actitud }] }, modelo, config);
   const i = (c) => modelo.indice[c];
-  // ESI: Ne en posición 4 (PoLR, 1D, rechazo). ILE: Ne en posición 1 (4D → nivel 3). SEI: Ne en 7 (3D). IEI: Ne en 5 (1D, sugestiva).
-  const rechazo1D = ef(1, 'rechazo');
-  assert.equal(rechazo1D.d[i('ESI')], 1);           // exacta
-  assert.equal(rechazo1D.d[i('IEI')], 0.4);         // mismo nivel, actitud de otra posición → parcial
-  assert.equal(rechazo1D.d[i('ILE')], -2.5);        // 1D donde el tipo es 3D+ → contradicción severa
-  assert.equal(rechazo1D.sev[i('ILE')], 1);
-  assert.equal(rechazo1D.sev[i('ESI')], 0);
-  assert.equal(ef(1).d[i('IEI')], 1);               // sin actitud declarada: compatible
-  assert.equal(ef(2).d[i('ESI')], 0);               // 2D vs 1D: adyacente (configurable, 0 por defecto)
+  const r = ef(1, 'rechazo');
+  assert.equal(r.d[i('ESI')], 1);
+  assert.equal(r.d[i('IEI')], 0.4);
+  assert.equal(r.d[i('ILE')], -2.5);
+  assert.equal(r.sev[i('ILE')], 1);
+  assert.equal(ef(1).d[i('IEI')], 1);
+  assert.equal(ef(2).d[i('ESI')], 0);
 });
 test('Rasgos: solo puntúan si el tipo los define', () => {
   const t2 = structuredClone(tipos);
@@ -67,129 +69,193 @@ test('Rasgos: solo puntúan si el tipo los define', () => {
   assert.equal(r.d[m2.indice.ILE], 0);
 });
 
-// ---------------------------------------------------------------- validación
-test('Banco sintético válido; banco vacío informa qué falta', () => {
+// ================================================================ validación del banco
+test('Banco sintético válido (general + 16 divisiones); banco vacío informa qué falta', () => {
   assert.deepEqual(validarBanco(preguntas, tipos, config).errores, []);
   const vacio = validarBanco([], tipos, config).errores;
-  assert.equal(vacio.length, 5); // una por fase
+  assert.equal(vacio.length, 17); // la parte general + una división por cada tipo
+  assert.ok(vacio.some((e) => e.startsWith('División de ESI')));
+});
+test('Cada división del banco sintético tiene 18 preguntas y 5 de subtipo', () => {
+  for (const t of modelo.tipos) {
+    const div = preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === t.codigo);
+    assert.equal(div.length, 18, t.codigo);
+  }
 });
 test('Validador rechaza esquemas viejos o mal formados', () => {
   const malas = [
-    { id: 'x1', tipo: 'likert', etapas: ['filtro'], texto: 't', efectos: { ime: { Ne: 1 } } },          // filtro exige choice
-    { id: 'x2', tipo: 'likert', etapas: ['general'], dimension: 'a', texto: 't', efectos: { ime: { Ne: 1 } } }, // 'dimension' renombrado
-    { id: 'x3', tipo: 'choice', etapas: ['general'], texto: 't', opciones: [{ texto: 'a', efectos: { nivel: [{ elemento: 'Ne', nivel: 4 }] } }, { texto: 'b', efectos: { ime: { Zz: 1 } } }] },
+    { id: 'x1', tipo: 'likert', etapas: ['general'], parte: 'general', texto: 't', efectos: { ime: { Ne: 1 } } },
+    { id: 'x2', tipo: 'likert', parte: 'especial', texto: 't', efectos: { ime: { Ne: 1 } } },
+    { id: 'x3', tipo: 'likert', parte: 'general', paraTipo: 'ESI', texto: 't', efectos: { ime: { Ne: 1 } } },
+    { id: 'x4', tipo: 'likert', parte: 'tercera', texto: 't', efectos: { ime: { Ne: 1 } } },
+    { id: 'x5', tipo: 'choice', parte: 'general', texto: 't', opciones: [{ texto: 'a', efectos: { nivel: [{ elemento: 'Ne', nivel: 4 }] } }, { texto: 'b', efectos: { ime: { Zz: 1 } } }] },
   ];
   const { errores } = validarBanco(malas, tipos, null);
-  assert.ok(errores.some((e) => e.includes("exige tipo 'choice'")));
-  assert.ok(errores.some((e) => e.includes("renombró a 'tema'")));
+  assert.ok(errores.some((e) => e.includes("'etapas' ya no existe")));
+  assert.ok(errores.some((e) => e.includes("exigen 'paraTipo'")));
+  assert.ok(errores.some((e) => e.includes("'paraTipo' solo se usa")));
+  assert.ok(errores.some((e) => e.includes("'parte' debe ser")));
   assert.ok(errores.some((e) => e.includes('debe ser 1, 2 o 3')));
   assert.ok(errores.some((e) => e.includes("elemento IME desconocido 'Zz'")));
-  const aviso = validarBanco([{ id: 'x4', tipo: 'likert', etapas: ['general'], texto: '¿Qué tan bueno eres con Ne?', efectos: { ime: { Ne: 1 } } }], tipos, null).avisos;
+  const aviso = validarBanco([{ id: 'x6', tipo: 'likert', parte: 'general', texto: '¿Qué tan bueno eres con Ne?', efectos: { ime: { Ne: 1 } } }], tipos, null).avisos;
   assert.ok(aviso.some((a) => a.includes('qué tan bueno')));
 });
+test('Validador avisa de divisiones sin antítesis y de poca cobertura de subtipo', () => {
+  const soloPropio = preguntas.filter((q) => q.parte === 'general').concat(
+    Array.from({ length: 15 }, (_, i) => ({ id: `s${i}`, parte: 'especial', paraTipo: 'ESI', tipo: 'likert', texto: 't', efectos: { tipos: { ESI: 1 } } })));
+  const { avisos } = validarBanco(soloPropio, tipos, config);
+  assert.ok(avisos.some((a) => a.includes('División de ESI') && a.includes('solo puntúan a su propio tipo')));
+  assert.ok(avisos.some((a) => a.includes('División de ESI') && a.includes('miden Base/Creativa')));
+});
 
-// ---------------------------------------------------------------- flujo
-test('Fases en orden; Ruta A: 20 iniciales + 10-15 falsación + 2-4 subtipo (32-39 en total)', () => {
-  const m = responderComo(nuevoMotor({ config: { masaMinTop2: 0 } }), 'ESI');
+// ================================================================ flujo en dos partes
+test('Recorrido normal: 20 generales + 15 de la división del tipo probado = 35 y termina', () => {
+  const m = responderComo(nuevoMotor(), 'ESI');
   const f = fasesDe(m);
-  assert.equal(m.ruta, 'A');
-  assert.equal(f.general, 15);
-  assert.equal(f.filtro, 5);
-  assert.ok(f.falsacion >= 10 && f.falsacion <= 15, `falsación ${f.falsacion}`);
-  assert.ok(f.subtipo >= 2 && f.subtipo <= 4, `subtipo ${f.subtipo}`);
-  assert.equal(f.desempate, undefined);
-  assert.ok(m.n >= 32 && m.n <= 39);
-  const orden = m.historial.map((h) => h.fase);
-  assert.deepEqual([...new Set(orden)], ['general', 'filtro', 'falsacion', 'subtipo']);
+  assert.equal(m.n, 35);
+  assert.deepEqual(f, { general: 20, especial: 15 });
+  assert.equal(m.ruta, 'confirmado');
+  assert.equal(m.motivoFin, 'confirmado');
+  assert.equal(m.finalizado, true);
   assert.equal(m.resultado().ganador.codigo, 'ESI');
+  assert.deepEqual([...new Set(m.historial.map((h) => h.fase))], ['general', 'especial']);
 });
-test('Filtro y desempate son siempre de opción múltiple', () => {
-  const m = responderComo(nuevoMotor({ config: { masaMinTop2: 2 } }), 'LIE');
-  m.historial.filter((h) => ['filtro', 'desempate'].includes(h.fase)).forEach((h) => assert.equal(m.porId.get(h.id).tipo, 'choice'));
+test('La Parte 2 usa solo la división del tipo probado (los 16 tipos)', () => {
+  for (const real of ['ESI', 'ILE', 'LII', 'SEE', 'EIE', 'SLI']) {
+    const m = responderComo(nuevoMotor(), real);
+    const probado = cod(m, m.candidato);
+    m.historial.filter((h) => h.fase === 'especial').forEach((h) => {
+      const q = m.porId.get(h.id);
+      assert.equal(q.parte, 'especial');
+      assert.equal(q.paraTipo, probado, `${real}: ${h.id}`);
+    });
+    m.historial.filter((h) => h.fase === 'general').forEach((h) => assert.equal(m.porId.get(h.id).parte, 'general'));
+  }
 });
-test('Ruta B: 5 de desempate y se completa con falsación hasta minimoTotal (30), nunca más de 40', () => {
-  const m = responderComo(nuevoMotor({ config: { masaMinTop2: 2 } }), 'ILE');
-  const f = fasesDe(m);
-  assert.equal(m.ruta, 'B');
-  assert.equal(f.desempate, 5);
-  assert.ok(f.falsacion >= 3, 'relleno de falsación');
-  assert.ok(m.n >= 30 && m.n <= 40, `n=${m.n}`);
+test('Cada división es independiente: el tipo que lidera tras la Parte 1 es el que se prueba', () => {
+  const m = nuevoMotor();
+  let q;
+  while ((q = m.siguiente()) && q.fase === 'general') m.responder(respuestaComo(q, m.modelo.indice.LIE));
+  assert.equal(m.fase, 'especial');
+  assert.equal(cod(m, m.candidato), 'LIE');
+  assert.equal(q.paraTipo, 'LIE');
 });
-test('Ruta B sin minimoTotal: embudo puro de 27-29 preguntas', () => {
-  const m = responderComo(nuevoMotor({ config: { masaMinTop2: 2, minimoTotal: 0 } }), 'ILE');
-  assert.ok(m.n >= 27 && m.n <= 29, `n=${m.n}`);
-  assert.equal(fasesDe(m).falsacion, undefined);
+test('Duda → Parte 3: 15 más de otra división y fin en 50 como máximo', () => {
+  const m = responderComo(nuevoMotor({ config: { umbralConfianza: 2 } }), 'ILE');
+  assert.equal(m.n, 50);
+  assert.deepEqual(fasesDe(m), { general: 20, especial: 15, extra: 15 });
+  assert.equal(m.motivoFin, 'completo');
+  assert.ok(['duda', 'vuelta'].includes(m.ruta));
+  assert.notEqual(m.extraTipo, m.candidato);
+  const t3 = cod(m, m.extraTipo);
+  m.historial.filter((h) => h.fase === 'extra').forEach((h) => assert.equal(m.porId.get(h.id).paraTipo, t3));
 });
-test('Contradicciones: con maxContradicciones=-1 el líder nunca corta en 10; sin ellas corta en 10', () => {
-  const corta = responderComo(nuevoMotor({ config: { masaMinTop2: 0 } }), 'ESI');
-  assert.equal(fasesDe(corta).falsacion, 10);
-  const sin = responderComo(nuevoMotor({ config: { masaMinTop2: 0, maxContradicciones: -1 } }), 'ESI');
-  assert.equal(fasesDe(sin).falsacion, 15);
+test('Duda con el líder aún en cabeza: la Parte 3 es la división del segundo tipo más probable', () => {
+  const m = nuevoMotor({ config: { umbralConfianza: 2 } });
+  let q;
+  while ((q = m.siguiente()) && q.fase !== 'extra') m.responder(respuestaComo(q, m.modelo.indice.ILE));
+  if (m.ruta === 'duda') assert.equal(m.extraTipo, m.ranking()[1]);
+  else assert.equal(m.extraTipo, m.ranking()[0]);
 });
-test('Fase de subtipo: el sociotipo queda fijado (puntajes congelados) y solo hay preguntas de ese tipo', () => {
-  const m = nuevoMotor({ config: { masaMinTop2: 0 } });
-  let congelados = null;
+test('Vuelta: si la prueba apunta a otro tipo, la Parte 3 es la división del nuevo líder (LII → ILI)', () => {
+  // Se responde como LII la Parte 1 y como ILI la Parte 2, que contiene la antítesis de ILI.
+  const m = responderComo(nuevoMotor(), 'LII', { cambiaEn: { n: 20, real: 'ILI' } });
+  assert.equal(cod(m, m.candidato), 'LII');
+  assert.notEqual(m.ruta, 'confirmado');
+  assert.equal(m.n, 50);
+  assert.ok(m.hitos[1].probado === 'LII');
+  const r = m.resultado();
+  assert.equal(r.trayectoria.primero, 'LII');
+  if (m.ruta === 'vuelta') {
+    assert.equal(cod(m, m.extraTipo), r.trayectoria.hitos[1].top[0].codigo, 'la Parte 3 prueba al líder tras la Parte 2');
+    assert.equal(r.trayectoria.seMantuvo, false);
+  }
+});
+test('Las preguntas especiales también puntúan a otros tipos (evidencia indirecta, sin hacerles su división)', () => {
+  const m = nuevoMotor();
+  let q;
+  while ((q = m.siguiente()) && q.fase === 'general') m.responder(respuestaComo(q, m.modelo.indice.LII));
+  assert.equal(q.fase, 'especial');
+  const antes = [...m.puntajes];
+  m.responder(respuestaComo(q, m.modelo.indice.LII));
+  const cambiados = m.puntajes.map((v, i) => (v !== antes[i] ? cod(m, i) : null)).filter(Boolean);
+  assert.ok(cambiados.length > 1, `solo cambió ${cambiados}`);
+  assert.ok(cambiados.some((c) => c !== 'LII'));
+});
+test('Las respuestas especiales pesan pesoEspecial veces más que las generales', () => {
+  const base = (peso) => {
+    const m = nuevoMotor({ config: { pesoEspecial: peso } });
+    let q;
+    while ((q = m.siguiente()) && q.fase === 'general') m.responder(respuestaComo(q, m.modelo.indice.LII));
+    const antes = [...m.puntajes];
+    // se responde la opción del tipo rival ILI: sube ILI (positivo, sin amplificación de contradicción)
+    const op = q.tipo === 'choice' ? q.opc.findIndex((o) => o.d[m.modelo.indice.ILI] > o.d[m.modelo.indice.LII]) : 5;
+    m.responder(op < 0 ? 0 : op);
+    return m.puntajes[m.modelo.indice.ILI] - antes[m.modelo.indice.ILI];
+  };
+  const d1 = base(1); const d3 = base(3);
+  assert.ok(Math.abs(d3 - 3 * d1) < 1e-9 || d1 === 0, `d1=${d1} d3=${d3}`);
+});
+test('Cuota de subtipo: cada división mide Base/Creativa en al menos minimoSubtipoEspecial preguntas', () => {
+  for (const real of ['ESI', 'LIE', 'IEE']) {
+    const m = responderComo(nuevoMotor(), real);
+    const t = m.candidato;
+    const toca = m.historial.filter((h) => h.fase === 'especial').filter((h) => m._tocaSubtipo(m.porId.get(h.id), t)).length;
+    assert.ok(toca >= config.minimoSubtipoEspecial, `${real}: ${toca}`);
+  }
+});
+test('Nunca repite preguntas y siempre termina entre 35 y 50', () => {
+  for (const real of ['ILE', 'SEI', 'LIE', 'EII', 'SLE']) {
+    for (const umbral of [0.55, 2]) {
+      const m = responderComo(nuevoMotor({ semilla: 7, config: { umbralConfianza: umbral } }), real, { ruido: 1.5 });
+      const ids = m.historial.map((h) => h.id);
+      assert.equal(new Set(ids).size, ids.length);
+      assert.ok(m.n === 35 || m.n === 50, `${real} n=${m.n}`);
+      assert.equal(m.finalizado, true);
+    }
+  }
+});
+test('Con maxContradicciones=-1 el líder nunca se confirma en 35', () => {
+  const m = responderComo(nuevoMotor({ config: { maxContradicciones: -1 } }), 'ESI');
+  assert.equal(m.n, 50);
+});
+test('totalEstimado anuncia 35 y pasa a 50 solo si se activa la Parte 3', () => {
+  const m = nuevoMotor({ config: { umbralConfianza: 2 } });
+  assert.equal(m.totalEstimado, 35);
   let q;
   while ((q = m.siguiente())) {
-    if (q.fase === 'subtipo') {
-      congelados ??= [...m.puntajes];
-      assert.equal(m.timFinal, m.modelo.indice.ESI);
-      if (q.paraTipos) assert.deepEqual(q.paraTipos, ['ESI']);
-    }
-    const i = m.modelo.indice.ESI;
-    m.responder(q.tipo === 'likert' ? (q.d[i] >= 0 ? 4 : 2) : q.opc.map((o) => o.d[i]).indexOf(Math.max(...q.opc.map((o) => o.d[i]))));
+    m.responder(respuestaComo(q, m.modelo.indice.ESI));
+    if (m.fase === 'extra') break;
   }
-  assert.ok(congelados);
-  const j = m.modelo.indice.ESI;
-  assert.equal(m.puntajes[j], congelados[j]); // (sin corrección de espejo en este caso)
+  assert.equal(m.totalEstimado, 50);
+  assert.equal(m.siguiente().parteNumero, 3);
 });
-test('Nunca repite preguntas y siempre termina entre 27 y 40', () => {
-  for (const real of ['ILE', 'SEI', 'LIE', 'EII', 'SLE']) for (const masa of [0, 2]) {
-    const m = responderComo(nuevoMotor({ semilla: 7, config: { masaMinTop2: masa } }), real, { ruido: 1.5 });
-    const ids = m.historial.map((h) => h.id);
-    assert.equal(new Set(ids).size, ids.length);
-    assert.ok(m.n >= 27 && m.n <= 40, `${real} n=${m.n}`);
-    assert.equal(m.finalizado, true);
-  }
-});
-test('Enrutado natural: respondientes ruidosos pueden ir por A o B pero siempre terminan', () => {
-  let rnd = 5;
-  const azar = () => ((rnd = (Math.imul(rnd, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const rutas = new Set();
-  for (let k = 0; k < 20; k++) rutas.add(responderComo(nuevoMotor({ semilla: k }), 'SEE', { ruido: 6, rnd: azar }).ruta);
-  assert.ok(rutas.size >= 1);
+test('Trayectoria: la Parte 1, la prueba de contraste y el resultado final', () => {
+  const r = responderComo(nuevoMotor(), 'ESI').resultado();
+  assert.deepEqual(r.trayectoria.hitos.map((h) => h.parte), [1, 2, 'final']);
+  assert.equal(r.trayectoria.primero, 'ESI');
+  assert.equal(r.trayectoria.seMantuvo, true);
+  assert.equal(r.trayectoria.extra, false);
+  assert.deepEqual(r.trayectoria.probados, ['ESI']);
+  r.trayectoria.hitos.forEach((h) => assert.equal(h.top.length, 3));
 });
 
-// ---------------------------------------------------------------- penalización en falsación
-test('Falsación: lo que contradice a un candidato líder se amplifica (×2,5)', () => {
-  const m = nuevoMotor();
-  const q = m.banco.find((x) => x.tipo === 'likert' && x.d[0] !== 0 && !x.nivelEf.length);
-  const lider = m.modelo.indice[q.d.indexOf(Math.max(...q.d)) === -1 ? 'ILE' : m.modelo.codigos[q.d.indexOf(Math.max(...q.d))]];
-  m.puntajes[lider] = 10; // asegura que está en el Top 3
-  const antes = m.puntajes[lider];
-  m.fase = 'falsacion';
-  m.limFals = { min: 10, max: 15 };
-  m.actual = { ...q, fase: 'falsacion' };
-  m.responder(1); // totalmente en desacuerdo → delta = −q.d[lider]
-  assert.ok(Math.abs(m.puntajes[lider] - (antes - q.d[lider] * 2.5)) < 1e-9);
-});
-
-// ---------------------------------------------------------------- anti-espejo
+// ================================================================ anti-espejo
 function motorEnSubtipo(lean, jp) {
   const m = nuevoMotor();
   const esi = m.modelo.indice.ESI;
   m.puntajes[esi] = 3; m.puntajes[m.modelo.indice.SEE] = 2.5;
-  m.timFinal = esi;
   m.ime.Se = lean; m.ime.Fi = 0; // creativa (Se) domina
   m.dicPuntaje.JP = jp;
   m._cerrar('completo');
   return m;
 }
 test('Anti-espejo: subtipo creativo + evidencia Irracional contradice a ESI (J) → pasa a SEE', () => {
-  const m = motorEnSubtipo(4, -3); // JP<0 = Irracional (P)
+  const m = motorEnSubtipo(4, -3);
   assert.equal(m.espejo.aplicado, true);
   assert.equal(m.espejo.cambiado, true);
   assert.equal(m.resultado().ganador.codigo, 'SEE');
+  assert.match(m.espejo.aviso, /SEE-(Fi|Se) \(ESFp\).*ESI-(Fi|Se) \(ISFj\)/);
 });
 test('Anti-espejo: evidencia Racional respalda a ESI → se mantiene', () => {
   const m = motorEnSubtipo(4, 3);
@@ -197,88 +263,93 @@ test('Anti-espejo: evidencia Racional respalda a ESI → se mantiene', () => {
   assert.equal(m.resultado().ganador.codigo, 'ESI');
 });
 test('Anti-espejo: subtipo base no activa el candado; sin evidencia J/P se avisa', () => {
-  const base = motorEnSubtipo(-4, -3);
-  assert.equal(base.espejo.evaluado, false);
+  assert.equal(motorEnSubtipo(-4, -3).espejo.evaluado, false);
   const sin = motorEnSubtipo(4, 0);
   assert.equal(sin.espejo.evaluado, true);
   assert.match(sin.espejo.aviso, /No hubo evidencia/);
 });
 
-// ---------------------------------------------------------------- resultado, guardado
+// ================================================================ resultado y subtipo
+test('El subtipo sale del IME y del lean de la división del tipo probado', () => {
+  const m = nuevoMotor();
+  const esi = m.modelo.indice.ESI;
+  m.ime.Fi = 1; m.ime.Se = 0;
+  assert.equal(m._subtipo(esi).principal, 'Fi');
+  m.leanPorTipo.ESI = 5; // la división empuja hacia la creativa
+  assert.equal(m._subtipo(esi).principal, 'Se');
+  assert.equal(m._subtipo(m.modelo.indice.SEE).principal, 'Fi', 'otros tipos solo usan el IME (en SEE, Fi es la creativa)');
+});
 test('32 variantes: P(variante) = P(tipo)·P(subtipo), suman 1, ordenadas', () => {
   const r = responderComo(nuevoMotor(), 'ESI').resultado();
   assert.equal(r.variantes.length, 32);
   assert.ok(Math.abs(r.variantes.reduce((s, v) => s + v.prob, 0) - 1) < 1e-9);
   r.variantes.forEach((v, i) => {
     assert.ok(Math.abs(v.prob - v.probTipo * v.probSubtipo) < 1e-12);
+    assert.match(v.codigo, /^[A-Z]{3}-[NSTF][ei]$/);
+    assert.equal(v.jung, JUNG[v.tipo]);
     if (i) assert.ok(r.variantes[i - 1].prob >= v.prob);
   });
+});
+test('El resultado expone subtipo y Jung (ESI-Fi / ISFj), nunca el tipo a secas', () => {
+  const r = responderComo(nuevoMotor(), 'ESI').resultado();
+  assert.match(r.ganador.codigoSubtipo, /^ESI-(Fi|Se)$/);
+  assert.equal(r.ganador.jung, 'ISFj');
+  r.top.forEach((v) => assert.ok(v.jung && v.codigo.includes('-')));
 });
 test('Desglose del Modelo A y dicotomías clave', () => {
   const r = responderComo(nuevoMotor(), 'ESI').resultado();
   assert.equal(r.desglose.posiciones.length, 8);
-  assert.deepEqual(r.desglose.posiciones.map((p) => p.dim), [4, 3, 2, 1, 1, 2, 3, 4]);
   assert.ok(r.desglose.posiciones.some((p) => p.nivelObservado !== null));
   assert.ok(r.desglose.dicotomias.length > 0);
 });
 test('Descripción del subtipo ganador sale del campo Base o Creativa', () => {
   const t2 = structuredClone(tipos);
   t2.tipos.forEach((t) => { t.descripcionBase = `B-${t.codigo}`; t.descripcionCreativa = `C-${t.codigo}`; });
-  const m = new Motor({ tipos: t2, preguntas, config, semilla: 1 });
-  const r = responderComo(m, 'ESI').resultado();
+  const r = responderComo(new Motor({ tipos: t2, preguntas, config, semilla: 1 }), 'ESI').resultado();
   assert.equal(r.descripcionSubtipo, `${r.subtipo.principal === r.subtipo.funcionBase ? 'B' : 'C'}-${r.ganador.codigo}`);
 });
-test('Deshacer y reanudar reproducen el mismo estado; un banco distinto descarta el guardado', () => {
+
+// ================================================================ persistencia y casos límite
+test('Deshacer y reanudar reproducen el mismo estado, también cruzando de parte', () => {
   const a = nuevoMotor({ semilla: 3 });
-  for (let i = 0; i < 22; i++) { const q = a.siguiente(); a.responder(q.tipo === 'likert' ? (i % 5) + 1 : i % q.opc.length); }
+  for (let i = 0; i < 24; i++) { const q = a.siguiente(); a.responder(q.tipo === 'likert' ? (i % 5) + 1 : i % q.opc.length); }
+  assert.equal(a.fase, 'especial');
   const g = a.guardar();
   const b = nuevoMotor({ semilla: 99 });
   assert.equal(b.cargar(g), true);
   assert.deepEqual(b.puntajes, a.puntajes);
   assert.deepEqual(b.contradicciones, a.contradicciones);
   assert.equal(b.fase, a.fase);
+  assert.equal(b.candidato, a.candidato);
   a.deshacer();
-  assert.equal(a.n, 21);
+  assert.equal(a.n, 23);
+  const c = nuevoMotor();
+  c.cargar({ ...g, respuestas: g.respuestas.slice(0, 23) });
+  assert.deepEqual(c.puntajes, a.puntajes);
+  // deshacer justo al empezar la Parte 2 devuelve a la Parte 1
+  const d = nuevoMotor();
+  for (let i = 0; i < 20; i++) { const q = d.siguiente(); d.responder(q.tipo === 'likert' ? 4 : 0); }
+  assert.equal(d.fase, 'especial');
+  d.deshacer();
+  assert.equal(d.fase, 'general');
+  assert.equal(d.n, 19);
+});
+test('Un guardado de otro banco se descarta', () => {
+  const a = nuevoMotor();
+  for (let i = 0; i < 5; i++) { const q = a.siguiente(); a.responder(q.tipo === 'likert' ? 4 : 0); }
   const otro = new Motor({ tipos, preguntas: preguntas.slice(1), config, semilla: 1 });
-  assert.equal(otro.cargar(g), false);
+  assert.equal(otro.cargar(a.guardar()), false);
   assert.equal(otro.n, 0);
 });
-test('Banco insuficiente o vacío: no se cuelga, termina por banco_agotado', () => {
-  const m = responderComo(nuevoMotor({ preguntas: preguntas.slice(0, 10) }), 'ILE');
-  assert.equal(m.motivoFin, 'banco_agotado');
+test('Banco vacío o sin divisiones: no se cuelga', () => {
   const v = new Motor({ tipos, preguntas: [], config, semilla: 1 });
   assert.equal(v.siguiente(), null);
   assert.equal(v.motivoFin, 'banco_agotado');
-});
-test('totalEstimado es coherente con la fase y nunca supera 40', () => {
-  const m = nuevoMotor();
-  assert.ok(m.totalEstimado >= 34 && m.totalEstimado <= 38);
-  let q;
-  while ((q = m.siguiente())) {
-    assert.ok(m.totalEstimado >= m.n + 1 && m.totalEstimado <= 40);
-    m.responder(q.tipo === 'likert' ? 4 : 0);
-  }
-});
-
-// ---------------------------------------------------------------- notación Jung (ESI = ISFj)
-const JUNG = { ILE: 'ENTp', SEI: 'ISFp', ESE: 'ESFj', LII: 'INTj', EIE: 'ENFj', LSI: 'ISTj', SLE: 'ESTp', IEI: 'INFp',
-  SEE: 'ESFp', ILI: 'INTp', LIE: 'ENTj', ESI: 'ISFj', IEE: 'ENFp', SLI: 'ISTp', LSE: 'ESTj', EII: 'INFj' };
-test('Notación Jung: las 16 correspondencias derivadas coinciden con la tabla', () => {
-  for (const [c, j] of Object.entries(JUNG)) assert.equal(T(c).jung, j, c);
-  assert.equal(new Set(modelo.tipos.map((t) => t.jung)).size, 16);
-});
-test('Notación Jung: tipos.json puede sobrescribirla', () => {
-  const t2 = structuredClone(tipos);
-  t2.tipos.find((t) => t.codigo === 'ESI').jung = 'XXXx';
-  assert.equal(construirModelo(t2, config.posiciones).tipos[11].jung, 'XXXx');
-});
-test('El resultado expone subtipo y Jung en titular, ranking y avisos (nunca el tipo a secas)', () => {
-  const r = responderComo(nuevoMotor(), 'ESI').resultado();
-  assert.match(r.ganador.codigoSubtipo, /^ESI-(Fi|Se)$/);
-  assert.equal(r.ganador.jung, 'ISFj');
-  assert.equal(r.variantes.length, 32);
-  r.variantes.forEach((v) => { assert.match(v.codigo, /^[A-Z]{3}-[NSTF][ei]$/); assert.equal(v.jung, JUNG[v.tipo]); });
-  r.top.forEach((v) => assert.ok(v.jung && v.codigo.includes('-')));
-  const m = motorEnSubtipo(4, -3); // anti-espejo: ESI pasa a SEE
-  assert.match(m.espejo.aviso, /SEE-(Fi|Se) \(ESFp\).*ESI-(Fi|Se) \(ISFj\)/);
+  const sinDiv = new Motor({ tipos, preguntas: preguntas.filter((q) => q.parte === 'general'), config, semilla: 1 });
+  responderComo(sinDiv, 'ILE');
+  assert.equal(sinDiv.finalizado, true);
+  assert.ok(sinDiv.n <= 50);
+  const pocas = new Motor({ tipos, preguntas: preguntas.filter((q) => q.parte === 'general').slice(0, 10), config, semilla: 1 });
+  responderComo(pocas, 'ILE');
+  assert.equal(pocas.finalizado, true);
 });

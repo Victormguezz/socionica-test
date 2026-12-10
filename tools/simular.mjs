@@ -1,4 +1,4 @@
-// Simula respondientes sintéticos para medir precisión, longitud, rutas y calibración del Softmax.
+// Simula respondientes sintéticos para medir precisión, longitud (35 o 50), recorridos y calibración del Softmax.
 // Uso: node tools/simular.mjs [--ruido 2] [--n 20] [--temps 1,2,3,4] [--banco ruta/preguntas.json]
 // Sin --banco usa data/preguntas.json si tiene preguntas y, si no, el banco sintético de tests/fixtures.mjs.
 // OJO: respondientes sintéticos ≠ personas. Recalibra con tu banco real y, mejor, con respuestas humanas.
@@ -40,7 +40,9 @@ const sub = aciertosTipo.filter((r) => r.m.resultado().subtipo.principal === r.m
 const largos = runs.map((r) => r.m.n);
 console.log(`Banco: ${origen}\nRespondientes: ${runs.length} (ruido ${ruido})`);
 console.log(`Acierto top-1: ${pct(acierto)} | top-3: ${pct(top3)} | subtipo (si el tipo acierta): ${pct(sub)}`);
-console.log(`Longitud: media ${(largos.reduce((a, b) => a + b, 0) / largos.length).toFixed(1)}, mín ${Math.min(...largos)}, máx ${Math.max(...largos)} | Ruta A ${pct(runs.filter((r) => r.m.ruta === 'A').length / runs.length)}, Ruta B ${pct(runs.filter((r) => r.m.ruta === 'B').length / runs.length)}`);
+const pcRuta = (r) => pct(runs.filter((x) => x.m.ruta === r).length / runs.length);
+console.log(`Longitud: media ${(largos.reduce((a, b) => a + b, 0) / largos.length).toFixed(1)}, mín ${Math.min(...largos)}, máx ${Math.max(...largos)} | se quedan en 35: ${pct(runs.filter((r) => r.m.n === 35).length / runs.length)}, llegan a 50: ${pct(runs.filter((r) => r.m.n === 50).length / runs.length)}`);
+console.log(`Tras la prueba de contraste: confirmado ${pcRuta('confirmado')}, vuelta ${pcRuta('vuelta')}, duda ${pcRuta('duda')} | la Parte 1 ya acertaba el tipo: ${pct(runs.filter((r) => r.m.hitos[0].top[0].codigo === r.m.modelo.tipos[r.i].codigo).length / runs.length)}`);
 console.log(`Anti-espejo: evaluado ${pct(runs.filter((r) => r.m.espejo?.evaluado).length / runs.length)}, aplicado ${pct(runs.filter((r) => r.m.espejo?.aplicado).length / runs.length)}, cambió de tipo ${pct(runs.filter((r) => r.m.espejo?.cambiado).length / runs.length)}`);
 console.log('\nCalibración del Softmax (menor log-loss = mejor; confianza ≈ acierto = honesto):');
 for (const T of temps) {

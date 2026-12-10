@@ -1,11 +1,14 @@
-// Motor adaptativo de hipótesis competitivas con falsación estructural. Sin DOM; determinista
-// dadas la semilla y las respuestas (por eso «deshacer» y «reanudar» se hacen reproduciendo el historial).
+// Motor adaptativo del test en dos partes. Sin DOM; determinista dadas la semilla y las respuestas
+// (por eso «deshacer» y «reanudar» se hacen reproduciendo el historial).
 //
-// Fases: general → filtro → (Ruta A: falsacion | Ruta B: desempate [+ falsacion de relleno]) → subtipo.
+//   Parte 1 «general»   (20): embudo; deja probabilidades por sociotipo.
+//   Parte 2 «especial»  (15): la división del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
+//   Parte 3 «extra»     (15): solo si tras las 35 el resultado cambió o hay duda: la división de otro sociotipo. Máximo 50.
 import { IME, PARES_DIC, construirModelo } from './model.js';
 
-export const FASES = ['general', 'filtro', 'falsacion', 'desempate', 'subtipo'];
-const SOLO_OPCION = new Set(['filtro', 'desempate']);
+export const PARTES_BANCO = ['general', 'especial']; // valores del campo `parte` de las preguntas
+export const FASES = ['general', 'especial', 'extra'];
+const NUMERO_PARTE = { general: 1, especial: 2, extra: 3 };
 
 export function softmax(v, T) {
   const m = Math.max(...v);
@@ -88,7 +91,6 @@ export function compilarBanco(preguntas, modelo, cfg) {
 }
 const efectosDe = (q) => (q.tipo === 'likert' ? [q] : q.opc);
 const imeClaves = (q) => new Set(efectosDe(q).flatMap((e) => Object.keys(e.ime)));
-const nivelDe = (q) => efectosDe(q).flatMap((e) => e.nivelEf);
 
 // ---------------------------------------------------------------------------------------------
 export class Motor {
@@ -104,20 +106,22 @@ export class Motor {
 
   reiniciar() {
     const n = this.modelo.tipos.length;
-    this.puntajes = new Array(n).fill(0);               // log-odds por tipo
+    this.puntajes = new Array(n).fill(0);               // log-odds por tipo (los 16, siempre)
     this.contradicciones = new Array(n).fill(0);
     this.ime = Object.fromEntries(IME.map((f) => [f, 0]));
     this.evidenciaIme = 0;
     this.dicPuntaje = Object.fromEntries(PARES_DIC.map((p) => [p, 0])); // >0 → primer polo del par
     this.rasgoPuntaje = {};
     this.perfilNivel = {};                               // elemento → {suma, n}
-    this.subtypeLean = 0;                                // >0 → Creativa, <0 → Base (sobre timFinal)
+    this.leanPorTipo = {};                               // código → sesgo de subtipo (>0 Creativa, <0 Base) de su división
     this.historial = [];                                 // {id, valor, fase}
     this.cuenta = Object.fromEntries(FASES.map((f) => [f, 0]));
     this.fase = 'general';
-    this.ruta = null;                                    // 'A' | 'B'
-    this.limFals = null;                                 // {min, max} de la fase de falsación en curso
-    this.timFinal = null;
+    this.candidato = null;                               // índice del tipo probado en la Parte 2
+    this.extraTipo = null;                               // índice del tipo probado en la Parte 3
+    this.limExtra = 0;
+    this.ruta = null;                                    // 'confirmado' | 'vuelta' | 'duda'
+    this.hitos = [];                                     // fotos de las probabilidades al cerrar cada parte
     this.espejo = null;
     this.actual = null;
     this.finalizado = false;
@@ -126,35 +130,29 @@ export class Motor {
 
   // ---------- estado ----------
   get n() { return this.historial.length; }
-  get etapa() { return this.fase; }
+  get parteNumero() { return NUMERO_PARTE[this.fase]; }
+  get maximo() { return this.cfg.maximoTotal; }
+  /** Total que se anuncia: 35 en el recorrido normal, 50 si se activa la Parte 3. */
+  get totalEstimado() {
+    const p = this.cfg.partes;
+    return this.fase === 'extra' || this.ruta === 'vuelta' || this.ruta === 'duda'
+      ? p.general + p.especial + this.limExtra : p.general + p.especial;
+  }
+  /** Índice del tipo cuya división se está haciendo (Parte 2 o 3). */
+  get tipoProbado() { return this.fase === 'especial' ? this.candidato : this.fase === 'extra' ? this.extraTipo : null; }
   ranking() {
     return this.puntajes.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[1]);
   }
   probabilidades() { return softmax(this.puntajes, this.cfg.temperatura); }
-  get limSubtipo() {
-    const s = this.cfg.fases.subtipo;
-    return { min: s.min, max: Math.max(0, Math.min(s.max, this.cfg.maximoTotal - this.n + this.cuenta.subtipo)) };
+  _limite(fase) {
+    return fase === 'general' ? this.cfg.partes.general : fase === 'especial' ? this.cfg.partes.especial : this.limExtra;
   }
-  /** Estimación del total del test (se ajusta al enrutar); solo para la barra de progreso. */
-  get totalEstimado() {
-    const f = this.cfg.fases;
-    const sub = Math.round((f.subtipo.min + f.subtipo.max) / 2);
-    const midFals = Math.round((f.falsacion.min + f.falsacion.max) / 2);
-    const c = this.cuenta;
-    let resto;
-    switch (this.fase) {
-      case 'general': resto = f.general - c.general + f.filtro + midFals + sub; break;
-      case 'filtro': resto = f.filtro - c.filtro + midFals + sub; break;
-      case 'falsacion': resto = Math.max(this.limFals.min, Math.min(this.limFals.max, midFals)) - c.falsacion + sub; break;
-      case 'desempate': resto = f.desempate - c.desempate + this._relleno() + sub; break;
-      default: resto = Math.max(sub - c.subtipo, 1);
-    }
-    return Math.min(this.cfg.maximoTotal, Math.max(this.n + resto, this.n + 1));
-  }
-  /** Preguntas de falsación de relleno que exige `minimoTotal` tras la Ruta B. */
-  _relleno() {
-    const restoDes = this.cfg.fases.desempate - this.cuenta.desempate;
-    return Math.max(0, this.cfg.minimoTotal - this.cfg.fases.subtipo.min - (this.n + restoDes));
+  _top3() {
+    const p = this.probabilidades();
+    return this.ranking().slice(0, 3).map((i) => {
+      const t = this.modelo.tipos[i];
+      return { codigo: t.codigo, codigoSubtipo: `${t.codigo}-${this._subtipo(i).principal}`, jung: t.jung, quadra: t.quadra, apodo: t.apodo, prob: p[i] };
+    });
   }
 
   // ---------- selección ----------
@@ -172,75 +170,50 @@ export class Motor {
   _info(q, p) {
     return q.tipo === 'likert' ? this._varianza(q.d, p) : q.opc.reduce((s, o) => s + this._varianza(o.d, p), 0) / q.opc.length;
   }
-  _valorClave(k) {
-    return k.startsWith('rasgo:') ? this.rasgoPuntaje[k.slice(6)] ?? 0 : this.dicPuntaje[k] ?? 0;
-  }
-  /** Bonus de falsación: asimetrías de nivel, cruce Rol/Movilizadora y dicotomías que separan a a y b. */
-  _bonusFals(q, a, b) {
-    const ta = this.modelo.tipos[a];
-    const tb = this.modelo.tipos[b];
-    let asim = 0;
-    for (const e of nivelDe(q)) {
-      if (Math.abs(ta.nivelDeIme[e.elemento] - tb.nivelDeIme[e.elemento]) >= 2) asim++;
-      const [pa, pb] = [ta.posDeIme[e.elemento], tb.posDeIme[e.elemento]];
-      if ((pa === 3 && pb === 6) || (pa === 6 && pb === 3)) asim++;
-    }
-    let orto = 0;
-    for (const k of q.claves) {
-      if (k.startsWith('rasgo:')) {
-        const [nombre] = k.slice(6).split(':');
-        if (ta.rasgos[nombre] !== undefined && tb.rasgos[nombre] !== undefined && ta.rasgos[nombre] !== tb.rasgos[nombre]) orto++;
-      } else if (ta.dic[PARES_DIC.indexOf(k)] !== tb.dic[PARES_DIC.indexOf(k)]) orto++;
-    }
-    return 0.5 * Math.min(asim, 2) + 0.25 * Math.min(orto, 2);
-  }
   _puntuar(q, fase) {
-    const rk = this.ranking();
-    switch (fase) {
-      case 'general': return this._info(q, this.probabilidades());
-      case 'filtro': { // separar 3D+ de 1D y PoLR de Sugestiva: prioriza `nivel`
-        const toca = nivelDe(q).filter((e) => [4, 5].includes(this.modelo.tipos[rk[0]].posDeIme[e.elemento])).length;
-        return this._info(q, this.probabilidades()) + 0.3 * Math.min(nivelDe(q).length, 2) + 0.2 * Math.min(toca, 2);
-      }
-      case 'falsacion': {
-        const [a, b, c] = rk;
-        return this._spread(q, a, b) + 0.7 * this._spread(q, a, c) + 0.5 * this._spread(q, b, c)
-          + this._bonusFals(q, a, b) + 0.5 * this._bonusFals(q, a, c);
-      }
-      case 'desempate': { // dicotomías aún cerca de 0
-        const cerca = q.claves.reduce((s, k) => s + 1 / (1 + Math.abs(this._valorClave(k))), 0);
-        return cerca + 0.5 * this._spread(q, rk[0], rk[1]);
-      }
-      default: { // subtipo: balance entre F1 y F2 del tipo fijado
-        const [b, c] = [this.modelo.tipos[this.timFinal].posiciones[0], this.modelo.tipos[this.timFinal].posiciones[1]];
-        const efecto = (e) => (e.ime[c] ?? 0) - (e.ime[b] ?? 0) + e.lean;
-        return q.tipo === 'likert' ? 2 * Math.abs(efecto(q)) : rango(q.opc.map(efecto));
-      }
-    }
+    const p = this.probabilidades();
+    if (fase === 'general') return this._info(q, p);
+    // División de un tipo: contraste entre el tipo probado y sus rivales actuales + información sobre el resto de tipos
+    // (las preguntas especiales también puntúan a otros sociotipos: son antítesis).
+    const t = this.tipoProbado;
+    const [r1, r2] = this.ranking().filter((i) => i !== t);
+    return this._spread(q, t, r1) + 0.6 * this._spread(q, t, r2) + 0.5 * this._info(q, p);
   }
   _pool(fase) {
     const usadas = new Set(this.historial.map((h) => h.id));
-    let libres = this.banco.filter((q) => !usadas.has(q.id));
-    if (SOLO_OPCION.has(fase)) libres = libres.filter((q) => q.tipo === 'choice');
-    if (fase === 'subtipo') {
-      const t = this.modelo.tipos[this.timFinal];
-      const [b, c] = t.posiciones;
-      return libres.filter((q) => (!q.paraTipos || q.paraTipos.includes(t.codigo))
-        && (imeClaves(q).has(b) || imeClaves(q).has(c) || efectosDe(q).some((e) => e.lean)));
-    }
-    const propias = libres.filter((q) => q.etapas.includes(fase));
-    return propias.length ? propias : libres; // el banco no cubre la fase: se usa cualquier reactivo libre
+    const libres = this.banco.filter((q) => !usadas.has(q.id));
+    if (fase === 'general') return libres.filter((q) => q.parte === 'general');
+    const cod = this.modelo.tipos[this.tipoProbado].codigo;
+    return libres.filter((q) => q.parte === 'especial' && q.paraTipo === cod);
+  }
+  /** ¿La pregunta mide el balance entre Base y Creativa del tipo probado? */
+  _tocaSubtipo(q, t) {
+    const [b, c] = this.modelo.tipos[t].posiciones;
+    const ime = imeClaves(q);
+    return ime.has(b) || ime.has(c) || efectosDe(q).some((e) => e.lean);
   }
 
   siguiente() {
     if (this.finalizado) return null;
     if (this.actual) return this.actual;
+    if (!this.banco.length) { this._terminar('banco_agotado'); return null; }
     const fase = this.fase;
-    const pool = this._pool(fase);
-    if (!pool.length) {
-      if (fase === 'subtipo') this._cerrar('sin_preguntas_subtipo');
-      else this._terminar('banco_agotado');
-      return null;
+    let pool = this._pool(fase);
+    if (!pool.length) { // la parte no tiene más preguntas: se da por cerrada y se sigue
+      if (fase === 'general') this._cerrarGeneral();
+      else if (fase === 'especial') this._cerrarEspecial();
+      else this._cerrar('completo');
+      return this.siguiente();
+    }
+    // Cuota de subtipo: la división debe medir Base frente a Creativa en un mínimo de preguntas.
+    let bonusSub = false;
+    if (fase !== 'general') {
+      const t = this.tipoProbado;
+      const hechas = this.historial.filter((h) => h.fase === fase).map((h) => this.porId.get(h.id));
+      const faltan = Math.max(0, this.cfg.minimoSubtipoEspecial - hechas.filter((q) => this._tocaSubtipo(q, t)).length);
+      const restantes = this._limite(fase) - this.cuenta[fase];
+      if (faltan > 0 && faltan >= restantes) { const sub = pool.filter((q) => this._tocaSubtipo(q, t)); if (sub.length) pool = sub; }
+      bonusSub = faltan > 0;
     }
     const crudas = pool.map((q) => this._puntuar(q, fase));
     const max = Math.max(...crudas, 1e-9);
@@ -252,11 +225,11 @@ export class Motor {
       let s = crudas[i] / max;
       if (q.tema) s -= this.cfg.penalizacionTema * this.historial.filter((h) => this.porId.get(h.id).tema === q.tema).length;
       if (fase === 'general') s += (q.tipo === 'choice') === quiereOpcion ? 0.1 : -0.1;
-      if (fase === 'subtipo' && q.etapas.includes('subtipo')) s += 0.3;
-      s += 1e-6 * hash01(`${this.semilla}|${this.n}|${q.id}`);
+      if (bonusSub && this._tocaSubtipo(q, this.tipoProbado)) s += 0.4;
+      s += 1e-6 * hash01(`${this.semilla}|${this.n}|${q.id}`); // desempate determinista
       if (s > mejorS) { mejorS = s; mejor = q; }
     });
-    this.actual = { ...mejor, fase, etapa: fase, numero: this.n + 1, total: this.totalEstimado };
+    this.actual = { ...mejor, fase, parteNumero: NUMERO_PARTE[fase], numero: this.n + 1, total: this.totalEstimado };
     return this.actual;
   }
 
@@ -268,19 +241,21 @@ export class Motor {
     const fase = q.fase;
     const e = q.tipo === 'likert' ? q : q.opc[valor];
     const s = q.tipo === 'likert' ? ((valor - 3) / 2) * q.peso : q.peso; // escala efectiva de la respuesta
-    const activa = q.tipo === 'choice' || valor > 3; // la afirmación se «sostiene» (para contar contradicciones/nivel)
+    const activa = q.tipo === 'choice' || valor > 3; // la afirmación se «sostiene» (para contradicciones y nivel)
+    const especial = fase !== 'general';
+    const t = especial ? this.tipoProbado : null;
 
-    if (fase !== 'subtipo') { // en la fase de subtipo el sociotipo ya está fijado
-      const top3 = this.ranking().slice(0, 3);
-      e.d.forEach((x, i) => {
-        let delta = x * s;
+    e.d.forEach((x, i) => {
+      let delta = x * s;
+      if (especial) {
+        // Las respuestas especiales pesan más y actualizan los 16 tipos. Lo que contradice al tipo probado se amplifica.
         const otro = (x - e.dn[i]) * s; // parte no estructural
-        // Falsación: lo que contradice a los candidatos líderes resta de forma significativa
-        if (fase === 'falsacion' && otro < 0 && top3.includes(i)) delta += otro * (this.cfg.multiplicadores.contradiccion - 1);
-        this.puntajes[i] += delta;
-        if (activa) this.contradicciones[i] += e.sev[i];
-      });
-    }
+        if (i === t && otro < 0) delta += otro * (this.cfg.multiplicadores.contradiccion - 1);
+        delta *= this.cfg.pesoEspecial;
+      }
+      this.puntajes[i] += delta;
+      if (activa) this.contradicciones[i] += e.sev[i];
+    });
     for (const [k, w] of Object.entries(e.ime)) this.ime[k] += w * s;
     if (Object.keys(e.ime).length) this.evidenciaIme++;
     for (const d of e.dicEf) this.dicPuntaje[d.par] += d.signo * d.w * s;
@@ -292,7 +267,7 @@ export class Motor {
         p.n += ne.peso;
       }
     }
-    if (fase === 'subtipo') this.subtypeLean += e.lean * s;
+    if (especial && e.lean) { const cod = this.modelo.tipos[t].codigo; this.leanPorTipo[cod] = (this.leanPorTipo[cod] ?? 0) + e.lean * s; }
 
     this.historial.push({ id: q.id, valor, fase });
     this.cuenta[fase]++;
@@ -301,63 +276,37 @@ export class Motor {
   }
 
   // ---------- máquina de estados ----------
-  _liderClaro() {
+  _liderClaro(lider) {
     const p = this.probabilidades();
     const rk = this.ranking();
-    return p[rk[0]] >= this.cfg.umbralConfianza && p[rk[0]] - p[rk[1]] >= this.cfg.margenMinimo
-      && this.contradicciones[rk[0]] <= this.cfg.maxContradicciones;
+    return rk[0] === lider && p[lider] >= this.cfg.umbralConfianza && p[lider] - p[rk[1]] >= this.cfg.margenMinimo
+      && this.contradicciones[lider] <= this.cfg.maxContradicciones;
   }
   _transicion() {
-    const f = this.cfg.fases;
-    const c = this.cuenta;
-    if (this.n >= this.cfg.maximoTotal) return this._cerrar('maximo');
-    switch (this.fase) {
-      case 'general':
-        if (c.general >= f.general) this.fase = 'filtro';
-        break;
-      case 'filtro':
-        if (c.filtro >= f.filtro) this._enrutar();
-        break;
-      case 'falsacion': {
-        const { min, max } = this.limFals;
-        if (c.falsacion >= max || (c.falsacion >= min && this._liderClaro())) this._entrarSubtipo();
-        break;
-      }
-      case 'desempate': {
-        if (c.desempate < f.desempate) break;
-        const relleno = this._relleno();
-        if (relleno > 0) { // Ruta B quedaría por debajo de `minimoTotal`: se completa con falsación
-          this.fase = 'falsacion';
-          this.limFals = { min: relleno, max: relleno };
-          this.cuenta.falsacion = 0;
-        } else this._entrarSubtipo();
-        break;
-      }
-      case 'subtipo': {
-        const lim = this.limSubtipo;
-        if (c.subtipo >= lim.max || (c.subtipo >= lim.min && Math.abs(this._sesgo(this.timFinal)) >= this.cfg.umbralSubtipoDecisivo)) {
-          this._cerrar('completo');
-        }
-        break;
-      }
-      default:
-    }
+    if (this.cuenta[this.fase] >= this._limite(this.fase)) { // la parte terminó de forma natural
+      if (this.fase === 'general') this._cerrarGeneral();
+      else if (this.fase === 'especial') this._cerrarEspecial();
+      else this._cerrar('completo');
+    } else if (this.n >= this.maximo) this._cerrar('maximo'); // tope duro de seguridad
+    return undefined;
   }
-  _enrutar() {
-    const p = this.probabilidades();
+  /** Fin de la Parte 1: el líder pasa a ser el tipo cuya división se hará. */
+  _cerrarGeneral() {
+    this.hitos.push({ parte: 1, n: this.n, top: this._top3() });
+    this.candidato = this.ranking()[0];
+    this.fase = 'especial';
+  }
+  /** Fin de la Parte 2: el algoritmo decide si se queda en 35, si el resultado da la vuelta o si hay duda. */
+  _cerrarEspecial() {
+    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.candidato].codigo });
     const rk = this.ranking();
-    const f = this.cfg.fases;
-    this.ruta = p[rk[0]] + p[rk[1]] >= this.cfg.masaMinTop2 ? 'A' : 'B';
-    if (this.ruta === 'A') {
-      const tope = this.cfg.maximoTotal - this.cfg.fases.subtipo.min - this.n;
-      this.fase = 'falsacion';
-      this.limFals = { min: Math.min(f.falsacion.min, tope), max: Math.min(f.falsacion.max, tope) };
-    } else this.fase = 'desempate';
-  }
-  _entrarSubtipo() {
-    this.timFinal = this.ranking()[0]; // el subtipo se resuelve DESPUÉS de fijar el tipo
-    this.fase = 'subtipo';
-    if (this.limSubtipo.max <= 0) this._cerrar('maximo');
+    if (this._liderClaro(this.candidato)) { this.ruta = 'confirmado'; return this._cerrar('confirmado'); }
+    this.ruta = rk[0] !== this.candidato ? 'vuelta' : 'duda';
+    this.extraTipo = this.ruta === 'vuelta' ? rk[0] : rk[1]; // el nuevo líder, o el otro tipo más probable
+    this.limExtra = Math.max(0, Math.min(this.cfg.partes.extra, this.maximo - this.n));
+    if (!this.limExtra) return this._cerrar('maximo');
+    this.fase = 'extra';
+    return undefined;
   }
   _cerrar(motivo) {
     if (!this.finalizado) { this._resolverEspejo(); this._terminar(motivo); }
@@ -410,10 +359,11 @@ export class Motor {
   }
 
   // ---------- subtipo y resultado ----------
-  /** Sesgo hacia la función Creativa (>0) o Base (<0): IME[F2] − IME[F1] (+ lean si es el tipo fijado). */
+  /** Sesgo hacia la función Creativa (>0) o Base (<0): IME[F2] − IME[F1] (+ lean de su división si se hizo). */
   _sesgo(i) {
-    const [b, c] = this.modelo.tipos[i].posiciones;
-    return this.ime[c] - this.ime[b] + (i === this.timFinal ? this.subtypeLean : 0);
+    const t = this.modelo.tipos[i];
+    const [b, c] = t.posiciones;
+    return this.ime[c] - this.ime[b] + (this.leanPorTipo[t.codigo] ?? 0);
   }
   _subtipo(i) {
     const t = this.modelo.tipos[i];
@@ -421,7 +371,7 @@ export class Motor {
     const pBase = 1 - sigmoide(this._sesgo(i) / this.cfg.temperaturaSubtipo);
     return {
       funcionBase: b, funcionCreativa: c, pBase,
-      sinDatos: this.evidenciaIme < this.cfg.evidenciaMinimaSubtipo && this.subtypeLean === 0,
+      sinDatos: this.evidenciaIme < this.cfg.evidenciaMinimaSubtipo && !(t.codigo in this.leanPorTipo),
       opciones: [
         { codigo: `${t.codigo}-${b}`, funcion: b, rol: 'base', prob: pBase },
         { codigo: `${t.codigo}-${c}`, funcion: c, rol: 'creativa', prob: 1 - pBase },
@@ -468,12 +418,21 @@ export class Motor {
     const margen = p[rk[0]] - p[rk[1]];
     let confianza = p[rk[0]] >= 0.65 && margen >= 0.3 ? 'alta' : p[rk[0]] >= 0.45 && margen >= 0.15 ? 'media' : 'baja';
     if (this.contradicciones[rk[0]] > this.cfg.maxContradicciones) confianza = 'baja';
+    const probados = [this.candidato, this.extraTipo].filter((x) => x !== null).map((x) => this.modelo.tipos[x].codigo);
+    const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
       ganador: { ...g, codigoSubtipo: ganadora.codigo },
       descripcionSubtipo: ganadora.descripcion || '',
       subtipo: st, variantes, top, mejorVariante: variantes[0],
       otros: Math.max(0, 1 - top.reduce((s, x) => s + x.prob, 0)),
       confianza, preguntas: this.n, motivoFin: this.motivoFin, ruta: this.ruta,
+      // Recorrido de las dos partes: qué marcaba la Parte 1, qué probó la Parte 2 y si el resultado se mantuvo o cambió.
+      trayectoria: {
+        hitos, probados,
+        primero: this.hitos[0]?.top[0]?.codigo ?? null,
+        seMantuvo: this.candidato !== null ? g.codigo === this.modelo.tipos[this.candidato].codigo : null,
+        extra: this.extraTipo !== null,
+      },
       espejo: this.espejo, contradicciones: this.contradicciones[rk[0]],
       desglose: this._desglose(rk[0]),
       ime: { ...this.ime },

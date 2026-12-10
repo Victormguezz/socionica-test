@@ -1,15 +1,9 @@
 {
-  "fases": {
-    "general": 15,
-    "filtro": 5,
-    "falsacion": { "min": 10, "max": 15 },
-    "desempate": 5,
-    "subtipo": { "min": 2, "max": 4 }
-  },
-  "minimoTotal": 30,
-  "maximoTotal": 40,
+  "partes": { "general": 20, "especial": 15, "extra": 15 },
+  "maximoTotal": 50,
+  "pesoEspecial": 2.0,
+  "minimoSubtipoEspecial": 4,
 
-  "masaMinTop2": 0.5,
   "umbralConfianza": 0.55,
   "margenMinimo": 0.20,
   "maxContradicciones": 2,
@@ -17,7 +11,6 @@
   "multiplicadores": { "parcial": 0.4, "adyacente": 0, "contradiccion": 2.5 },
   "temperatura": 2.0,
   "temperaturaSubtipo": 2.0,
-  "umbralSubtipoDecisivo": 1.5,
   "umbralSubtipoCreativo": 1.0,
 
   "pesosPosicion": [1.0, 0.8, 0.1, -0.8, 0.2, 0.3, -0.2, 0.0],

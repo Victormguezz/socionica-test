@@ -1,8 +1,7 @@
 // Validación del banco de preguntas. Devuelve {errores, avisos}.
 import { IME, construirModelo } from './model.js';
-import { FASES } from './engine.js';
+import { PARTES_BANCO } from './engine.js';
 
-const SOLO_OPCION = ['filtro', 'desempate'];
 const CLAVES_EFECTO = ['tipos', 'ime', 'dic', 'quadra', 'temperamento', 'rasgo', 'nivel', 'subtipo'];
 // Autopercepción de nivel: la dimensionalidad se mide con situaciones, no preguntando «qué tan bueno eres en X».
 const AUTOEVALUACION = /qu[eé] tan (bueno|buena|bien)|cu[aá]n (bueno|buena|bien)|soy (muy )?(bueno|buena) (en|para)|mi punto m[aá]s fuerte/i;
@@ -13,6 +12,10 @@ export function validarBanco(preguntas, datosTipos, config) {
   const modelo = construirModelo(datosTipos, config?.posiciones);
   const ids = new Set();
   const rasgosDefinidos = new Set(modelo.tipos.flatMap((t) => Object.keys(t.rasgos)));
+  const tiposTocados = (q) => { // sociotipos a los que puntúa directamente una pregunta (efecto `tipos`)
+    const efs = q.tipo === 'likert' ? [q.efectos] : (q.opciones ?? []).map((o) => o.efectos);
+    return new Set(efs.flatMap((e) => Object.keys(e?.tipos ?? {})));
+  };
 
   const validarEfectos = (ef, donde) => {
     if (!ef || typeof ef !== 'object') { errores.push(`${donde}: falta 'efectos'`); return; }
@@ -55,13 +58,11 @@ export function validarBanco(preguntas, datosTipos, config) {
     ids.add(q.id);
     if (!q.texto || typeof q.texto !== 'string') errores.push(`${d}: falta 'texto'`);
     else if (AUTOEVALUACION.test(q.texto)) avisos.push(`${d}: parece preguntar «qué tan bueno eres»; mide el nivel con situaciones, no con autopercepción`);
-    if ('dimension' in q) errores.push(`${d}: el campo 'dimension' se renombró a 'tema'`);
-    if (q.paraTipos && !(Array.isArray(q.paraTipos) && q.paraTipos.every((c) => c in modelo.indice))) errores.push(`${d}: 'paraTipos' debe ser una lista de códigos de sociotipo`);
-    if (!Array.isArray(q.etapas) || !q.etapas.length) errores.push(`${d}: 'etapas' debe ser una lista no vacía`);
-    else {
-      q.etapas.forEach((e) => { if (!FASES.includes(e)) errores.push(`${d}: etapa desconocida '${e}' (válidas: ${FASES.join(', ')})`); });
-      if (q.tipo !== 'choice') SOLO_OPCION.forEach((e) => { if (q.etapas.includes(e)) errores.push(`${d}: la etapa '${e}' exige tipo 'choice'`); });
-    }
+    for (const viejo of ['etapas', 'dimension']) if (viejo in q) errores.push(`${d}: el campo '${viejo}' ya no existe (usa 'parte' y 'tema')`);
+    if (!PARTES_BANCO.includes(q.parte)) errores.push(`${d}: 'parte' debe ser 'general' o 'especial'`);
+    if (q.parte === 'especial') {
+      if (!(q.paraTipo in modelo.indice)) errores.push(`${d}: las preguntas especiales exigen 'paraTipo' con un código de sociotipo válido`);
+    } else if (q.paraTipo) errores.push(`${d}: 'paraTipo' solo se usa en preguntas 'especial'`);
     if (q.tipo === 'likert') validarEfectos(q.efectos, d);
     else if (q.tipo === 'choice') {
       if (!Array.isArray(q.opciones) || q.opciones.length < 2 || q.opciones.length > 4) errores.push(`${d}: 'opciones' debe tener de 2 a 4`);
@@ -73,25 +74,28 @@ export function validarBanco(preguntas, datosTipos, config) {
   });
 
   if (config) {
-    const f = config.fases;
-    const necesarias = { general: f.general, filtro: f.filtro, falsacion: f.falsacion.max, desempate: f.desempate, subtipo: f.subtipo.max };
-    for (const fase of FASES) {
-      const n = preguntas.filter((q) => q.etapas?.includes(fase) && (!SOLO_OPCION.includes(fase) || q.tipo === 'choice')).length;
-      if (n < necesarias[fase]) errores.push(`Fase '${fase}': hay ${n} preguntas elegibles y se necesitan al menos ${necesarias[fase]}`);
-      else if (n < necesarias[fase] * 3) avisos.push(`Fase '${fase}': solo ${n} elegibles (necesarias ${necesarias[fase]}); se recomienda ≥ ${necesarias[fase] * 3} para que el test se adapte de verdad`);
+    const { general, especial } = config.partes;
+    const nGen = preguntas.filter((q) => q.parte === 'general').length;
+    if (nGen < general) errores.push(`Parte general: hay ${nGen} preguntas y se necesitan al menos ${general}`);
+    else if (nGen < general * 2) avisos.push(`Parte general: solo ${nGen} preguntas (necesarias ${general}); se recomienda ≥ ${general * 2} para que el test se adapte de verdad`);
+    // Una división por cada sociotipo, de ≥ 15 preguntas, con cuota de subtipo y con antítesis.
+    for (const t of modelo.tipos) {
+      const div = preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === t.codigo);
+      if (div.length < especial) errores.push(`División de ${t.codigo}: hay ${div.length} preguntas especiales y se necesitan al menos ${especial}`);
+      if (!div.length) continue;
+      const sub = div.filter((q) => {
+        const s = JSON.stringify(q);
+        return s.includes(`"${t.posiciones[0]}"`) || s.includes(`"${t.posiciones[1]}"`) || s.includes('"subtipo"');
+      }).length;
+      if (sub < config.minimoSubtipoEspecial) avisos.push(`División de ${t.codigo}: solo ${sub} preguntas miden Base/Creativa (se piden ≥ ${config.minimoSubtipoEspecial}) y su subtipo saldrá poco fiable`);
+      const soloPropio = div.filter((q) => { const x = tiposTocados(q); return x.size > 0 && [...x].every((c) => c === t.codigo); }).length;
+      if (soloPropio > div.length / 2) avisos.push(`División de ${t.codigo}: ${soloPropio} de ${div.length} preguntas solo puntúan a su propio tipo; añade antítesis hacia los tipos con los que se confunde`);
+      if (div.length < especial * 1.2) avisos.push(`División de ${t.codigo}: ${div.length} preguntas (necesarias ${especial}); con más, la prueba se adapta en vez de repetirse igual`);
     }
     if (preguntas.length) {
       const imeUsados = new Set(JSON.stringify(preguntas).match(/"(?:N|S|T|F)[ei]"(?=\s*:)/g)?.map((s) => s.slice(1, 3)));
       const sinIme = IME.filter((e) => !imeUsados.has(e));
       if (sinIme.length) avisos.push(`Ningún efecto 'ime' puntúa: ${sinIme.join(', ')}; el subtipo de los tipos que usan esos elementos será poco fiable`);
-      const sinNivel = IME.filter((e) => !JSON.stringify(preguntas).includes(`"elemento":"${e}"`) && !JSON.stringify(preguntas).includes(`"elemento": "${e}"`));
-      if (sinNivel.length) avisos.push(`Sin preguntas de 'nivel' (dimensionalidad) para: ${sinNivel.join(', ')}`);
-      // Cada tipo debería poder subir: cuántos subtipos tienen ≥2 preguntas que midan F1 vs F2
-      const sinSub = modelo.tipos.filter((t) => preguntas.filter((q) => {
-        const s = JSON.stringify(q);
-        return s.includes(`"${t.posiciones[0]}"`) && s.includes(`"${t.posiciones[1]}"`) || q.paraTipos?.includes(t.codigo);
-      }).length < f.subtipo.min).map((t) => t.codigo);
-      if (sinSub.length) avisos.push(`Pocas preguntas de balance F1/F2 para: ${sinSub.join(', ')}`);
     }
   }
   return { errores, avisos };

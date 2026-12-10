@@ -7,19 +7,23 @@ export const config = leer('../data/config.json');
 export const preguntas = bancoSintetico();
 export const nuevoMotor = (o = {}) => new Motor({ tipos, preguntas: o.preguntas ?? preguntas, config: { ...config, ...o.config }, semilla: o.semilla ?? 1 });
 
-/** Responde como alguien con afinidad `real`: elige lo que más favorece a ese tipo (con ruido opcional). */
-export function responderComo(m, real, { ruido = 0, rnd = Math.random, accento = null } = {}) {
-  const i = m.modelo.indice[real];
+/** Elige la respuesta que más favorece al tipo `real` (con ruido opcional). */
+export function respuestaComo(q, i, { ruido = 0, rnd = Math.random, accento = null } = {}) {
   const bono = (e) => (accento ? 0.8 * (e.ime[accento] ?? 0) : 0);
+  if (q.tipo === 'likert') {
+    const x = q.d[i] + bono(q) + ruido * (rnd() - 0.5) * 2;
+    return Math.max(1, Math.min(5, Math.round(3 + 2 * Math.sign(x) * Math.min(1, Math.abs(x)))));
+  }
+  const sc = q.opc.map((o) => o.d[i] + bono(o) + ruido * (rnd() - 0.5) * 2);
+  return sc.indexOf(Math.max(...sc));
+}
+
+/** Responde como alguien con afinidad `real` hasta terminar. `cambiaEn`: {n, real} cambia de personaje a mitad del test. */
+export function responderComo(m, real, { cambiaEn = null, ...opc } = {}) {
   let q;
   while ((q = m.siguiente())) {
-    if (q.tipo === 'likert') {
-      const x = q.d[i] + bono(q) + ruido * (rnd() - 0.5) * 2;
-      m.responder(Math.max(1, Math.min(5, Math.round(3 + 2 * Math.sign(x) * Math.min(1, Math.abs(x))))));
-    } else {
-      const sc = q.opc.map((o) => o.d[i] + bono(o) + ruido * (rnd() - 0.5) * 2);
-      m.responder(sc.indexOf(Math.max(...sc)));
-    }
+    const quien = cambiaEn && m.n >= cambiaEn.n ? cambiaEn.real : real;
+    m.responder(respuestaComo(q, m.modelo.indice[quien], opc));
   }
   return m;
 }
