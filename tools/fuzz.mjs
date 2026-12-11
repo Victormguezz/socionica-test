@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Motor } from '../js/engine.js';
 const leer = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const tipos = leer('../data/tipos.json'); const config = leer('../data/config.json'); const preguntas = leer('../data/preguntas.json').preguntas;
-const N = +(process.argv[process.argv.indexOf('--n') + 1] || 3000);
+const iN = process.argv.indexOf('--n'); const N = iN > 0 ? +process.argv[iN + 1] : 3000;
 let semilla = 12345; const rnd = () => ((semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0) / 4294967296);
 const fallos = []; const estad = { n: [], rutas: {}, reub: [0, 0, 0], rebote: 0, tope: 0 };
 const fallo = (m, ctx) => { if (fallos.length < 25) fallos.push(`${m} ${ctx}`); };
