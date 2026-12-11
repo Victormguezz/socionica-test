@@ -72,14 +72,25 @@ function portada() {
 }
 
 // ---------- entre partes ----------
+/** Color de fondo de la pausa: una quadra que no sea la del tipo probado (ni la de su par/rival), para no insinuarlo. Sorteo determinista. */
+function fondoPausa(parte) {
+  const tipos = datos.tipos.tipos;
+  const idx = [motor.candidato, motor.extraTipo, motor.origenRol, motor.parRol].filter((x) => x !== null && x !== undefined);
+  const fuera = new Set(idx.map((i) => tipos.find((t) => t.codigo === motor.modelo.tipos[i].codigo).quadra));
+  const libres = QUADRAS.filter((q) => !fuera.has(q));
+  return (libres.length ? libres : QUADRAS).slice().sort((a, b) => hash01(`${motor.semilla}|pausa${parte}|${a}`) - hash01(`${motor.semilla}|pausa${parte}|${b}`))[0];
+}
 function intersticio(parte) {
   const textos = parte === 2
     ? { t: 'Parte 1 completada', p: `Sigue la Parte 2: ${datos.config.partes.especial} preguntas más concretas. No hay respuestas buenas ni malas; elige la que más se parezca a ti.`, b: 'Empezar la Parte 2' }
     : motor.ruta === 'duda'
       ? { t: 'Una parte más', p: `Para afinar el resultado, ${motor.limExtra} preguntas más. Es la última parte.`, b: 'Empezar la Parte 3' }
       : { t: 'Sigue otra serie de preguntas', p: `Son ${motor.limExtra} preguntas más, con otro enfoque, para afinar el resultado. Es la última parte.`, b: 'Empezar la Parte 3' };
+  const fondo = fondoPausa(parte);
   montar(`
     ${aviso()}
+    <div class="pausa-fondo ${clase(fondo)}" aria-hidden="true"></div>
+    <ol class="ruta-test" aria-label="Avance del test">${[1, 2, 3].map((n) => `<li class="${n < parte ? 'hecho' : n === parte ? 'actual' : ''}"${n === parte ? ' aria-current="step"' : ''}><span class="punto"></span><span class="nom">${PARTES[n]}</span></li>`).join('')}</ol>
     <div class="tarjeta"><p class="marca">${PARTES[parte]}</p><h2>${textos.t}</h2><p>${textos.p}</p>
       <button class="btn grande" id="seguir" type="button">${textos.b}</button></div>
     <p class="ayuda">${motor.n} respondidas de ${motor.totalEstimado}</p>`, 'intersticio');

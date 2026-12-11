@@ -83,3 +83,16 @@ test('La interfaz deja la opción neutra («ninguna de las anteriores») siempre
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(app, /neutra === true\) - \(q\.opc\[b\]\.neutra === true\)/);
 });
+
+test('Pausa entre partes: camino de 3 hitos y fondo de color de una quadra que no es la del tipo probado; sin personajes ni rótulos', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
+  assert.match(app, /class="ruta-test"/);
+  assert.match(app, /\[1, 2, 3\]\.map/);
+  const f = app.slice(app.indexOf('function fondoPausa'), app.indexOf('function intersticio'));
+  for (const campo of ['motor.candidato', 'motor.extraTipo', 'motor.origenRol', 'motor.parRol']) assert.ok(f.includes(campo), campo);
+  const i = app.slice(app.indexOf('function intersticio'), app.indexOf('// ---------- pregunta'));
+  assert.ok(i.includes('pausa-fondo') && i.includes('aria-hidden="true"'));
+  assert.ok(!i.includes('busto(') && !i.includes('urlPersonaje(') && !i.includes('<img'), 'sin personajes en las pausas');
+  assert.ok(css.includes('.pausa-fondo') && css.includes('.ruta-test') && !css.includes('.vaga'));
+});

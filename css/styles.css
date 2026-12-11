@@ -107,7 +107,21 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .intersticio { justify-content: center; text-align: center; gap: 20px; }
 .intersticio .tarjeta { display: grid; justify-items: center; gap: 16px; padding: 34px 22px; }
 .intersticio h2 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
-.intersticio .tarjeta p { max-width: 34ch; color: var(--suave); }
+.intersticio .tarjeta p { text-wrap: balance; max-width: 34ch; color: var(--suave); }
+.ruta-test { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 0; }
+.ruta-test li { position: relative; display: grid; justify-items: center; gap: 6px; width: 92px; font-size: .8rem; font-weight: 600; color: var(--suave); }
+.ruta-test li + li::before { content: ""; position: absolute; top: 9px; right: 50%; width: 100%; height: 3px; background: var(--borde); border-radius: 2px; }
+.ruta-test .punto { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px var(--borde); }
+.ruta-test .hecho .punto { background: var(--suave); box-shadow: none; }
+.ruta-test .hecho + li::before, .ruta-test .actual::before { background: var(--suave); }
+.ruta-test .actual { color: var(--tinta); }
+.ruta-test .actual .punto { background: var(--realce); box-shadow: 0 0 0 3px var(--tinta); }
+/* Fondo de las pausas: degradado suave del color de una quadra, en una capa fija detrás del contenido */
+.pausa-fondo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 100%, var(--qt), transparent 70%); }
+[data-tema="oscuro"] .pausa-fondo { background: radial-gradient(120% 80% at 50% 100%, color-mix(in srgb, var(--q) 28%, transparent), transparent 70%); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .pausa-fondo { background: radial-gradient(120% 80% at 50% 100%, color-mix(in srgb, var(--q) 28%, transparent), transparent 70%); } }
+.intersticio > :not(.pausa-fondo) { position: relative; z-index: 1; }
 .intersticio .marca { font-size: .9rem; font-weight: 700; color: var(--suave); }
 
 /* ---------- resultado ---------- */
@@ -256,5 +270,5 @@ details summary { font-weight: 800; font-size: 1.2rem; cursor: pointer; }
   .acomps.en-columna img { height: 100%; }
   .titular h1 { font-size: clamp(3.6rem, 5vw, 5.2rem); }
   .res-der .compartir .btn:first-child { flex-basis: 100%; }
-  .intersticio .tarjeta { max-width: 600px; }
+  .intersticio .tarjeta { max-width: 600px; width: 100%; margin-inline: auto; }
 }
