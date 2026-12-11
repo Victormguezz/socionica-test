@@ -63,7 +63,7 @@ function portada() {
       <button class="btn grande" id="empezar" type="button">Empezar el test</button>
       ${continuar ? `<button class="btn sec" id="continuar" type="button">Continuar donde lo dejé (${previo.respuestas.length} respondidas)</button>` : ''}
     </div>
-    <ul class="datos"><li>Unas ${datos.config.partes.general + datos.config.partes.especial} preguntas</li><li>Gratis y sin registro</li><li>Tu progreso se guarda</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+    <ul class="datos"><li>Test adaptativo: entre ${datos.config.partes.general + datos.config.partes.especial} y ${datos.config.maximoTotal} preguntas, según tus respuestas</li><li>Gratis y sin registro</li><li>Tu progreso se guarda</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
     <footer class="credito">${CREDITOS}</footer>`, 'portada');
   datos.tipos.tipos.forEach((t) => $app.querySelector(`.grupo[data-q="${t.quadra}"]`)?.appendChild(busto(t.codigo)));
   document.getElementById('empezar').onclick = () => { borrarGuardado(); nuevoMotor(Math.floor(Math.random() * 2 ** 31)); parteVista = 0; pregunta(); };
@@ -93,7 +93,7 @@ function intersticio(parte) {
     <ol class="ruta-test" aria-label="Avance del test">${[1, 2, 3].map((n) => `<li class="${n < parte ? 'hecho' : n === parte ? 'actual' : ''}"${n === parte ? ' aria-current="step"' : ''}><span class="punto"></span><span class="nom">${PARTES[n]}</span></li>`).join('')}</ol>
     <div class="tarjeta"><p class="marca">${PARTES[parte]}</p><h2>${textos.t}</h2><p>${textos.p}</p>
       <button class="btn grande" id="seguir" type="button">${textos.b}</button></div>
-    <p class="ayuda">${motor.n} respondidas de ${motor.totalEstimado}</p>`, 'intersticio');
+    <p class="ayuda">${motor.n} respondidas</p>`, 'intersticio');
   const b = document.getElementById('seguir');
   b.onclick = () => pregunta();
   b.focus();
@@ -135,7 +135,7 @@ function pregunta() {
       <div class="progreso">
         <div class="tramos" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${motor.n}" aria-label="Progreso del test">
           ${segs.map((s) => `<div class="tramo" style="flex:${s.n}"><i style="width:${(s.h / s.n) * 100}%"></i></div>`).join('')}</div>
-        <div class="meta"><span>${PARTES[q.parteNumero]}</span><span>${totalFijo ? `Pregunta ${q.numero} de ${total}` : `Pregunta ${q.numero}`}</span></div>
+        <div class="meta"><span>${PARTES[q.parteNumero]}</span><span>${totalFijo ? `Pregunta ${q.numero} de ${total} o más` : `Pregunta ${q.numero}`}</span></div>
       </div>
       <ol class="pasos" aria-label="Partes del test">${pasos}</ol>
     </div>
