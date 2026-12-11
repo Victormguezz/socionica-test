@@ -1,12 +1,12 @@
 // Motor adaptativo del test en dos partes. Sin DOM; determinista dadas la semilla y las respuestas
 // (por eso «deshacer» y «reanudar» se hacen reproduciendo el historial).
 //
-//   Parte 1 «general»   (20): orden fijo; deja probabilidades por sociotipo.
-//   Parte 2 «especial»  (16): la división del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
-//                             Su P16 (candado Base/Rol) puede cortar la división y pasar a la Parte 3 del par de Negocios.
-//   Parte 3 «extra»     (16): solo si tras la Parte 2 el resultado cambió, hay duda o la P16 redirigió: otra división. Máximo 52.
+//   Parte 1 «general»   (25): orden fijo; deja probabilidades por sociotipo.
+//   Parte 2 «especial»  (20): la división del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
+//                             Tras la ventana de 8 preguntas del módulo puede reubicarse hasta 2 veces (corteTemprano).
+//   Parte 3 «extra»     (20): solo si tras la Parte 2 el resultado cambió, hay duda o hubo corte temprano: otra división. Máximo 65.
 //   «desempate»         (+1, hasta 2): pregunta global por cuarteto (E/I y N/S) que se lanza como máximo una vez por sesión cuando
-//                             el cuarteto del líder queda empatado (fin de Parte 1, fin de Parte 2 o al redirigir por P16). Tope total 54.
+//                             el cuarteto del líder queda empatado (fin de Parte 1, fin de Parte 2 o al redirigir por corte temprano). Tope total 67.
 import { IME, PARES_DIC, construirModelo } from './model.js';
 
 export const PARTES_BANCO = ['general', 'especial', 'desempate']; // valores del campo `parte` de las preguntas
@@ -124,6 +124,7 @@ export class Motor {
     this.candidato = null;                               // índice del tipo probado en la Parte 2
     this.extraTipo = null;                               // índice del tipo probado en la Parte 3
     this.limExtra = 0;
+    this.reubicaciones = 0;                              // reubicaciones hechas tras la ventana de 8 (máximo 2)
     this.ruta = null;                                    // 'confirmado' | 'vuelta' | 'duda' | 'rol'
     this.origenRol = null;                               // tipo cuya P16 redirigió (ruta 'rol')
     this.parRol = null;                                  // par de Negocios al que se redirigió
@@ -144,7 +145,7 @@ export class Motor {
   get parteNumero() { return NUMERO_PARTE[this.fase]; }
   /** Tope duro: las tres partes más las preguntas globales de desempate permitidas. */
   get maximo() { return this.cfg.maximoTotal + (this.cfg.desempate?.maximo ?? 0); }
-  /** Total que se anuncia: 36 en el recorrido normal (más los desempates), 52 si se activa la Parte 3. */
+  /** Total que se anuncia: 45 en el recorrido normal (más los desempates), 65 si se activa la Parte 3. */
   get totalEstimado() {
     if (this.totalRuta !== null) return this.totalRuta;
     const p = this.cfg.partes;
@@ -304,9 +305,10 @@ export class Motor {
       this._continuar(despues);
       return;
     }
-    if (fase === 'especial' && e.redirige) { this._cerrarPorRol(e.redirige); return; } // P16: cambio con prioridad 1 al par de Negocios
+    if (fase === 'especial' && e.redirige) { this._cerrarPorRol(e.redirige); return; } // candado P16 (módulos antiguos de 16)
     // Anti-bucle: en la Parte 3 de una redirección, volver a marcar «de regreso al original» no redirige (no hay Parte 4)
     if (fase === 'extra' && this.ruta === 'rol' && e.redirige === this.modelo.tipos[this.origenRol].codigo) this.rebote = true;
+    if (this._corteTemprano(fase, q)) return; // módulos de 20: corte temprano hacia el par de Negocios
     this._transicion();
   }
 
@@ -356,7 +358,7 @@ export class Motor {
     this.candidato = this.ranking()[0];
     this.fase = 'especial';
   }
-  /** Fin de la Parte 2: el algoritmo decide si se queda en 36, si el resultado da la vuelta o si hay duda. */
+  /** Fin de la Parte 2: el algoritmo decide si se queda en 45, si el resultado da la vuelta o si hay duda. */
   _cerrarEspecial() {
     const q = this._desempateDe(this.ranking()[0]);
     if (q) { this.pendiente = { q, despues: 'especial' }; return undefined; }
@@ -369,9 +371,47 @@ export class Motor {
     this.ruta = rk[0] !== this.candidato ? 'vuelta' : 'duda';
     return this._abrirExtra(this.ruta === 'vuelta' ? rk[0] : rk[1]); // el nuevo líder, o el otro tipo más probable
   }
+  /** Par de Negocios del tipo `i` en el Modelo A: misma Creativa y misma PoLR, con Base y Rol intercambiadas. */
+  _parNegocios(i) {
+    const t = this.modelo.tipos[i];
+    return this.modelo.tipos.findIndex((u, k) => k !== i && u.creativa === t.creativa && u.posiciones[3] === t.posiciones[3]
+      && u.base === t.posiciones[2] && u.posiciones[2] === t.base);
+  }
+  /**
+   * Reubicación (módulos de 22): al terminar la ventana (`corteTemprano.ventana`, las 8 primeras preguntas del módulo) se decide si
+   * la persona se parece más a otro sociotipo. Se pasa al módulo del mejor candidato (aún no visitado) si supera al tipo probado por
+   * `margen[0]` (primera reubicación) o `margen[1]` (segunda) y además saca `consistencia` puntos al segundo mejor: si dos rivales
+   * empatan, no hay reubicación. Máximo 2 reubicaciones (3 módulos); el tercero se completa sin más cortes.
+   * En el segundo módulo, si el tipo original ya supera al par por el margen, solo se marca el rebote (no hay más reubicaciones).
+   * Devuelve true si cambió de módulo (el cierre ya está resuelto).
+   */
+  _corteTemprano(fase, q) {
+    const ct = this.cfg.corteTemprano;
+    if (!ct || q.orden !== ct.ventana) return false;
+    const margenes = [].concat(ct.margen);
+    const n = this.reubicaciones ?? 0;
+    const redirigido = fase === 'extra' && this.ruta === 'rol';
+    if (redirigido && n === 1 && this.puntajes[this.origenRol] - this.puntajes[this.parRol] >= margenes[0]) { this.rebote = true; return false; }
+    if (fase !== 'especial' && !(redirigido && n === 1)) return false;
+    const ref = fase === 'especial' ? this.candidato : this.extraTipo;
+    const visitados = new Set([this.candidato, this.extraTipo, ref]);
+    const otros = this.modelo.tipos.map((_, k) => k).filter((k) => !visitados.has(k)).sort((x, y) => this.puntajes[y] - this.puntajes[x]);
+    const [mejor, segundo] = otros;
+    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < (margenes[n] ?? margenes.at(-1))) return false;
+    if (segundo !== undefined && this.puntajes[mejor] - this.puntajes[segundo] < (ct.consistencia ?? 0)) return false;
+    this.reubicaciones = n + 1;
+    if (fase === 'especial') { this._cerrarPorRol(this.modelo.tipos[mejor].codigo); return true; }
+    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.extraTipo].codigo, rol: true });
+    this.extraTipo = mejor; // tercer módulo: se completa sin más cortes
+    this.limExtra = this.cuenta.extra + Math.max(0, Math.min(this.cfg.partes.extra, this.maximo - this.n));
+    this.totalRuta = this.n + (this.limExtra - this.cuenta.extra);
+    if (this.limExtra <= this.cuenta.extra) this._cerrar('maximo');
+    return true;
+  }
   /** P16, opción B: se corta la división y se pasa a la Parte 3 del par de Negocios con todos los puntos acumulados. */
   _cerrarPorRol(codigoPar) {
     this.ruta = 'rol';
+    this.reubicaciones = this.reubicaciones || 1;
     this.origenRol = this.candidato;
     this.parRol = this.modelo.indice[codigoPar];
     const q = this._desempateDe(this.candidato); // empate Negocios ↔ cuasi-idéntico del módulo que se abandona

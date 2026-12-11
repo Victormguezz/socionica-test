@@ -2,7 +2,7 @@
 
 Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo se calcula en el navegador.
 
-**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` contiene el **banco real completo**: 20 preguntas generales (Parte 1, orden fijo P1–P20) y 16 divisiones especiales de 16 preguntas (256), más 4 preguntas globales de desempate, aportadas por el director con Gemini Notebook. Cada división se importa con `npm run importar` desde su fuente en `docs/fuentes-gemini/`. El resultado aún necesita calibración con respuestas de personas reales.
+**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` contiene el **banco real completo**: 25 preguntas generales (Parte 1, orden fijo P1–P25) y 16 módulos especiales de 22 preguntas (352), aportados por el director con Gemini Notebook. Los módulos se importan con `npm run modulos` desde `docs/fuentes-gemini/modulos-20/`. El resultado aún necesita calibración con respuestas de personas reales.
 
 ## Cómo funciona: dos tests en uno
 
@@ -12,13 +12,13 @@ Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo 
 | **2. Prueba de contraste** | 15 | La **división del sociotipo más probable**: tesis y antítesis de su estructura. Suma y resta probabilidad a **todos** los tipos (con más peso que la Parte 1) y afina el subtipo. Puede dar la vuelta al resultado. |
 | **3. Segunda comprobación** | 15 | Solo si hace falta (ver abajo): la división de otro sociotipo. |
 
-La persona responde **36** en el recorrido normal (20 generales + 16 de la división) y **52 como máximo** en las tres partes; las preguntas globales de desempate se suman aparte (como máximo 2) y el tope absoluto es **54**. **El algoritmo decide el recorrido** al cerrar la Parte 2:
+La persona responde **47** en el recorrido normal (25 generales + 22 del módulo de su tipo) y **69 como máximo** en las tres partes. **El algoritmo decide el recorrido:** tras las 8 primeras preguntas del módulo puede reubicarse hasta 2 veces (máximo 3 módulos) hacia el sociotipo que más se parezca a la persona, solo si el candidato supera al probado por 2.0 (2.5 la segunda vez) y al segundo mejor por 1.0 y, al cerrar la Parte 2, confirma, da la vuelta o duda:
 
-- **Confirmado → termina en 36.** El tipo probado sigue líder con probabilidad ≥ `umbralConfianza`, ventaja ≥ `margenMinimo` y pocas contradicciones.
+- **Confirmado → termina en 47.** El tipo probado sigue líder con probabilidad ≥ `umbralConfianza`, ventaja ≥ `margenMinimo` y pocas contradicciones.
 - **Vuelta → Parte 3.** El líder ya no es el tipo probado (la prueba apunta a otro, p. ej. de LII a ILI): se hace la división del nuevo líder, que contiene la antítesis del anterior.
 - **Duda → Parte 3.** El líder sigue siendo el probado pero sin ventaja clara: se hace la división del otro tipo más probable.
 
-Cada una de las **16 divisiones** (16 preguntas por sociotipo, 256 en total) pone a prueba la estructura de su tipo y resuelve su subtipo si es ese tipo. Como sus preguntas también puntúan a otros sociotipos (son antítesis), una división de ILI o de LII aporta evidencia indirecta sobre, por ejemplo, ILE, sin tener que hacer su división entera. Durante la Parte 2 la web **no nombra el sociotipo** probado, para no sesgar; solo aparece en el resultado.
+Cada uno de los **16 módulos** (22 preguntas por sociotipo, 352 en total, en este orden: ventana de 8 (3 del par de Negocios, 3 cuasi-idénticas y 2 que separan al tipo de los dos que más se le parecen por función Movilizadora), subtipo ×5, 1 de Negocios, 1 cuasi-idéntica, espejo ×3 y pariente ×4) pone a prueba la estructura de su tipo, resuelve su subtipo y ya lleva incluido su propio desempate contra los tipos más parecidos. Como sus preguntas también puntúan a otros sociotipos (son antítesis), un módulo aporta evidencia indirecta sobre los demás. Durante la Parte 2 la web **no nombra el sociotipo** probado, para no sesgar; solo aparece en el resultado.
 
 **Resultado:** variante principal `<TIPO>-<función>` (p. ej. `ESI-Fi`) **acompañada siempre de su notación Jung** (`ISFj`; se deriva del modelo y se puede sobrescribir con un campo `jung` en `data/tipos.json`). Incluye el recorrido («Cómo llegamos aquí»: qué marcaba la Parte 1, qué probó la Parte 2, si el resultado se mantuvo o cambió), el ranking de las **32 variantes** (`P(tipo)·P(subtipo|tipo)`), el desglose del Modelo A y una **carta compartible** (PNG) con los tres personajes del tipo.
 
@@ -48,7 +48,9 @@ El subtipo se reparte entre las dos partes: la Parte 1 da una pista (vector de e
 npm start            # servidor en http://localhost:8080 (127.0.0.1); añade ?debug para ver el estado del motor
 npm test             # pruebas del motor, el modelo, el banco y la web
 npm run validar      # valida data/preguntas.json
-npm run simular      # simula respondientes (36–54 preguntas, recorridos, calibración del Softmax)
+npm run simular      # simula respondientes (47–69 preguntas, recorridos, calibración del Softmax)
+npm run calibrar     # respondientes realistas y barrido de parámetros (ver «Módulos de 20 y corte temprano»)
+npm run modulos      # importa los 16 módulos de 20 desde docs/fuentes-gemini/modulos-20/
 npm run placeholder  # regenera SOLO las preguntas de relleno ("relleno": true) y conserva las reales
 npm run bustos       # recalcula el encuadre del busto de portada de los 48 avatares (assets/avatars/bustos.json); ajustes manuales por imagen en tools/bustos-ajustes.json
 npm run demo         # servidor local con las maquetas incluidas
@@ -139,12 +141,15 @@ El importador entiende la «Plantilla Maestra» (cabecera `### Módulo Especial:
 
 Estado: **las 16 divisiones son reales** (Alpha, Beta, Gamma y Delta); ya no queda ninguna pregunta de relleno y el aviso de «versión de prueba» no se muestra.
 
-## P16 (candado Base/Rol) y desempate global por cuarteto
-**P16.** Cada división lleva una pregunta de 2 opciones (`E-<TIPO>-16`, `peso: 1.5`, ±2.5 por opción) que distingue «Base 4D» de «Rol 2D». La opción B lleva `redirige: "<PAR>"`, el **par de Negocios** (misma Creativa y misma PoLR, Base y Rol intercambiadas; se verifica contra el Modelo A). En la Parte 2, elegir B **corta la división** (se omiten las preguntas de subtipo restantes), `ruta = 'rol'` y empieza la Parte 3 con la división del par, conservando todos los puntos. **Anti-bucle:** si en esa Parte 3 se vuelve a marcar la opción que regresa al tipo original, no se redirige (no hay Parte 4); se desempata el par por las dicotomías no compartidas con la evidencia de la Parte 1 (`rebote` en `config.json`; regla provisional). Orden de aplicación dentro de la división: P1–P12, **P16**, P13–P15.
+## Módulos de 20 y corte temprano
+**Módulos.** Los textos limpios están en `docs/fuentes-gemini/modulos-20/<TIPO>.md` (enunciado, opciones y el «Mapeo» literal del director). `npm run modulos` (`tools/importar-modulos.mjs`) los importa a `data/preguntas.json` como `E-<TIPO>-NN` (`orden` 1–20, `bloque` 1–5). La última opción es siempre «ninguna de las anteriores» (`neutra`, no puntúa). `ESI-Fi` en un mapeo significa sesgo de subtipo hacia la función Fi: **Base** (sesgo negativo) si es su 1.ª función o **Creativa** (positivo) si es la 2.ª. El importador rechaza cualquier texto con jerga (`tools/jerga.mjs`: códigos de tipo, funciones, posiciones del modelo, nombres de dicotomías, citas); los paréntesis explicativos en lenguaje llano se conservan.
+**Corte temprano.** Al terminar la P03 o la P04 de un módulo, si `puntaje[par] − puntaje[tipo] ≥ corteTemprano.margen` (2.0), se pasa al módulo completo del **par de Negocios** (misma Creativa y misma PoLR, Base y Rol intercambiadas; se deriva del Modelo A) conservando todos los puntos. En esa Parte 3, si el mismo criterio apunta de vuelta al original solo se activa el `rebote` (desempate por dicotomías); nunca hay una Parte 4. Sustituye al antiguo candado P16 y a las 4 preguntas globales de desempate, ya retirados del banco (el motor conserva el mecanismo de desempate global, inactivo mientras no haya preguntas `parte: "desempate"` ni `config.desempate`).
 
-**Desempate global.** Cuatro preguntas `parte: "desempate"` (una por cuarteto: los que comparten E/I y N/S; `Q_DESEMPATE_*`, +2.5 al elegido y −1.5 a los otros tres). Se lanzan **una sola vez por sesión y cuarteto** al cerrar la Parte 1, al cerrar la Parte 2 y al redirigir por P16, si el cuarteto del líder tiene ≥ `desempate.minTipos` tipos a menos de `desempate.banda` puntos de su mejor. No cuentan en las partes: se suman aparte (`desempate.maximo` = 2; tope absoluto 54).
+**Calibración.** `npm run calibrar` (`tools/calibrar.mjs`, solo lectura) simula respondientes con ruido, confusión con un tipo de su cuarteto y uso del escape; `--parte 1` mide el cierre de la Parte 1, `--parte todo` el test completo y `--barrer` compara valores de `config.json`. Sigue siendo sintético: hay que recalibrar con personas reales.
 
-Fuentes e importación: `npm run importar -- docs/fuentes-gemini/p16-rol.md docs/fuentes-gemini/desempate-cuartetos.md` (el importador detecta el tipo de archivo).
+**Parte 1 (25 generales).** Se regeneran con `npm run generales` (`tools/importar-generales.mjs`, con el texto ya limpio de etiquetas, citas y paréntesis). Bloques: P1–P5 (E/I, racional/irracional, estático/dinámico, decisivo/juicioso, cedentista/obstinado), P6–P10 (N/S, T/F, emotivista/constructivista, positivista/negativista, proceso/resultado), P11–P16 y P21–P22 (dimensionalidad de Fi, Ti, Te, Fe, Si, Ne, Se, Ni: Ego +2 / Id +1 / 1D −1.5; 2D +2; 1D +2 y Ego −1.5), P17–P18 (bandera Super-Id y filtro de la 6.ª función, **aún sin efecto en el motor**) y P19–P20 y P23–P25 (democrático/aristocrático, despreocupado/previsor, alegre/serio, preguntador/declarador, táctico/estratégico). Las de 5 opciones llevan al final un escape «ninguna de las anteriores» con `"neutra": true` (efectos vacíos; la interfaz lo deja siempre al final). El importador añade a `tipos.json` los 6 rasgos de Reinin nuevos.
+
+Fuentes de las divisiones antiguas de 16 (ya sustituidas): `docs/fuentes-gemini/<cuadra>-<TIPO>.md`, importables con `npm run importar` (se conservan como histórico).
 
 ## Avatares
 

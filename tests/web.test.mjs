@@ -79,3 +79,7 @@ test('Portada: texto breve, sin explicar la estructura del test', () => {
   assert.ok(portada.includes('datos.config.partes.general + datos.config.partes.especial'), 'el total de la portada se deriva de la configuración');
   assert.ok(!portada.includes('azar'));
 });
+test('La interfaz deja la opción neutra («ninguna de las anteriores») siempre al final al barajar', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /neutra === true\) - \(q\.opc\[b\]\.neutra === true\)/);
+});
