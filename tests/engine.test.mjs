@@ -407,7 +407,7 @@ test('Las 25 generales reales: orden 1–25 sin huecos, 3–5 opciones, seccione
     assert.equal(q.tipo, 'choice');
     assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
     const textos = [q.texto, ...q.opciones.map((o) => o.texto)].join(' ');
-    assert.ok(!/\[\d|fuerte\)|moderado\)|\*|`|Mapeo|\(/.test(textos), `${q.id}: restos de anotaciones o paréntesis`);
+    assert.ok(!/\[\d|fuerte\)|moderado\)|\*|`|Mapeo/.test(textos), `${q.id}: restos de anotaciones`); // los paréntesis explicativos en lenguaje llano SÍ valen
     assert.ok(!/\b(PoLR|Rol|Base|Creativa|Cuadra|Quadra|[1-4]D|3D\/4D|Ego|Super-?Id|Super-?Ego|Introvertido|Extrovertido|Racional|Irracional|Estático|Dinámico|Decisivo|Juicioso|Cedentista|Obstinado|Emotivista|Constructivista|Positivista|Negativista|Despreocupado|Previsor|Democrático|Aristocrático|Alegre|Serio|Preguntador|Declarador|Táctico|Estratégico)\b/.test(textos), `${q.id}: jerga técnica visible`);
   });
 });
