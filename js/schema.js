@@ -24,9 +24,9 @@ export function validarBanco(preguntas, datosTipos, config) {
     return new Set(efs.flatMap((e) => Object.keys(e?.tipos ?? {})));
   };
 
-  const validarEfectos = (ef, donde) => {
+  const validarEfectos = (ef, donde, neutra = false) => {
     if (!ef || typeof ef !== 'object') { errores.push(`${donde}: falta 'efectos'`); return; }
-    if (!Object.keys(ef).length) errores.push(`${donde}: 'efectos' vacío`);
+    if (!Object.keys(ef).length && !neutra) errores.push(`${donde}: 'efectos' vacío (si la opción es deliberadamente neutra, márcala con "neutra": true)`);
     for (const k of Object.keys(ef)) {
       if (!CLAVES_EFECTO.includes(k)) { errores.push(`${donde}: clave de efecto desconocida '${k}'`); continue; }
       if (k === 'nivel') {
@@ -90,7 +90,7 @@ export function validarBanco(preguntas, datosTipos, config) {
     } else if (q.paraTipo) errores.push(`${d}: 'paraTipo' solo se usa en preguntas 'especial'`);
     if (q.tipo === 'likert') validarEfectos(q.efectos, d);
     else if (q.tipo === 'choice') {
-      if (!Array.isArray(q.opciones) || q.opciones.length < 2 || q.opciones.length > 4) errores.push(`${d}: 'opciones' debe tener de 2 a 4`);
+      if (!Array.isArray(q.opciones) || q.opciones.length < 2 || q.opciones.length > 5) errores.push(`${d}: 'opciones' debe tener de 2 a 5`);
       else q.opciones.forEach((o, j) => {
         if (!o.texto) errores.push(`${d} opción ${j + 1}: falta 'texto'`);
         if (o.redirige !== undefined) { // P16: cambio con prioridad 1 al par de Negocios
@@ -99,7 +99,7 @@ export function validarBanco(preguntas, datosTipos, config) {
           else if (o.redirige === q.paraTipo) errores.push(`${d} opción ${j + 1}: 'redirige' no puede apuntar al propio tipo`);
           else if (parNegocios(q.paraTipo) !== o.redirige) avisos.push(`${d} opción ${j + 1}: ${o.redirige} no es el par de Negocios de ${q.paraTipo} en el Modelo A`);
         }
-        validarEfectos(o.efectos, `${d} opción ${j + 1}`);
+        validarEfectos(o.efectos, `${d} opción ${j + 1}`, o.neutra === true);
       });
     } else errores.push(`${d}: 'tipo' debe ser 'likert' o 'choice'`);
   });

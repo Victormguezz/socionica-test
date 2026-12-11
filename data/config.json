@@ -1,7 +1,7 @@
 {
-  "partes": { "general": 20, "especial": 16, "extra": 16 },
-  "maximoTotal": 52,
-  "desempate": { "banda": 2.0, "minTipos": 2, "maximo": 2 },
+  "partes": { "general": 25, "especial": 22, "extra": 22 },
+  "maximoTotal": 69,
+  "corteTemprano": { "ventana": 8, "margen": [2.0, 2.5], "consistencia": 1.0 },
   "rebote": { "umbral": 1.0, "bono": 3.0 },
   "pesoEspecial": 1.0,
   "amplificacionContradiccionEspecial": 1.0,
@@ -12,7 +12,7 @@
   "maxContradicciones": 2,
 
   "multiplicadores": { "parcial": 0.4, "adyacente": 0, "contradiccion": 2.5 },
-  "temperatura": 2.0,
+  "temperatura": 6.0,
   "temperaturaSubtipo": 2.0,
   "umbralSubtipoCreativo": 1.0,
 

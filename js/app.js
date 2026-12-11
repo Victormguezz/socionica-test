@@ -9,7 +9,7 @@ const $debug = document.getElementById('debug');
 let DEBUG = new URLSearchParams(location.search).has('debug');
 const LIKERT = ['Totalmente en desacuerdo', 'En desacuerdo', 'Neutral', 'De acuerdo', 'Totalmente de acuerdo'];
 const LETRAS = 'ABCD';
-const PARTES = { 1: 'Parte 1: panorama general', 2: 'Parte 2: prueba de contraste', 3: 'Parte 3: segunda comprobación' };
+const PARTES = { 1: 'Parte 1', 2: 'Parte 2', 3: 'Parte 3' };
 const CREDITOS = 'Ilustraciones de personajes por <a href="https://www.instagram.com/binkybee_art/" target="_blank" rel="noopener noreferrer">@binkybee_art</a>. Proyecto comunitario sin fines de lucro.';
 const QUADRAS = ['Alpha', 'Beta', 'Gamma', 'Delta'];
 const CONFIANZA = { alta: 'Confianza alta', media: 'Confianza media', baja: 'Confianza baja: tu perfil está repartido' };
@@ -72,16 +72,25 @@ function portada() {
 }
 
 // ---------- entre partes ----------
+/** Color de fondo de la pausa: una quadra que no sea la del tipo probado (ni la de su par/rival), para no insinuarlo. Sorteo determinista. */
+function fondoPausa(parte) {
+  const tipos = datos.tipos.tipos;
+  const idx = [motor.candidato, motor.extraTipo, motor.origenRol, motor.parRol].filter((x) => x !== null && x !== undefined);
+  const fuera = new Set(idx.map((i) => tipos.find((t) => t.codigo === motor.modelo.tipos[i].codigo).quadra));
+  const libres = QUADRAS.filter((q) => !fuera.has(q));
+  return (libres.length ? libres : QUADRAS).slice().sort((a, b) => hash01(`${motor.semilla}|pausa${parte}|${a}`) - hash01(`${motor.semilla}|pausa${parte}|${b}`))[0];
+}
 function intersticio(parte) {
   const textos = parte === 2
-    ? { t: 'Parte 1 completada', p: `Ya tenemos una primera imagen de ti. Ahora viene una prueba de contraste de ${datos.config.partes.especial} preguntas: sirve para comprobar tu resultado y afinarlo.`, b: 'Empezar la Parte 2' }
-    : motor.ruta === 'vuelta'
-      ? { t: 'La prueba abrió otra posibilidad', p: `Tus respuestas apuntan en otra dirección que la primera imagen. Hacemos una segunda comprobación, ${motor.limExtra} preguntas más, para decidir.`, b: 'Empezar la Parte 3' }
-      : motor.ruta === 'rol'
-        ? { t: 'Una de tus respuestas abrió otra posibilidad', p: `Tu última respuesta apunta a un tipo muy cercano al primero. Hacemos una segunda comprobación con su prueba, ${motor.limExtra} preguntas más, para decidir.`, b: 'Empezar la Parte 3' }
-        : { t: 'Tus respuestas están parejas', p: `Para salir de dudas hacemos una segunda comprobación de ${motor.limExtra} preguntas más. Es la última parte.`, b: 'Empezar la Parte 3' };
+    ? { t: 'Parte 1 completada', p: `Sigue la Parte 2: ${datos.config.partes.especial} preguntas más concretas. No hay respuestas buenas ni malas; elige la que más se parezca a ti.`, b: 'Empezar la Parte 2' }
+    : motor.ruta === 'duda'
+      ? { t: 'Una parte más', p: `Para afinar el resultado, ${motor.limExtra} preguntas más. Es la última parte.`, b: 'Empezar la Parte 3' }
+      : { t: 'Sigue otra serie de preguntas', p: `Son ${motor.limExtra} preguntas más, con otro enfoque, para afinar el resultado. Es la última parte.`, b: 'Empezar la Parte 3' };
+  const fondo = fondoPausa(parte);
   montar(`
     ${aviso()}
+    <div class="pausa-fondo ${clase(fondo)}" aria-hidden="true"></div>
+    <ol class="ruta-test" aria-label="Avance del test">${[1, 2, 3].map((n) => `<li class="${n < parte ? 'hecho' : n === parte ? 'actual' : ''}"${n === parte ? ' aria-current="step"' : ''}><span class="punto"></span><span class="nom">${PARTES[n]}</span></li>`).join('')}</ol>
     <div class="tarjeta"><p class="marca">${PARTES[parte]}</p><h2>${textos.t}</h2><p>${textos.p}</p>
       <button class="btn grande" id="seguir" type="button">${textos.b}</button></div>
     <p class="ayuda">${motor.n} respondidas de ${motor.totalEstimado}</p>`, 'intersticio');
@@ -114,7 +123,8 @@ function pregunta() {
       <label title="${t}"><input type="radio" name="r" value="${i + 1}" aria-label="${t}"><span class="pto"></span></label>`).join('')}</div>
       <div class="extremos"><span>En desacuerdo</span><span>De acuerdo</span></div>`;
   } else {
-    const orden = q.opc.map((_, i) => i).sort((a, b) => hash01(`${motor.semilla}${q.id}${a}`) - hash01(`${motor.semilla}${q.id}${b}`));
+    // Las opciones se barajan por pregunta (sin sesgo de posición), salvo la «ninguna de las anteriores» (`neutra`), que va siempre al final.
+    const orden = q.opc.map((_, i) => i).sort((a, b) => (q.opc[a].neutra === true) - (q.opc[b].neutra === true) || hash01(`${motor.semilla}${q.id}${a}`) - hash01(`${motor.semilla}${q.id}${b}`));
     cuerpo = `<div class="opciones n${q.opc.length}" role="group" aria-label="Opciones">${orden.map((i, k) => `
       <button type="button" class="opcion" data-i="${i}"><b>${k + 1}</b><span>${esc(q.relleno ? `Opción ${LETRAS[k]}` : q.opc[i].texto)}</span></button>`).join('')}</div>`;
   }
@@ -169,7 +179,10 @@ function camino(r) {
   const nom = (t) => `${t.codigoSubtipo} (${t.jung})`;
   const pasos = [`Parte 1: tu perfil general apuntaba a ${nom(h1.top[0])}, con un ${pct(h1.top[0].prob)}.`];
   if (r.ruta === 'confirmado') pasos.push(`Parte 2: la prueba de contraste lo confirmó, con un ${pct(h2.top[0].prob)}.`);
-  else if (r.ruta === 'rol') pasos.push(`Parte 2: una de tus respuestas apuntó a un tipo muy cercano al primero (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
+  else if (r.ruta === 'rol') {
+    pasos.push(`Parte 2: tras las primeras preguntas, tus respuestas se parecían más a otro tipo (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
+    if (r.trayectoria.reubicaciones > 1) { const h3 = r.trayectoria.hitos[2]; pasos.push(`Parte 2: volvieron a apuntar a otro tipo (${nom(h3.top[0])}, ${pct(h3.top[0].prob)}) y completamos también su prueba.`); }
+  }
   else if (r.ruta === 'vuelta') pasos.push(`Parte 2: la prueba de contraste apuntó a ${nom(h2.top[0])}, con un ${pct(h2.top[0].prob)}, y no al primero.`);
   else pasos.push(`Parte 2: la prueba de contraste no lo aclaró: ${nom(h2.top[0])} ${pct(h2.top[0].prob)} frente a ${nom(h2.top[1])} ${pct(h2.top[1].prob)}.`);
   const fin = r.trayectoria.hitos[r.trayectoria.hitos.length - 1].top[0];

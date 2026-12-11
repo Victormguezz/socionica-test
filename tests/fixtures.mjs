@@ -1,6 +1,6 @@
 // Banco SINTÉTICO generado en memoria, solo para probar el motor, el simulador y la web de estructura.
 // No es contenido del test: el banco real vive en data/preguntas.json y lo aporta el director del proyecto.
-// Estructura: parte «general» + una división «especial» de 18 preguntas por cada uno de los 16 sociotipos.
+// Estructura: parte «general» + una división «especial» de 22 preguntas por cada uno de los 16 sociotipos.
 import { readFileSync } from 'node:fs';
 import { IME, construirModelo } from '../js/model.js';
 
@@ -24,7 +24,7 @@ export function bancoSintetico() {
     add({ parte: 'general', tipo: 'choice', tema: `cuatro-${grupo[0]}`, opciones: grupo.map((el) => ({ texto: el, efectos: { ime: { [el]: 1 } } })) });
   }
 
-  // ---------------- Divisiones especiales (18 por tipo) ----------------
+  // ---------------- Divisiones especiales (22 por tipo) ----------------
   // Rivales: los tipos que difieren en una sola dicotomía (los más fáciles de confundir) → antítesis que también puntúan a otros.
   const vecinos = (t) => modelo.tipos.filter((u) => u.codigo !== t.codigo && u.dic.filter((l, i) => l !== t.dic[i]).length === 1);
   for (const t of modelo.tipos) {
@@ -49,6 +49,7 @@ export function bancoSintetico() {
     t.dic.forEach((l, i) => esp({ tipo: 'likert', tema: `dic-${i}`, efectos: { dic: { [l]: 1 }, tipos: { [t.codigo]: 1 } } }));
     esp({ tipo: 'likert', tema: 'quadra', efectos: { quadra: { [t.quadra]: 1 } } });
     esp({ tipo: 'likert', tema: 'base', efectos: { ime: { [b]: 1 }, tipos: { [t.codigo]: 1 } } });
+    for (let r = 0; r < 4; r++) esp({ tipo: 'likert', tema: `refuerzo-${r}`, efectos: { tipos: { [t.codigo]: 1 } } }); // hasta ≥ 20 por división
   }
   return P;
 }

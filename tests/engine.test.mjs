@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { construirModelo } from '../js/model.js';
 import { compilarEfectos, compilarBanco, Motor } from '../js/engine.js';
 import { validarBanco } from '../js/schema.js';
+import { buscarJerga } from '../tools/jerga.mjs';
 import { tipos, config, preguntas, nuevoMotor, responderComo, respuestaComo, fasesDe } from './helpers.mjs';
 
 const modelo = construirModelo(tipos, config.posiciones);
@@ -77,10 +78,11 @@ test('Banco sintético válido (general + 16 divisiones); banco vacío informa q
   assert.equal(vacio.length, 17); // la parte general + una división por cada tipo
   assert.ok(vacio.some((e) => e.startsWith('División de ESI')));
 });
-test('Cada división del banco sintético tiene 18 preguntas y 5 de subtipo', () => {
+test('Cada división del banco sintético tiene al menos las preguntas de un módulo (22)', () => {
   for (const t of modelo.tipos) {
     const div = preguntas.filter((q) => q.parte === 'especial' && q.paraTipo === t.codigo);
-    assert.equal(div.length, 18, t.codigo);
+    assert.equal(div.length, 22, t.codigo);
+    assert.ok(div.length >= config.partes.especial, t.codigo);
   }
 });
 test('Validador rechaza esquemas viejos o mal formados', () => {
@@ -396,58 +398,73 @@ test('Listas del director (Parte 1): 3D+/2D/PoLR/Sugestiva de Ti, Te, Fi, Se y N
   const sug = { Fe: 'LII LSI', Si: 'ILE IEE', Ni: 'SEE SLE' };
   for (const [el, l] of Object.entries(sug)) assert.equal(con((t) => t.posDeIme[el] === 5), S(l.split(' ')), `${el} Sugestiva`);
 });
-test('Rasgos de Reinin del director: 8/8, sin huecos, y cada pregunta mapea a su polo', () => {
-  const R = ['estatico_dinamico', 'decisivo_juicioso', 'emotivista_constructivista', 'positivista_negativista', 'proceso_resultado'];
+test('Las 25 generales reales: orden 1–25 sin huecos, 3–5 opciones, secciones 5/5/6/4/5 y sin restos de anotaciones ni jerga', () => {
+  assert.equal(generales.length, config.partes.general);
+  assert.equal(generales.length, 25);
+  assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 25 }, (_, i) => i + 1));
+  assert.deepEqual(generales.map((q) => q.seccion), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]);
+  generales.forEach((q) => {
+    assert.equal(q.tipo, 'choice');
+    assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
+    const textos = [q.texto, ...q.opciones.map((o) => o.texto)].join(' ');
+    assert.ok(!/\[\d|fuerte\)|moderado\)|\*|`|Mapeo|\(/.test(textos), `${q.id}: restos de anotaciones o paréntesis`);
+    assert.ok(!/\b(PoLR|Rol|Base|Creativa|Cuadra|Quadra|[1-4]D|3D\/4D|Ego|Super-?Id|Super-?Ego|Introvertido|Extrovertido|Racional|Irracional|Estático|Dinámico|Decisivo|Juicioso|Cedentista|Obstinado|Emotivista|Constructivista|Positivista|Negativista|Despreocupado|Previsor|Democrático|Aristocrático|Alegre|Serio|Preguntador|Declarador|Táctico|Estratégico)\b/.test(textos), `${q.id}: jerga técnica visible`);
+  });
+});
+test('«Ninguna de las anteriores» / «depende del caso» es la última opción y no puntúa a nadie', () => {
+  generales.forEach((q) => {
+    const ultima = q.opciones.at(-1);
+    assert.ok(/^(Ninguna de las anteriores|No noto|Depende)/.test(ultima.texto), `${q.id}: la última opción no es el escape`);
+    assert.equal(ultima.neutra, true, q.id);
+    assert.deepEqual(ultima.efectos, {}, q.id);
+  });
+});
+test('Pesos de las opciones graduadas: la fuerte separa los polos en 3.5 y la moderada en 1.0 (equivalente a +2/−1.5 y +1.0)', () => {
+  const c = (q) => compilarBanco([q], modelo, config)[0];
+  const P3 = c(generales[2]); // estático/dinámico (rasgo de Reinin)
+  const din = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Dinámico').codigo;
+  const est = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Estático').codigo;
+  assert.deepEqual(P3.opc.map((o) => o.d[modelo.indice[din]] - o.d[modelo.indice[est]]), [-3.5, -1, 3.5, 1, 0]);
+  const P7 = c(generales[6]); // lógico/ético vía dic
+  const lo = modelo.indice.ILE; const et = modelo.indice.ESE;
+  assert.deepEqual(P7.opc.map((o) => o.d[lo] - o.d[et]), [3.5, 1, -3.5, -1, 0]);
+});
+test('Cada dicotomía de Reinin (11 en total) reparte 8 y 8 y sus polos coinciden con las listas del director', () => {
+  const R = ['estatico_dinamico', 'decisivo_juicioso', 'emotivista_constructivista', 'positivista_negativista', 'proceso_resultado',
+    'cedentista_obstinado', 'democratico_aristocratico', 'despreocupado_previsor', 'alegre_serio', 'preguntador_declarador', 'tactico_estrategico'];
   for (const r of R) {
     const vals = Object.entries(Object.groupBy(modelo.tipos, (t) => t.rasgos[r]));
     assert.equal(vals.length, 2, r);
     vals.forEach(([v, ts]) => assert.equal(ts.length, 8, `${r}:${v}`));
   }
-  // Decisivo/Juicioso separa Beta+Gamma de Alpha+Delta
   assert.equal(con((t) => t.rasgos.decisivo_juicioso === 'Decisivo'), con((t) => ['Beta', 'Gamma'].includes(t.quadra)));
+  assert.equal(con((t) => t.rasgos.democratico_aristocratico === 'Democrático'), con((t) => ['Alpha', 'Gamma'].includes(t.quadra)));
+  assert.equal(con((t) => t.rasgos.alegre_serio === 'Alegre'), con((t) => ['Alpha', 'Beta'].includes(t.quadra)));
+  assert.equal(con((t) => t.rasgos.preguntador_declarador === 'Preguntador'), S('ILE LII EIE IEI SEE ESI LSE SLI'.split(' ')));
 });
-test('Las 20 generales reales: orden 1–20 sin huecos, 4 opciones, 4 secciones de 5 y sin restos del generador', () => {
-  assert.equal(generales.length, 20);
-  assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 20 }, (_, i) => i + 1));
-  generales.forEach((q) => {
-    assert.equal(q.tipo, 'choice');
-    assert.equal(q.opciones.length, 4, q.id);
-    assert.equal(q.seccion, Math.ceil(q.orden / 5), q.id);
-    const textos = [q.texto, ...q.opciones.map((o) => o.texto)].join(' ');
-    assert.ok(!/\[\d|fuerte\)|moderado\)|\*|Mapeo|Cuadra (Alfa|Beta|Gamma|Delta)\)/.test(textos), `${q.id}: restos de anotaciones`);
-  });
+test('Dimensionalidad (G11–G16, G21–G22): Ego +2 / Id +1 / 1D −1.5 en la A, 2D +2 en la B, 1D +2 y Ego −1.5 en la C = Modelo A', () => {
+  const por = (el, pos) => con((t) => pos.includes(t.posDeIme[el]));
+  const dims = generales.filter((q) => q.tema.startsWith('dim-'));
+  assert.deepEqual(dims.map((q) => q.tema.slice(4)), ['Fi', 'Ti', 'Te', 'Fe', 'Si', 'Ne', 'Se', 'Ni']);
+  for (const q of dims) {
+    const el = q.tema.slice(4);
+    const conj = (o, w) => S(Object.entries(o.efectos.tipos).filter(([, v]) => v === w).map(([k]) => k));
+    const [A, B, C, D] = q.opciones;
+    assert.equal(conj(A, 2), por(el, [1, 2]), `${q.id} A ego`);
+    assert.equal(conj(A, 1), por(el, [7, 8]), `${q.id} A id`);
+    assert.equal(conj(A, -1.5), por(el, [4, 5]), `${q.id} A 1D`);
+    assert.equal(conj(B, 2), por(el, [3, 6]), `${q.id} B 2D`);
+    assert.equal(conj(C, 2), por(el, [4, 5]), `${q.id} C 1D`);
+    assert.equal(conj(C, -1.5), por(el, [1, 2]), `${q.id} C ego`);
+    assert.deepEqual(D.efectos, {}, q.id);
+  }
 });
-test('Pesos de las opciones graduadas: la fuerte separa los polos en 3.5 y la moderada en 1.0 (equivalente a +2/−1.5 y +1.0)', () => {
-  const c = (q) => compilarBanco([q], modelo, config)[0];
-  const P1 = c(generales[0]);
-  const din = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Dinámico').codigo;
-  const est = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Estático').codigo;
-  const dif = (o) => o.d[modelo.indice[din]] - o.d[modelo.indice[est]];
-  assert.deepEqual(P1.opc.map(dif), [3.5, 1, -3.5, -1]);
-  const P3 = c(generales[2]); // lógico/ético vía dic
-  const lo = modelo.indice.ILE; const et = modelo.indice.ESE;
-  assert.deepEqual(P3.opc.map((o) => o.d[lo] - o.d[et]), [3.5, 1, -3.5, -1]);
-});
-test('P10 (quadra): +2 a la quadra elegida y −1 a la opuesta', () => {
-  const P10 = compilarBanco([generales[9]], modelo, config)[0];
-  const alfa = P10.opc[0].d;
-  assert.equal(alfa[modelo.indice.ILE], 2);
-  assert.equal(alfa[modelo.indice.SEE], -1); // Gamma
-  assert.equal(alfa[modelo.indice.EIE], 0);  // Beta, sin efecto
-});
-test('P11–P19: la opción PoLR favorece al tipo con ese elemento en 4.ª y la Sugestiva al que lo tiene en 5.ª', () => {
-  const c = (n) => compilarBanco([generales[n - 1]], modelo, config)[0];
-  // P11 Ti: C = 1D PoLR (SEE, IEE), D = 1D Sugestiva (ESE, EIE), A = 3D+ (ILE)
-  const p11 = c(11);
-  assert.ok(p11.opc[2].d[modelo.indice.SEE] > 0 && p11.opc[2].d[modelo.indice.ILE] < 0);
-  assert.ok(p11.opc[3].d[modelo.indice.ESE] > 0 && p11.opc[3].d[modelo.indice.SEE] < p11.opc[3].d[modelo.indice.ESE]);
-  assert.ok(p11.opc[0].d[modelo.indice.ILE] > 0 && p11.opc[0].d[modelo.indice.SEE] < 0);
-  // P16: A = Fi PoLR (ILE, SLE), B = Fi Sugestiva (LIE, LSE), C = Fe PoLR (ILI, SLI), D = Fe Sugestiva (LII, LSI)
-  const p16 = c(16);
-  [['ILE', 0], ['LIE', 1], ['ILI', 2], ['LII', 3]].forEach(([tp, o]) => {
-    const mejor = p16.opc.map((x) => x.d[modelo.indice[tp]]);
-    assert.equal(mejor.indexOf(Math.max(...mejor)), o, `${tp} → opción ${'ABCD'[o]}`);
-  });
+test('G17 y G18 aún no puntúan (pendientes de motor): todas sus opciones son neutras y están marcadas en la nota', () => {
+  for (const n of [17, 18]) {
+    const q = generales[n - 1];
+    q.opciones.forEach((o) => assert.equal(o.neutra, true, `${q.id}`));
+    assert.match(q.nota, /PENDIENTE DE MOTOR/);
+  }
 });
 test('Orden fijo: la Parte 1 sirve P1…P20 en secuencia y no repite', () => {
   const m = nuevoMotor({ preguntas: banco });
@@ -456,11 +473,11 @@ test('Orden fijo: la Parte 1 sirve P1…P20 en secuencia y no repite', () => {
   while ((q = m.siguiente()) && q.fase === 'general') { vistas.push(q.id); m.responder(0); }
   assert.deepEqual(vistas, generales.map((x) => x.id));
 });
-test('Banco real: el motor recorre entre 36 y 54 preguntas sin errores', () => {
+test('Banco real: el motor recorre entre 47 y 69 preguntas sin errores', () => {
   const m = nuevoMotor({ preguntas: banco });
   let q; let n = 0;
   while ((q = m.siguiente())) { m.responder(respuestaComo(q, m.modelo.indice.ESI)); n++; }
-  assert.ok(n >= 36 && n <= 54, `n=${n}`);
+  assert.ok(n >= config.partes.general + config.partes.especial && n <= config.maximoTotal + (config.desempate?.maximo ?? 0), `n=${n}`);
   assert.equal(m.resultado().ganador.codigo.length, 3);
 });
 
@@ -475,40 +492,6 @@ const quadraDe = (t) => (ALPHA.includes(t) ? 'alpha' : BETA.includes(t) ? 'beta'
 const fuente = (t) => readFileSync(new URL(`../docs/fuentes-gemini/${quadraDe(t)}-${t}.md`, import.meta.url), 'utf8');
 const division = (t) => banco.filter((q) => q.parte === 'especial' && q.paraTipo === t);
 
-test('Importador: las 16 divisiones reales (Alpha, Beta, Gamma y Delta) dan 15 preguntas, sin errores ni avisos (incluidas las etiquetas PoLR/Sugestiva contra el Modelo A)', () => {
-  for (const t of REALES) {
-    const r = analizarDivision(fuente(t), modelo);
-    assert.equal(r.tipo, t);
-    assert.deepEqual(r.errores, [], t);
-    assert.deepEqual(r.avisos, [], t);
-    assert.equal(r.preguntas.length, 15, t);
-    assert.deepEqual(r.preguntas.map((q) => q.orden), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16]); // el 13 es de la P16
-    assert.deepEqual(r.preguntas.map((q) => q.bloque), [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4]);
-    // El banco contiene exactamente lo que produce el importador (idempotente)
-    assert.deepEqual(division(t).filter((q) => !/-16$/.test(q.id)), r.preguntas, `${t}: data/preguntas.json no coincide con la fuente`);
-  }
-});
-test('Importador: el texto sale literal, sin citas, etiquetas internas ni asteriscos', () => {
-  for (const t of REALES) for (const q of division(t)) {
-    const textos = [q.texto, ...q.opciones.map((o) => o.texto)].join(' ');
-    assert.ok(!/\[\d|\*|`|\(apunta a|Mapeo|\((?:[A-Z]{3})\b[^)]*(?:fuerte|Confirma|Redirige)/.test(textos), `${q.id}: restos de anotaciones`);
-    assert.ok(q.opciones.every((o) => /[.?!]$/.test(o.texto)), `${q.id}: opción sin punto final`);
-  }
-  // ejemplos concretos
-  assert.equal(division('ILE')[0].opciones[0].texto.includes('por qué funciona'), true);
-  assert.equal(division('ESE')[6].opciones[0].texto.includes('momento; en cambio'), true);
-});
-test('Importador: mapeos fieles al «Mapeo» de Gemini (pesos por tipo y sesgo de subtipo)', () => {
-  const q = (id) => banco.find((x) => x.id === id);
-  assert.deepEqual(q('E-LII-01').opciones[2].efectos, { tipos: { ILI: 2, LIE: 1.5, LII: -2 } });
-  assert.deepEqual(q('E-LII-13').opciones.map((o) => o.efectos), [{ subtipo: { lean: -1.5 } }, { subtipo: { lean: 1.5 } }]); // Ti = Base, Ne = Creativa
-  assert.deepEqual(q('E-ILE-13').opciones.map((o) => o.efectos), [{ subtipo: { lean: -1.5 } }, { subtipo: { lean: 1.5 } }]); // Ne = Base, Ti = Creativa
-  assert.deepEqual(q('E-LII-15').opciones[1].efectos, { tipos: { ILE: 2.5, LII: -2.5 }, subtipo: { porTipo: { ILE: 1.5 } } });
-  assert.deepEqual(q('E-ILE-15').opciones[1].efectos, { tipos: { LII: 2.5, ILE: -2.5 }, subtipo: { porTipo: { LII: 1.5 } } });
-  assert.deepEqual(q('E-SEI-13').opciones.map((o) => o.efectos.subtipo.lean), [-1.5, 1.5]); // Si Base, Fe Creativa
-  assert.deepEqual(q('E-ESE-13').opciones.map((o) => o.efectos.subtipo.lean), [-1.5, 1.5]); // Fe Base, Si Creativa
-  assert.deepEqual(q('E-ESE-15').opciones[0].efectos, { tipos: { ESE: 2 }, subtipo: { lean: 1.5 } });
-});
 test('Importador: una etiqueta PoLR que no coincide con el Modelo A produce un aviso; un subtipo que no es Base ni Creativa, un error', () => {
   const mal = analizarDivision(fuente('LII').replace('(Se PoLR: LII / EII)', '(Se PoLR: LII / ESI)'), modelo);
   assert.equal(mal.avisos.length, 1);
@@ -526,37 +509,6 @@ test('Validador: el banco mixto sigue siendo válido y las 16 divisiones reales 
 });
 
 const nuevoReal = (o = {}) => nuevoMotor({ preguntas: banco, ...o });
-test('Pesos de Gemini tal cual: una respuesta suma exactamente su «Mapeo» (sin ×2 ni amplificación)', () => {
-  const m = nuevoReal();
-  // llevar el motor a la división de LII
-  m.fase = 'especial'; m.candidato = modelo.indice.LII;
-  const antes = [...m.puntajes];
-  m.actual = { ...m.porId.get('E-LII-01'), fase: 'especial', parteNumero: 2, numero: 21, total: 35 };
-  m.responder(2); // opción C: +2.0 ILI, +1.5 LIE, −2.0 LII
-  const d = (c) => m.puntajes[modelo.indice[c]] - antes[modelo.indice[c]];
-  assert.equal(d('ILI'), 2); assert.equal(d('LIE'), 1.5); assert.equal(d('LII'), -2); assert.equal(d('ESE'), 0);
-});
-test('Sesgo de subtipo por tipo: P15 de LII puntúa también el subtipo de ILE (espejo)', () => {
-  const m = nuevoReal();
-  m.fase = 'especial'; m.candidato = modelo.indice.LII;
-  m.actual = { ...m.porId.get('E-LII-15'), fase: 'especial', parteNumero: 2, numero: 35, total: 35 };
-  m.responder(1); // B → Redirige a ILE-Ti
-  assert.equal(m.leanPorTipo.ILE, 1.5);
-  assert.equal(m.leanPorTipo.LII, undefined);
-});
-test('Orden fijo en las divisiones: P1–P12, P16 (candado Base/Rol) y luego P13–P15; 16 preguntas sin repetir', () => {
-  const m = nuevoReal();
-  let q; const vistas = [];
-  while ((q = m.siguiente()) && q.fase !== 'extra') {
-    if (q.fase === 'especial') vistas.push(q.id);
-    m.responder(respuestaComo(q, modelo.indice.LII));
-  }
-  const cod = modelo.codigos[m.candidato];
-  const n = (k) => `E-${cod}-${String(k).padStart(2, '0')}`;
-  assert.deepEqual(vistas, [...Array.from({ length: 12 }, (_, i) => n(i + 1)), n(16), n(13), n(14), n(15)]);
-  assert.equal(vistas.length, config.partes.especial);
-});
-
 // Respondedor que contesta «como» un tipo y un subtipo (elige por el peso del tipo y, en las preguntas de subtipo, por el sesgo)
 function responderConSubtipo(m, real, creativa) {
   let q;
@@ -582,320 +534,13 @@ test('Flujo completo con las quadras reales: responder como cada uno de los 16 t
   }
 });
 
-test('Beta: mapeos de subtipo y candados anti-espejo fieles al «Mapeo» de Gemini', () => {
-  const q = (id) => banco.find((x) => x.id === id);
-  const lean = (id) => q(id).opciones.map((o) => o.efectos.subtipo.lean);
-  assert.deepEqual(lean('E-SLE-13'), [-1.5, 1.5]); // Se Base, Ti Creativa
-  assert.deepEqual(lean('E-IEI-13'), [-1.5, 1.5]); // Ni Base, Fe Creativa
-  assert.deepEqual(lean('E-EIE-13'), [-1.5, 1.5]); // Fe Base, Ni Creativa
-  assert.deepEqual(lean('E-LSI-13'), [-1.5, 1.5]); // Ti Base, Se Creativa
-  assert.deepEqual(q('E-SLE-15').opciones[0].efectos, { tipos: { SLE: 2 }, subtipo: { lean: 1.5 } });
-  assert.deepEqual(q('E-SLE-15').opciones[1].efectos, { tipos: { LSI: 2.5, SLE: -2.5 }, subtipo: { porTipo: { LSI: 1.5 } } });
-  assert.deepEqual(q('E-LSI-15').opciones[1].efectos, { tipos: { SLE: 2.5, LSI: -2.5 }, subtipo: { porTipo: { SLE: 1.5 } } });
-  assert.deepEqual(q('E-IEI-15').opciones[1].efectos, { tipos: { EIE: 2.5, IEI: -2.5 }, subtipo: { porTipo: { EIE: 1.5 } } });
-  assert.deepEqual(q('E-EIE-15').opciones[1].efectos, { tipos: { IEI: 2.5, EIE: -2.5 }, subtipo: { porTipo: { IEI: 1.5 } } });
-});
-
-test('Gamma: subtipo (Base/Creativa) y candados anti-espejo fieles al «Mapeo» de Gemini', () => {
-  const q = (id) => banco.find((x) => x.id === id);
-  const lean = (id) => q(id).opciones.map((o) => o.efectos.subtipo.lean);
-  for (const t of GAMMA) assert.deepEqual(lean(`E-${t}-13`), [-1.5, 1.5], t); // A = Base, B = Creativa
-  for (const t of GAMMA) assert.deepEqual(lean(`E-${t}-14`), [-1.5, 1.5], t);
-  assert.deepEqual(q('E-LIE-15').opciones[1].efectos, { tipos: { ILI: 2.5, LIE: -2.5 }, subtipo: { porTipo: { ILI: 1.5 } } });
-  assert.deepEqual(q('E-ILI-15').opciones[1].efectos, { tipos: { LIE: 2.5, ILI: -2.5 }, subtipo: { porTipo: { LIE: 1.5 } } });
-  assert.deepEqual(q('E-ESI-15').opciones[1].efectos, { tipos: { SEE: 2.5, ESI: -2.5 }, subtipo: { porTipo: { SEE: 1.5 } } });
-  assert.deepEqual(q('E-SEE-15').opciones[1].efectos, { tipos: { ESI: 2.5, SEE: -2.5 }, subtipo: { porTipo: { ESI: 1.5 } } });
-});
-test('Importador: la nota teórica «Base» en línea aparte (ILI, ESI, SEE) se guarda en `nota`, no en el texto', () => {
-  const ili = banco.find((x) => x.id === 'E-ILI-01');
-  assert.match(ili.nota, /Base: La dupla dinámica/);
-  assert.ok(!ili.opciones.some((o) => /Base:/.test(o.texto)));
-});
-
-test('Delta: subtipo, candados anti-espejo y etiquetas en comillas de código', () => {
-  const q = (id) => banco.find((x) => x.id === id);
-  for (const t of DELTA) { for (const n of [13, 14]) assert.deepEqual(q(`E-${t}-${n}`).opciones.map((o) => o.efectos.subtipo.lean), [-1.5, 1.5], `${t} P${n}`); }
-  assert.deepEqual(q('E-LSE-15').opciones[1].efectos, { tipos: { SLI: 2.5, LSE: -2.5 }, subtipo: { porTipo: { SLI: 1.5 } } });
-  assert.deepEqual(q('E-SLI-15').opciones[1].efectos, { tipos: { LSE: 2.5, SLI: -2.5 }, subtipo: { porTipo: { LSE: 1.5 } } });
-  assert.deepEqual(q('E-EII-15').opciones[1].efectos, { tipos: { IEE: 2.5, EII: -2.5 }, subtipo: { porTipo: { IEE: 1.5 } } });
-  assert.deepEqual(q('E-IEE-15').opciones[1].efectos, { tipos: { EII: 2.5, IEE: -2.5 }, subtipo: { porTipo: { EII: 1.5 } } });
-  // las etiquetas PoLR en comillas de código también se verifican contra el Modelo A
-  const mal = analizarDivision(fuente('LSE').replace('(`Ni` PoLR: LSE / ESE)', '(`Ni` PoLR: LSE / SEE)'), modelo);
-  assert.equal(mal.avisos.length, 1);
-  assert.match(mal.avisos[0], /Ni PoLR.*ESE LSE/);
-});
-test('Jerga entre comillas de código: se retiran las etiquetas del texto que ve el evaluado (el original queda en docs/)', () => {
-  const q = (id) => banco.find((x) => x.id === id);
-  // etiqueta final que delataría el subtipo
-  assert.ok(!/Administrador|Tecnólogo|Confirma|Redirige|LSE-/.test(q('E-LSE-13').opciones.map((o) => o.texto).join(' ')));
-  assert.ok(q('E-LSE-13').opciones[0].texto.endsWith('me cuesta relajarme.'));
-  // etiqueta intermedia «(`Fe` Rol)»
-  assert.ok(!/Rol|PoLR/.test(q('E-LIE-06').opciones[0].texto));
-  assert.ok(q('E-LIE-06').opciones[0].texto.includes('destrabar el trato, aunque'));
-  // ninguna pregunta de ningún módulo conserva comillas de código ni paréntesis técnicos
-  for (const x of banco.filter((y) => y.parte === 'especial')) {
-    const t = [x.texto, ...x.opciones.map((o) => o.texto)].join(' ');
-    assert.ok(!/`|\((?:Fe|Fi|Te|Ti|Ne|Ni|Se|Si)\b/.test(t), x.id);
-  }
-});
-
 // ================================================================ P16 (candado Base/Rol) y desempates globales por cuarteto
 import { analizarP16, analizarDesempates, parNegocios, cuartetoDe } from '../tools/importar-division.mjs';
 const NEGOCIOS = { ILE: 'SLE', SEI: 'IEI', ESE: 'LSE', LII: 'EII', SLE: 'ILE', IEI: 'SEI', EIE: 'LIE', LSI: 'ESI', SEE: 'IEE', ILI: 'SLI', LIE: 'EIE', ESI: 'LSI', LSE: 'ESE', SLI: 'ILI', EII: 'LII', IEE: 'SEE' };
-const fuenteP16 = readFileSync(new URL('../docs/fuentes-gemini/p16-rol.md', import.meta.url), 'utf8');
-const fuenteDesempate = readFileSync(new URL('../docs/fuentes-gemini/desempate-cuartetos.md', import.meta.url), 'utf8');
 
 test('Pares de Negocios del director = Modelo A (misma Creativa y misma PoLR, Base y Rol intercambiadas)', () => {
   for (const [t, par] of Object.entries(NEGOCIOS)) assert.equal(parNegocios(modelo, t), par, t);
 });
-test('Importador P16: 16 preguntas de 2 opciones, ±2.5, peso 1.5, B redirige al par de Negocios y el texto sale limpio', () => {
-  const r = analizarP16(fuenteP16, modelo);
-  assert.deepEqual(r.errores, []);
-  assert.deepEqual(r.avisos, []);
-  assert.equal(r.preguntas.length, 16);
-  for (const q of r.preguntas) {
-    const par = NEGOCIOS[q.paraTipo];
-    assert.equal(q.id, `E-${q.paraTipo}-16`);
-    assert.equal(q.peso, 1.5);
-    assert.equal(q.orden, 13); // antes del bloque de subtipo
-    assert.equal(q.opciones.length, 2);
-    assert.deepEqual(q.opciones[0].efectos, { tipos: { [q.paraTipo]: 2.5, [par]: -2.5 } });
-    assert.deepEqual(q.opciones[1].efectos, { tipos: { [par]: 2.5, [q.paraTipo]: -2.5 } });
-    assert.equal(q.opciones[0].redirige, undefined);
-    assert.equal(q.opciones[1].redirige, par);
-    assert.ok(![q.texto, ...q.opciones.map((o) => o.texto)].join(' ').match(/`|Confirma|Redirige|\* |\[\d/), q.id);
-  }
-  // el banco contiene exactamente lo que importa el importador
-  assert.deepEqual(banco.filter((q) => /^E-[A-Z]{3}-16$/.test(q.id)), r.preguntas);
-  // un par equivocado en la fuente es un error
-  assert.ok(analizarP16(fuenteP16.replace('Redirige a `SLE`)**', 'Redirige a `SEE`)**'), modelo).errores.length > 0);
-});
-test('Importador de desempates: 4 preguntas por cuarteto con +2.5 al elegido y −1.5 a los otros tres', () => {
-  const r = analizarDesempates(fuenteDesempate, modelo);
-  assert.deepEqual(r.errores, []);
-  assert.deepEqual(r.avisos, []);
-  assert.deepEqual(r.preguntas.map((q) => q.id), ['Q_DESEMPATE_NE_EXT', 'Q_DESEMPATE_SE_EXT', 'Q_DESEMPATE_NI_INT', 'Q_DESEMPATE_SI_INT']);
-  assert.deepEqual(r.preguntas.map((q) => q.cuarteto), ['EN', 'ES', 'IN', 'IS']);
-  for (const q of r.preguntas) {
-    assert.equal(q.parte, 'desempate');
-    assert.equal(q.opciones.length, 4);
-    q.opciones.forEach((o, k) => {
-      const t = q.tipos[k];
-      assert.equal(o.efectos.tipos[t], 2.5);
-      assert.equal(Object.values(o.efectos.tipos).filter((v) => v === -1.5).length, 3);
-      assert.ok(!/`|PoLR|Rol\b|\(Fe|\(Ni|\(Te/.test(o.texto), `${q.id} ${t}`);
-    });
-  }
-  assert.deepEqual(banco.filter((q) => q.parte === 'desempate'), r.preguntas);
-  for (const q of r.preguntas) for (const c of q.tipos) assert.equal(cuartetoDe(modelo, c), q.cuarteto);
-});
-test('Validador: acepta P16 y desempates; rechaza «redirige» al propio tipo o a un tipo desconocido', () => {
-  assert.deepEqual(validarBanco(banco, tipos, config).errores, []);
-  const mal = structuredClone(banco);
-  mal.find((q) => q.id === 'E-ILE-16').opciones[1].redirige = 'ILE';
-  assert.ok(validarBanco(mal, tipos, config).errores.some((e) => /no puede apuntar al propio tipo/.test(e)));
-  mal.find((q) => q.id === 'E-ILE-16').opciones[1].redirige = 'ZZZ';
-  assert.ok(validarBanco(mal, tipos, config).errores.some((e) => /desconocido/.test(e)));
-  const aviso = structuredClone(banco);
-  aviso.find((q) => q.id === 'E-ILE-16').opciones[1].redirige = 'LII';
-  assert.ok(validarBanco(aviso, tipos, config).avisos.some((e) => /par de Negocios/.test(e)));
-  const sinCuarteto = structuredClone(banco);
-  delete sinCuarteto.find((q) => q.id === 'Q_DESEMPATE_NE_EXT').cuarteto;
-  assert.ok(validarBanco(sinCuarteto, tipos, config).errores.some((e) => /cuarteto/.test(e)));
-});
-
-// Lleva un motor real hasta la pregunta indicada respondiendo «como» `real` (con la opción A en la P16 salvo que se pida otra).
-function hasta(m, real, parar, { enP16 = null } = {}) {
-  let q;
-  while ((q = m.siguiente())) {
-    if (parar(q)) return q;
-    const k = enP16 !== null && /-16$/.test(q.id) ? enP16 : respuestaComo(q, modelo.indice[real]);
-    m.responder(k);
-  }
-  return null;
-}
-test('P16 opción B: corta la división, pasa a la Parte 3 del par de Negocios y conserva los puntos acumulados', () => {
-  const m = nuevoReal();
-  const q16 = hasta(m, 'ILE', (q) => q.id === 'E-ILE-16');
-  assert.ok(q16, 'llega a la P16 de ILE');
-  assert.equal(m.n, 20 + 12); // P1–P12 hechas; la P16 es la decimotercera
-  const antes = [...m.puntajes];
-  m.responder(1); // B: redirige con prioridad 1 a SLE
-  assert.equal(m.ruta, 'rol');
-  assert.equal(m.fase, 'extra');
-  assert.equal(cod(m, m.extraTipo), 'SLE');
-  assert.equal(m.n, 33);
-  assert.equal(m.totalEstimado, 33 + config.partes.extra); // 49: se omiten las 3 de subtipo que quedaban
-  // los puntos de la P16 (±2.5 × 1.5) se suman a los acumulados; no se empieza de cero
-  assert.equal(+(m.puntajes[modelo.indice.SLE] - antes[modelo.indice.SLE]).toFixed(2), 3.75);
-  assert.equal(+(m.puntajes[modelo.indice.ILE] - antes[modelo.indice.ILE]).toFixed(2), -3.75);
-  assert.equal(m.hitos[1].rol, true);
-  assert.equal(m.hitos[1].probado, 'ILE');
-  // Parte 3: división completa de SLE, de P1 a P16
-  const q = m.siguiente();
-  assert.equal(q.id, 'E-SLE-01');
-  assert.equal(q.fase, 'extra');
-  const vistas = [];
-  let x;
-  while ((x = m.siguiente())) { vistas.push(x.id); m.responder(respuestaComo(x, modelo.indice.SLE)); }
-  assert.deepEqual(vistas.slice(12), ['E-SLE-16', 'E-SLE-13', 'E-SLE-14', 'E-SLE-15']); // orden de aplicación en la Parte 3
-  assert.equal(vistas.length, config.partes.extra);
-  const r = m.resultado();
-  assert.equal(r.ganador.codigo, 'SLE');
-  assert.equal(r.preguntas, 33 + 16);
-  assert.equal(r.trayectoria.rol.de, 'ILE');
-  assert.equal(r.trayectoria.rol.a, 'SLE');
-  assert.equal(r.trayectoria.rebote, null);
-  assert.ok(m.n <= 52);
-});
-test('P16 opción A (confirma): la división sigue hasta el final y el test termina en 36', () => {
-  const m = nuevoReal();
-  hasta(m, 'ILE', () => false);
-  assert.equal(m.n, 36);
-  assert.equal(m.ruta, 'confirmado');
-  assert.equal(m.resultado().ganador.codigo, 'ILE');
-});
-test('Anti-bucle: si en la Parte 3 del par se vuelve a marcar «de regreso al original», no se redirige y se desempata por dicotomías', () => {
-  const m = nuevoReal();
-  hasta(m, 'ILE', (q) => q.id === 'E-ILE-16');
-  m.responder(1); // ILE → SLE
-  // en la P16 de SLE se marca B (redirige a ILE) → rebote
-  const q = hasta(m, 'SLE', (x) => x.id === 'E-SLE-16');
-  assert.ok(q);
-  m.responder(1);
-  assert.equal(m.rebote, true);
-  assert.equal(m.fase, 'extra'); // no hay Parte 4 ni nueva redirección
-  let x;
-  while ((x = m.siguiente())) m.responder(respuestaComo(x, modelo.indice.SLE));
-  assert.equal(m.finalizado, true);
-  assert.ok(m.n <= 52);
-  const r = m.resultado();
-  assert.ok(r.trayectoria.rebote, 'se anota el desempate por dicotomías');
-  assert.equal(typeof r.trayectoria.rebote.evidencia, 'number');
-  assert.ok(['ILE', 'SLE'].includes(r.trayectoria.rebote.favorece ?? 'ILE'));
-});
-test('Anti-bucle: ILE→SLE por P16 y B en otra pregunta de la Parte 3 que no apunta al original NO activa el rebote', () => {
-  const m = nuevoReal();
-  hasta(m, 'ILE', (q) => q.id === 'E-ILE-16');
-  m.responder(1);
-  hasta(m, 'SLE', () => false); // responde A en la P16 de SLE
-  assert.equal(m.rebote, false);
-  assert.equal(m.resultado().ganador.codigo, 'SLE');
-});
-
-// ---- desempate global por cuarteto
-function conEmpate(real, rival) {
-  // Responde la Parte 1 como `real` y ajusta `rival` antes de la última pregunta general para que, DESPUÉS de contestarla,
-  // `real` lidere por solo 0.4 puntos (empate dentro del cuarteto).
-  const m = nuevoReal();
-  let q;
-  while ((q = m.siguiente()) && !(q.fase === 'general' && m.cuenta.general === config.partes.general - 1)) m.responder(respuestaComo(q, modelo.indice[real]));
-  const k = respuestaComo(q, modelo.indice[real]);
-  const delta = q.opc[k].d[modelo.indice[real]] - q.opc[k].d[modelo.indice[rival]];
-  m.puntajes[modelo.indice[rival]] = m.puntajes[modelo.indice[real]] - (0.4 - delta);
-  return { m, q, k };
-}
-test('Desempate: tras la Parte 1, si el cuarteto del líder está empatado se hace la pregunta global antes de la Parte 2', () => {
-  const { m, k } = conEmpate('ILE', 'LIE');
-  m.responder(k); // última pregunta general
-  const d = m.siguiente();
-  assert.equal(d.id, 'Q_DESEMPATE_NE_EXT');
-  assert.equal(d.fase, 'desempate');
-  assert.equal(d.parteNumero, 1);
-  assert.equal(m.totalEstimado, 20 + 16 + 1);
-  const antes = [...m.puntajes];
-  m.responder(d.tipos.indexOf('LIE')); // la persona se identifica con LIE
-  assert.equal(+(m.puntajes[modelo.indice.LIE] - antes[modelo.indice.LIE]).toFixed(2), 2.5);
-  assert.equal(+(m.puntajes[modelo.indice.ILE] - antes[modelo.indice.ILE]).toFixed(2), -1.5);
-  assert.deepEqual(Object.keys(m.desempates), ['EN']);
-  // la Parte 2 es la división del líder tras desempatar
-  assert.equal(cod(m, m.candidato), 'LIE');
-  assert.equal(m.siguiente().id, 'E-LIE-01');
-  assert.equal(m.n, 21);
-});
-test('Desempate: sin empate no se pregunta, y una vez hecha la pregunta de un cuarteto no se repite aunque cambie de módulo', () => {
-  const sin = nuevoReal();
-  let q;
-  while ((q = sin.siguiente())) sin.responder(respuestaComo(q, modelo.indice.ESI));
-  assert.deepEqual(Object.keys(sin.desempates), []);
-  assert.equal(sin.n, 36);
-  // con empate dos veces en el mismo cuarteto: solo la primera pregunta
-  const { m, k: ult } = conEmpate('ILE', 'LIE');
-  m.responder(ult);
-  m.responder(m.siguiente().tipos.indexOf('ILE'));
-  let x; let veces = 0;
-  while ((x = m.siguiente())) {
-    if (x.fase === 'desempate') veces++;
-    if (m.cuenta.especial === config.partes.especial - 1 && x.fase === 'especial') m.puntajes[modelo.indice.LIE] = m.puntajes[modelo.indice.ILE]; // empate otra vez al cierre
-    m.responder(respuestaComo(x, modelo.indice.ILE));
-  }
-  assert.equal(veces, 0, 'el cuarteto EN ya se preguntó');
-});
-test('Desempate: como mucho 2 por sesión y nunca se pasa de 54; guardado, «Continuar» y deshacer reproducen igual', () => {
-  const rnd = (() => { let a = 12345; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })();
-  for (let sesion = 0; sesion < 12; sesion++) {
-    const semilla = 100 + sesion;
-    const m = nuevoMotor({ preguntas: banco, semilla });
-    const real = modelo.codigos[Math.floor(rnd() * 16)];
-    let q; const ids = [];
-    while ((q = m.siguiente())) { ids.push(q.id); m.responder(respuestaComo(q, modelo.indice[real], { ruido: 3, rnd })); }
-    assert.equal(new Set(ids).size, ids.length, 'sin preguntas repetidas');
-    assert.ok(Object.keys(m.desempates).length <= 2);
-    assert.ok(m.n <= 54 && m.n >= 36, `n=${m.n}`);
-    const g = m.guardar();
-    const m2 = nuevoMotor({ preguntas: banco, semilla });
-    assert.equal(m2.cargar(g), true);
-    assert.equal(m2.n, m.n);
-    assert.deepEqual(m2.puntajes.map((x) => +x.toFixed(6)), m.puntajes.map((x) => +x.toFixed(6)));
-    assert.equal(m2.resultado().ganador.codigo, m.resultado().ganador.codigo);
-    if (m.n > 36) { // deshacer la última respuesta y volver a responder da lo mismo
-      const u = nuevoMotor({ preguntas: banco, semilla });
-      u.cargar(g);
-      assert.equal(u.deshacer(), true);
-      assert.equal(u.n, m.n - 1);
-    }
-  }
-});
-test('Desempate: con `desempate.maximo` = 0 nunca se lanza', () => {
-  const { m, k } = conEmpate('ILE', 'LIE');
-  m.cfg.desempate = { ...m.cfg.desempate, maximo: 0 };
-  m.responder(k);
-  assert.equal(m.siguiente().fase, 'especial');
-});
-
-test('Interfaz limpia: ningún texto visible (enunciados, opciones) contiene jerga de Sociónica ni paréntesis explicativos', () => {
-  const jerga = /`|\bPoLR\b|\bEgo\b|\bCuadra\b|\btemperamento\b|\b(?:Base|Creativa|Sugestiva|Activadora|Vulnerable|Demostrativa|Ignorante)\b|\bRol\b|\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b(?= (?:y (?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi)\b|Creativa|Base|Rol|PoLR|en el)|\s*[-:,;)])|Confirma|Redirige|\[\d/;
-  for (const q of banco) {
-    for (const t of [q.texto, ...(q.opciones ?? []).map((o) => o.texto)]) {
-      assert.ok(!jerga.test(t), `${q.id}: «${t.slice(0, 90)}»`);
-      for (const par of t.matchAll(/\(([^)]*)\)/g)) assert.ok(!/\b(?:Ne|Ni|Se|Si|Te|Ti|Fe|Fi|PoLR|Rol|Base)\b/.test(par[1]), `${q.id}: paréntesis «${par[1]}»`);
-    }
-  }
-  // los enunciados «Ambos … comparten Fe y Ni en el Ego, pero ¿…?» quedan solo con la pregunta
-  assert.equal(banco.find((q) => q.id === 'E-EIE-05').texto, '¿Cómo manejas la tensión, los objetivos y los cambios de humor?');
-  assert.equal(banco.find((q) => q.id === 'E-LSE-10').texto, '¿Qué pesa más en tu día a día?');
-});
-
-test('Enunciados limpios del director: se aplican, sin «ambos tipos» ni «estas dos» donde hay 3 opciones', () => {
-  const limpios = JSON.parse(readFileSync(new URL('../docs/fuentes-gemini/enunciados-limpios.json', import.meta.url), 'utf8'));
-  for (const [id, texto] of Object.entries(limpios)) if (id.startsWith('E-')) assert.equal(banco.find((q) => q.id === id)?.texto, texto, id);
-  for (const q of banco) {
-    assert.ok(!/^Ambos|\bambos tipos\b/i.test(q.texto), `${q.id}: «${q.texto.slice(0, 60)}»`);
-    if (/\b(estas|estos) dos\b/.test(q.texto)) assert.equal(q.opciones.length, 2, `${q.id}: dice «dos» y tiene ${q.opciones.length} opciones`);
-  }
-});
-
-test('Erratas de Gemini corregidas en el banco (y en las fuentes, para que sobrevivan a una reimportación)', () => {
-  const todo = JSON.stringify(banco);
-  for (const mala of ['tactful', 'angustiarte', 'improvising', 'Proyectó']) assert.ok(!todo.includes(mala), mala);
-  const op = (id, i) => banco.find((q) => q.id === id).opciones[i].texto;
-  assert.ok(op('E-LSI-06', 0).includes('cortés, con tacto y atento'));
-  assert.ok(op('E-LSE-06', 1).includes('sin angustiarme por el futuro'));
-  assert.ok(op('E-ESI-05', 1).includes('cómodo improvisando sobre la marcha'));
-  assert.ok(op('E-LIE-13', 0).startsWith('Proyecto una imagen seria'));
-  assert.ok(op('E-SEE-13', 1).startsWith('Proyecto seguridad suave'));
-});
-
 // ================================================================ descripciones de resultado
 test('Importador de descripciones: limpia citas y jerga, valida el sufijo y detecta erratas', async () => {
   const { analizarDescripciones, limpiarDescripcion } = await import('../tools/importar-descripciones.mjs');
@@ -949,3 +594,180 @@ test('El resultado trae rol y protagonista del subtipo ganador; elenco() reparte
   assert.ok(!e.acompanantes.includes(e.protagonista));
   assert.deepEqual(elenco('SLE', 'creativa', { base: 1, creativa: 3 }), { protagonista: 3, acompanantes: [1, 2] });
 });
+
+
+// ================================================================ módulos especiales de 20 (los 16 del director)
+const PARES = { ILE: 'SLE', SLE: 'ILE', SEI: 'IEI', IEI: 'SEI', ESE: 'LSE', LSE: 'ESE', LII: 'EII', EII: 'LII',
+  EIE: 'LIE', LIE: 'EIE', LSI: 'ESI', ESI: 'LSI', SEE: 'IEE', IEE: 'SEE', SLI: 'ILI', ILI: 'SLI' };
+const modulo = (t) => banco.filter((q) => q.parte === 'especial' && q.paraTipo === t);
+const BLOQUES = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5];
+
+test('Módulos de 22: los 16 sociotipos tienen 22 preguntas con orden 1–22 y ventana de 8 + subtipo ×5 + 2 + espejo ×3 + pariente ×4', () => {
+  assert.equal(config.partes.especial, 22);
+  assert.equal(config.partes.extra, 22);
+  for (const t of modelo.codigos) {
+    const div = modulo(t);
+    assert.equal(div.length, 22, t);
+    assert.deepEqual(div.map((q) => q.orden), Array.from({ length: 22 }, (_, i) => i + 1), t);
+    assert.deepEqual(div.map((q) => q.bloque), BLOQUES, t);
+    div.forEach((q) => {
+      assert.equal(q.id, `E-${t}-${String(q.orden).padStart(2, '0')}`);
+      assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
+      const ult = q.opciones.at(-1);
+      assert.equal(ult.neutra, true, `${q.id}: la última opción es el escape «ninguna de las anteriores»`);
+      assert.deepEqual(ult.efectos, {});
+      assert.ok(q.opciones.some((o) => (o.efectos.tipos?.[t] ?? 0) > 0), `${q.id}: el tipo propio puntúa en alguna opción`);
+    });
+    // 5 preguntas de subtipo (bloque 2), con una opción por subtipo
+    const sub = div.filter((q) => q.opciones.some((o) => o.efectos.subtipo));
+    assert.deepEqual(sub.map((q) => q.orden), [9, 10, 11, 12, 13], t);
+  }
+});
+test('Módulos de 22: el par de Negocios del motor coincide con los 16 pares del director', () => {
+  const m = nuevoReal();
+  for (const [t, par] of Object.entries(PARES)) assert.equal(cod(m, m._parNegocios(modelo.indice[t])), par, t);
+});
+test('Módulos de 22: el subtipo se traduce a Base (sesgo −2) o Creativa (+2) según la función de cada tipo', () => {
+  const casos = [['ESI', 'Fi', -1], ['ESI', 'Se', 1], ['ILI', 'Ni', -1], ['ILI', 'Te', 1], ['LIE', 'Te', -1], ['LIE', 'Ni', 1],
+    ['SEE', 'Se', -1], ['SEE', 'Fi', 1], ['ILE', 'Ne', -1], ['ILE', 'Ti', 1], ['SEI', 'Si', -1], ['SEI', 'Fe', 1], ['ESE', 'Fe', -1], ['ESE', 'Si', 1],
+    ['LII', 'Ti', -1], ['LII', 'Ne', 1], ['SLE', 'Se', -1], ['SLE', 'Ti', 1], ['IEI', 'Ni', -1], ['IEI', 'Fe', 1], ['EIE', 'Fe', -1], ['EIE', 'Ni', 1],
+    ['LSI', 'Ti', -1], ['LSI', 'Se', 1], ['SLI', 'Si', -1], ['SLI', 'Te', 1], ['LSE', 'Te', -1], ['LSE', 'Si', 1], ['IEE', 'Ne', -1], ['IEE', 'Fi', 1],
+    ['EII', 'Fi', -1], ['EII', 'Ne', 1]];
+  for (const [t, fn, signo] of casos) {
+    const x = modelo.tipos[modelo.indice[t]];
+    assert.equal(signo === -1 ? x.base : x.creativa, fn, `${t}-${fn} es ${signo === -1 ? 'Base' : 'Creativa'}`);
+    const q = modulo(t).find((y) => y.orden === 9); // P09: A = subtipo Base, B = subtipo Creativa
+    const o = q.opciones[signo === -1 ? 0 : 1];
+    assert.deepEqual(o.efectos.subtipo.porTipo, { [t]: signo * 2 }, `${t}-${fn}`);
+    assert.equal(o.efectos.tipos[t], 1, `${t}: +1.0 al tipo`);
+  }
+});
+test('Módulos de 22: el mapeo se aplica tal cual (ESI P01: +2.0 ESI, +1.0 EII, −1.5 LSI)', () => {
+  const m = nuevoReal();
+  const q = compilarBanco([modulo('ESI')[0]], modelo, config)[0];
+  assert.equal(q.opc[0].d[modelo.indice.ESI], 2);
+  assert.equal(q.opc[0].d[modelo.indice.EII], 1);
+  assert.equal(q.opc[0].d[modelo.indice.LSI], -1.5);
+  assert.equal(q.opc[4].d.every((x) => x === 0), true); // «ninguna de las anteriores»
+});
+test('Módulos de 22: recorrido normal de 47 preguntas (25 + 22) y confirmación sin Parte 3 al responder como cada tipo', () => {
+  for (const t of ['ESI', 'ILI', 'LIE', 'SEE']) {
+    const m = nuevoReal();
+    let q;
+    while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice[t]));
+    assert.equal(m.resultado().ganador.codigo, t, t);
+    assert.equal(m.ruta, 'confirmado', t);
+    assert.equal(m.n, config.partes.general + config.partes.especial + Object.keys(m.desempates).length, t);
+    assert.ok(m.n <= config.maximoTotal + (config.desempate?.maximo ?? 0));
+  }
+});
+
+// ---- corte temprano (tras P03 y tras P04)
+function enModulo(real) { // Parte 1 respondida como `real` y listo para la P01 del módulo
+  const m = nuevoReal();
+  let q;
+  while ((q = m.siguiente()) && q.fase !== 'especial') m.responder(respuestaComo(q, modelo.indice[real]));
+  assert.equal(cod(m, m.candidato), real);
+  return m;
+}
+function ponerPuntajes(m, tipo, par, dTipo, dPar) { m.puntajes = m.puntajes.map(() => 0); m.puntajes[modelo.indice[tipo]] = dTipo; m.puntajes[modelo.indice[par]] = dPar; }
+const responderN = (m, real, k) => { for (let i = 0; i < k; i++) m.responder(respuestaComo(m.siguiente(), modelo.indice[real])); };
+
+const fijar = (m, valores) => { m.puntajes = m.puntajes.map(() => 0); for (const [t, v] of Object.entries(valores)) m.puntajes[modelo.indice[t]] = v; };
+test('Reubicación: tras las 8 preguntas de la ventana, un rival claro (≥ 2.0 y ≥ 1.0 sobre el segundo) abre su módulo con todos los puntos', () => {
+  const m = enModulo('ILE');
+  responderN(m, 'ILE', 7);
+  assert.equal(m.siguiente().orden, 8);
+  fijar(m, { ILE: 3, SLE: 8, ESE: 2 });
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
+  assert.equal(m.fase, 'extra');
+  assert.equal(m.ruta, 'rol');
+  assert.equal(m.reubicaciones, 1);
+  assert.equal(cod(m, m.extraTipo), 'SLE');
+  assert.equal(m.n, config.partes.general + 8);
+  assert.equal(m.totalEstimado, m.n + config.partes.extra);
+  assert.equal(m.siguiente().id, 'E-SLE-01');
+});
+test('Reubicación: sin ventaja suficiente, con dos rivales empatados o antes de la P08 no hay cambio de módulo', () => {
+  let m = enModulo('ILE'); responderN(m, 'ILE', 6); fijar(m, { ILE: 3, SLE: 30 });
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE)); // P07: aún no se decide
+  assert.equal(m.fase, 'especial');
+  fijar(m, { ILE: 5, SLE: 6, ESE: 1 }); // ventaja < 2.0
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
+  assert.equal(m.fase, 'especial');
+  m = enModulo('ILE'); responderN(m, 'ILE', 7); fijar(m, { ILE: 0, SLE: 6, ESE: 5.5 }); // dos rivales empatados: no se elige a ninguno
+  const p8 = m.siguiente(); m.responder(p8.opc.findIndex((o) => o.neutra)); // la neutra no mueve los puntajes
+  assert.equal(m.fase, 'especial');
+  assert.equal(m.reubicaciones, 0);
+});
+test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa sin más cortes y nunca se vuelve a un módulo visitado', () => {
+  const m = enModulo('ILE');
+  responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
+  assert.equal(cod(m, m.extraTipo), 'SLE');
+  responderN(m, 'SLE', 7);
+  fijar(m, { ILE: 20, SLE: 3, ESE: 5 }); // ESE solo +2.0 sobre SLE: no alcanza el margen de la segunda reubicación; ILE visitado no cuenta
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
+  assert.equal(cod(m, m.extraTipo), 'SLE');
+  assert.equal(m.reubicaciones, 1);
+  const k = enModulo('ILE');
+  responderN(k, 'ILE', 7); fijar(k, { ILE: 3, SLE: 8 });
+  k.responder(respuestaComo(k.siguiente(), modelo.indice.ILE));
+  responderN(k, 'SLE', 7); fijar(k, { ILE: 0, SLE: 3, ESE: 9, LSE: 1 });
+  k.responder(respuestaComo(k.siguiente(), modelo.indice.SLE));
+  assert.equal(cod(k, k.extraTipo), 'ESE');
+  assert.equal(k.reubicaciones, 2);
+  assert.equal(k.fase, 'extra');
+  assert.equal(k.siguiente().id, 'E-ESE-01');
+  let q; while ((q = k.siguiente())) k.responder(respuestaComo(q, modelo.indice.ESE));
+  assert.equal(k.finalizado, true);
+  assert.equal(k.reubicaciones, 2);
+  assert.ok(k.n <= config.partes.general + 8 + 8 + config.partes.especial, `n=${k.n}`);
+});
+test('Reubicación: anti-bucle. En el segundo módulo, si el original ya supera al par por el margen solo se marca el rebote', () => {
+  const m = enModulo('ILE');
+  responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
+  assert.equal(m.fase, 'extra');
+  responderN(m, 'SLE', 7);
+  fijar(m, { SLE: 3, ILE: 12, ESE: 8 });
+  m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
+  assert.equal(m.rebote, true);
+  assert.equal(m.reubicaciones, 1);
+  assert.equal(cod(m, m.extraTipo), 'SLE'); // no hay tercer módulo
+  let q; while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice.SLE));
+  assert.equal(m.finalizado, true);
+  assert.ok(m.resultado().trayectoria.rebote, 'se anota el desempate por dicotomías');
+});
+test('Corte temprano: ninguna combinación pasa del tope (69) ni deja la fase «extra» sin preguntas', () => {
+  for (const real of ['ILE', 'SEI', 'ESE', 'LII']) {
+    for (const como of ['SLE', 'IEI', 'LSE', 'EII']) {
+      const m = nuevoReal();
+      let q; let i = 0;
+      while ((q = m.siguiente())) { m.responder(respuestaComo(q, modelo.indice[i++ < 40 ? real : como])); assert.ok(m.n <= config.maximoTotal); }
+      assert.equal(m.finalizado, true);
+    }
+  }
+});
+
+// ---- texto visible: sin jerga en las 25 generales, los 320 de los módulos y las 4 de desempate (los paréntesis explicativos SÍ valen)
+test('Interfaz limpia: ninguna pregunta ni opción del banco nombra funciones, posiciones, tipos ni dicotomías', () => {
+  let n = 0;
+  for (const q of banco) {
+    for (const t of [q.texto, ...q.opciones.map((o) => o.texto)]) {
+      n++;
+      const j = buscarJerga(t);
+      assert.equal(j, null, `${q.id}: «${j?.palabra}» en «…${j?.contexto}…»`);
+    }
+  }
+  assert.ok(n > 1500, `textos revisados: ${n}`);
+});
+test('Interfaz limpia: el detector de jerga caza lo que debe y deja pasar el castellano normal', () => {
+  for (const mal of ['Mi función Ne es fuerte', 'Se parece a un ESI', 'la posición PoLR', 'Soy Introvertido', 'Fe Base 4D', 'nivel 3D', 'según la cuadra Alpha', 'un [3] suelto', 'con **negrita**']) {
+    assert.ok(buscarJerga(mal), mal);
+  }
+  for (const bien of ['Te toca decidir', 'Si me piden ayuda, ayudo', 'Se me olvida comer (olvido comer o descansar)', 'Ni siquiera lo intento', 'una base abierta', 'tomo el rol que me toca', 'Soy muy racional y previsor', 'Prefiero lo estratégico']) {
+    assert.equal(buscarJerga(bien), null, bien);
+  }
+});
+
