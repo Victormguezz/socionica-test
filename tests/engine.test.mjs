@@ -398,11 +398,11 @@ test('Listas del director (Parte 1): 3D+/2D/PoLR/Sugestiva de Ti, Te, Fi, Se y N
   const sug = { Fe: 'LII LSI', Si: 'ILE IEE', Ni: 'SEE SLE' };
   for (const [el, l] of Object.entries(sug)) assert.equal(con((t) => t.posDeIme[el] === 5), S(l.split(' ')), `${el} Sugestiva`);
 });
-test('Las 25 generales reales: orden 1–25 sin huecos, 3–5 opciones, secciones 5/5/6/4/5 y sin restos de anotaciones ni jerga', () => {
+test('Las 23 generales reales: orden 1–23 sin huecos, 3–5 opciones, secciones 5/5/6/2/5 y sin restos de anotaciones ni jerga', () => {
   assert.equal(generales.length, config.partes.general);
-  assert.equal(generales.length, 25);
-  assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 25 }, (_, i) => i + 1));
-  assert.deepEqual(generales.map((q) => q.seccion), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]);
+  assert.equal(generales.length, 23);
+  assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 23 }, (_, i) => i + 1));
+  assert.deepEqual(generales.map((q) => q.seccion), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
   generales.forEach((q) => {
     assert.equal(q.tipo, 'choice');
     assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
@@ -459,12 +459,9 @@ test('Dimensionalidad (G11–G16, G21–G22): Ego +2 / Id +1 / 1D −1.5 en la A
     assert.deepEqual(D.efectos, {}, q.id);
   }
 });
-test('G17 y G18 aún no puntúan (pendientes de motor): todas sus opciones son neutras y están marcadas en la nota', () => {
-  for (const n of [17, 18]) {
-    const q = generales[n - 1];
-    q.opciones.forEach((o) => assert.equal(o.neutra, true, `${q.id}`));
-    assert.match(q.nota, /PENDIENTE DE MOTOR/);
-  }
+test('G17 y G18 (que no puntuaban) están retiradas del flujo: no están en el banco y no quedan huecos de orden', () => {
+  assert.ok(!generales.some((q) => q.id === 'G17' || q.id === 'G18'));
+  assert.ok(generales.every((q) => q.opciones.some((o) => !o.neutra)), 'toda general puntúa a alguien');
 });
 test('Orden fijo: la Parte 1 sirve P1…P20 en secuencia y no repite', () => {
   const m = nuevoMotor({ preguntas: banco });
@@ -473,7 +470,7 @@ test('Orden fijo: la Parte 1 sirve P1…P20 en secuencia y no repite', () => {
   while ((q = m.siguiente()) && q.fase === 'general') { vistas.push(q.id); m.responder(0); }
   assert.deepEqual(vistas, generales.map((x) => x.id));
 });
-test('Banco real: el motor recorre entre 47 y 69 preguntas sin errores', () => {
+test('Banco real: el motor recorre entre 45 y 67 preguntas sin errores', () => {
   const m = nuevoMotor({ preguntas: banco });
   let q; let n = 0;
   while ((q = m.siguiente())) { m.responder(respuestaComo(q, m.modelo.indice.ESI)); n++; }
@@ -650,7 +647,7 @@ test('Módulos de 22: el mapeo se aplica tal cual (ESI P01: +2.0 ESI, +1.0 EII, 
   assert.equal(q.opc[0].d[modelo.indice.LSI], -1.5);
   assert.equal(q.opc[4].d.every((x) => x === 0), true); // «ninguna de las anteriores»
 });
-test('Módulos de 22: recorrido normal de 47 preguntas (25 + 22) y confirmación sin Parte 3 al responder como cada tipo', () => {
+test('Módulos de 22: recorrido normal de 45 preguntas (23 + 22) y confirmación sin Parte 3 al responder como cada tipo', () => {
   for (const t of ['ESI', 'ILI', 'LIE', 'SEE']) {
     const m = nuevoReal();
     let q;
