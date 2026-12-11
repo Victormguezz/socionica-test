@@ -262,6 +262,18 @@ const Q = [
       'Ninguna de las anteriores refleja cómo organizo metas y pasos.'] },
 ];
 
+// ------------------------------------------------------------------ redacción accesible (Gemini Notebook, versión 2)
+// El texto visible (enunciado y opciones) se lee de docs/fuentes-gemini/generales-accesibles.json; los efectos (pesos) no cambian.
+const ACCESIBLES = JSON.parse(readFileSync(new URL('../docs/fuentes-gemini/generales-accesibles.json', import.meta.url), 'utf8'));
+Q.forEach((q, i) => {
+  const v = ACCESIBLES[String(i + 1)];
+  if (!v) throw new Error(`Falta la versión accesible de G${i + 1}`);
+  if (v.opciones.length !== q.op.length) throw new Error(`G${i + 1}: ${v.opciones.length} opciones en la versión accesible y ${q.op.length} en el banco`);
+  const sinMarcas = (t) => t.replace(/\*/g, ''); // la web no interpreta Markdown: sin asteriscos
+  q.texto = sinMarcas(v.enunciado);
+  q.op = v.opciones.map(sinMarcas);
+});
+
 // ------------------------------------------------------------------ rasgos de Reinin nuevos (listas del director) → tipos.json
 const RASGOS_NUEVOS = {
   cedentista_obstinado: ['Cedentista', L('ILE SEI SLE IEI LIE ESI LSE EII'), 'Obstinado'],
