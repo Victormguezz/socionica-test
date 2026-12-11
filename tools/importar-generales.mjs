@@ -285,11 +285,14 @@ const RASGOS_NUEVOS = {
 };
 
 // ------------------------------------------------------------------ construcción
+// G17 y G18 (Super-Ego/Super-Id y Movilizadora/Base) no puntuaban y solo añadían ruido: se retiran del flujo.
+// Conservan su texto en el arreglo Q (y en generales-accesibles.json) por trazabilidad; los ids de las demás NO se renumeran.
+export const OMITIDAS = new Set([17, 18]);
 export function construirGenerales() {
-  return Q.map((q, i) => ({
+  return Q.map((q, i) => ({ q, i })).filter(({ i }) => !OMITIDAS.has(i + 1)).map(({ q, i }, k) => ({
     id: `G${String(i + 1).padStart(2, '0')}`,
     parte: 'general',
-    orden: i + 1,
+    orden: k + 1,
     seccion: q.seccion,
     tema: q.tema,
     tipo: 'choice',

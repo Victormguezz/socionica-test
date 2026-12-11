@@ -2,7 +2,7 @@
 
 Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo se calcula en el navegador.
 
-**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` contiene el **banco real completo**: 25 preguntas generales (Parte 1, orden fijo P1–P25) y 16 módulos especiales de 22 preguntas (352), aportados por el director con Gemini Notebook. Los módulos se importan con `npm run modulos` desde `docs/fuentes-gemini/modulos-20/`. El resultado aún necesita calibración con respuestas de personas reales.
+**Estado:** motor, modelo e interfaz listos. `data/preguntas.json` contiene el **banco real completo**: 23 preguntas generales (Parte 1, orden fijo; G17 y G18 se retiraron del flujo) y 16 módulos especiales de 22 preguntas (352), aportados por el director con Gemini Notebook. Los módulos se importan con `npm run modulos` desde `docs/fuentes-gemini/modulos-20/`. El resultado aún necesita calibración con respuestas de personas reales.
 
 ## Cómo funciona: dos tests en uno
 
@@ -12,9 +12,9 @@ Web estática (HTML + CSS + JavaScript moderno, **sin build ni backend**). Todo 
 | **2. Prueba de contraste** | 15 | La **división del sociotipo más probable**: tesis y antítesis de su estructura. Suma y resta probabilidad a **todos** los tipos (con más peso que la Parte 1) y afina el subtipo. Puede dar la vuelta al resultado. |
 | **3. Segunda comprobación** | 15 | Solo si hace falta (ver abajo): la división de otro sociotipo. |
 
-La persona responde **47** en el recorrido normal (25 generales + 22 del módulo de su tipo) y **69 como máximo** en las tres partes. **El algoritmo decide el recorrido:** tras las 8 primeras preguntas del módulo puede reubicarse hasta 2 veces (máximo 3 módulos) hacia el sociotipo que más se parezca a la persona, solo si el candidato supera al probado por 2.0 (2.5 la segunda vez) y al segundo mejor por 1.0; si en el segundo módulo las respuestas vuelven a apuntar al primero, se le devuelven sus preguntas sin hacer (sin repetir ninguna) y, al cerrar la Parte 2, confirma, da la vuelta o duda:
+La persona responde **45** en el recorrido normal (23 generales + 22 del módulo de su tipo) y **67 como máximo** en las tres partes. **El algoritmo decide el recorrido:** tras las 8 primeras preguntas del módulo puede reubicarse hasta 2 veces (máximo 3 módulos) hacia el sociotipo que más se parezca a la persona, solo si el candidato supera al probado por 2.0 (2.5 la segunda vez) y al segundo mejor por 1.0; si en el segundo módulo las respuestas vuelven a apuntar al primero, se le devuelven sus preguntas sin hacer (sin repetir ninguna) y, al cerrar la Parte 2, confirma, da la vuelta o duda:
 
-- **Confirmado → termina en 47.** El tipo probado sigue líder con probabilidad ≥ `umbralConfianza`, ventaja ≥ `margenMinimo` y pocas contradicciones.
+- **Confirmado → termina en 45.** El tipo probado sigue líder con probabilidad ≥ `umbralConfianza`, ventaja ≥ `margenMinimo` y pocas contradicciones.
 - **Vuelta → Parte 3.** El líder ya no es el tipo probado (la prueba apunta a otro, p. ej. de LII a ILI): se hace la división del nuevo líder, que contiene la antítesis del anterior.
 - **Duda → Parte 3.** El líder sigue siendo el probado pero sin ventaja clara: se hace la división del otro tipo más probable.
 
@@ -49,7 +49,7 @@ npm start            # servidor en http://localhost:8080 (127.0.0.1); añade ?de
 npm test             # pruebas del motor, el modelo, el banco y la web
 npm run validar      # valida data/preguntas.json
 npm run fuzz          # 3000 partidas con respondientes de todo tipo: comprueba invariantes del motor y la recarga
-npm run simular      # simula respondientes (47–69 preguntas, recorridos, calibración del Softmax)
+npm run simular      # simula respondientes (45–67 preguntas, recorridos, calibración del Softmax)
 npm run calibrar     # respondientes realistas y barrido de parámetros (ver «Módulos de 20 y corte temprano»)
 npm run modulos      # importa los 16 módulos de 20 desde docs/fuentes-gemini/modulos-20/
 npm run placeholder  # regenera SOLO las preguntas de relleno ("relleno": true) y conserva las reales
@@ -148,7 +148,7 @@ Estado: **las 16 divisiones son reales** (Alpha, Beta, Gamma y Delta); ya no que
 
 **Calibración.** `npm run calibrar` (`tools/calibrar.mjs`, solo lectura) simula respondientes con ruido, confusión con un tipo de su cuarteto y uso del escape; `--parte 1` mide el cierre de la Parte 1, `--parte todo` el test completo y `--barrer` compara valores de `config.json`. Sigue siendo sintético: hay que recalibrar con personas reales.
 
-**Parte 1 (25 generales).** Se regeneran con `npm run generales` (`tools/importar-generales.mjs`, con el texto ya limpio de etiquetas, citas y paréntesis). Bloques: P1–P5 (E/I, racional/irracional, estático/dinámico, decisivo/juicioso, cedentista/obstinado), P6–P10 (N/S, T/F, emotivista/constructivista, positivista/negativista, proceso/resultado), P11–P16 y P21–P22 (dimensionalidad de Fi, Ti, Te, Fe, Si, Ne, Se, Ni: Ego +2 / Id +1 / 1D −1.5; 2D +2; 1D +2 y Ego −1.5), P17–P18 (bandera Super-Id y filtro de la 6.ª función, **aún sin efecto en el motor**) y P19–P20 y P23–P25 (democrático/aristocrático, despreocupado/previsor, alegre/serio, preguntador/declarador, táctico/estratégico). Las de 5 opciones llevan al final un escape «ninguna de las anteriores» con `"neutra": true` (efectos vacíos; la interfaz lo deja siempre al final). El importador añade a `tipos.json` los 6 rasgos de Reinin nuevos.
+**Parte 1 (23 generales: G01–G25 sin G17 ni G18).** Se regeneran con `npm run generales` (`tools/importar-generales.mjs`, con el texto ya limpio de etiquetas, citas y paréntesis). Bloques: P1–P5 (E/I, racional/irracional, estático/dinámico, decisivo/juicioso, cedentista/obstinado), P6–P10 (N/S, T/F, emotivista/constructivista, positivista/negativista, proceso/resultado), P11–P16 y P21–P22 (dimensionalidad de Fi, Ti, Te, Fe, Si, Ne, Se, Ni: Ego +2 / Id +1 / 1D −1.5; 2D +2; 1D +2 y Ego −1.5), G17–G18 (retiradas: no puntuaban y solo añadían ruido; su texto sigue en el importador y en `generales-accesibles.json`) y G19–G20 y G23–G25 (democrático/aristocrático, despreocupado/previsor, alegre/serio, preguntador/declarador, táctico/estratégico). Las de 5 opciones llevan al final un escape «ninguna de las anteriores» con `"neutra": true` (efectos vacíos; la interfaz lo deja siempre al final). El importador añade a `tipos.json` los 6 rasgos de Reinin nuevos.
 
 Fuentes de las divisiones antiguas de 16 (ya sustituidas): `docs/fuentes-gemini/<cuadra>-<TIPO>.md`, importables con `npm run importar` (se conservan como histórico).
 

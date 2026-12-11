@@ -1,6 +1,6 @@
 {
-  "partes": { "general": 25, "especial": 22, "extra": 22 },
-  "maximoTotal": 69,
+  "partes": { "general": 23, "especial": 22, "extra": 22 },
+  "maximoTotal": 67,
   "corteTemprano": { "ventana": 8, "margen": [2.0, 2.5], "consistencia": 1.0 },
   "rebote": { "umbral": 1.0, "bono": 3.0 },
   "pesoEspecial": 1.0,
