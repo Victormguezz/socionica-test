@@ -556,7 +556,7 @@ export class Motor {
     const margen = p[rk[0]] - p[rk[1]];
     let confianza = p[rk[0]] >= 0.65 && margen >= 0.3 ? 'alta' : p[rk[0]] >= 0.45 && margen >= 0.15 ? 'media' : 'baja';
     if (this.contradicciones[rk[0]] > this.cfg.maxContradicciones) confianza = 'baja';
-    const probados = [this.candidato, this.extraTipo].filter((x) => x !== null).map((x) => this.modelo.tipos[x].codigo);
+    const probados = [...new Set([this.candidato, this.parRol, this.extraTipo].filter((x) => x !== null && x !== undefined))].map((x) => this.modelo.tipos[x].codigo);
     const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
       ganador: { ...g, codigoSubtipo: ganadora.codigo, rol: ganadora.rol, funcion: ganadora.funcion, protagonista: this.modelo.tipos[this.modelo.indice[g.codigo]].protagonista ?? null },
@@ -572,6 +572,7 @@ export class Motor {
         extra: this.extraTipo !== null,
         rol: this.ruta === 'rol' ? { de: this.modelo.tipos[this.origenRol].codigo, a: this.modelo.tipos[this.parRol].codigo } : null,
         rebote: this.reboteInfo,
+        reubicaciones: this.reubicaciones,
         desempates: Object.keys(this.desempates),
       },
       espejo: this.espejo, contradicciones: this.contradicciones[rk[0]],

@@ -179,7 +179,10 @@ function camino(r) {
   const nom = (t) => `${t.codigoSubtipo} (${t.jung})`;
   const pasos = [`Parte 1: tu perfil general apuntaba a ${nom(h1.top[0])}, con un ${pct(h1.top[0].prob)}.`];
   if (r.ruta === 'confirmado') pasos.push(`Parte 2: la prueba de contraste lo confirmó, con un ${pct(h2.top[0].prob)}.`);
-  else if (r.ruta === 'rol') pasos.push(`Parte 2: una de tus respuestas apuntó a un tipo muy cercano al primero (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
+  else if (r.ruta === 'rol') {
+    pasos.push(`Parte 2: tras las primeras preguntas, tus respuestas se parecían más a otro tipo (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
+    if (r.trayectoria.reubicaciones > 1) { const h3 = r.trayectoria.hitos[2]; pasos.push(`Parte 2: volvieron a apuntar a otro tipo (${nom(h3.top[0])}, ${pct(h3.top[0].prob)}) y completamos también su prueba.`); }
+  }
   else if (r.ruta === 'vuelta') pasos.push(`Parte 2: la prueba de contraste apuntó a ${nom(h2.top[0])}, con un ${pct(h2.top[0].prob)}, y no al primero.`);
   else pasos.push(`Parte 2: la prueba de contraste no lo aclaró: ${nom(h2.top[0])} ${pct(h2.top[0].prob)} frente a ${nom(h2.top[1])} ${pct(h2.top[1].prob)}.`);
   const fin = r.trayectoria.hitos[r.trayectoria.hitos.length - 1].top[0];

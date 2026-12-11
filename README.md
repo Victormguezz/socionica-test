@@ -48,6 +48,7 @@ El subtipo se reparte entre las dos partes: la Parte 1 da una pista (vector de e
 npm start            # servidor en http://localhost:8080 (127.0.0.1); añade ?debug para ver el estado del motor
 npm test             # pruebas del motor, el modelo, el banco y la web
 npm run validar      # valida data/preguntas.json
+npm run fuzz          # 3000 partidas con respondientes de todo tipo: comprueba invariantes del motor y la recarga
 npm run simular      # simula respondientes (47–69 preguntas, recorridos, calibración del Softmax)
 npm run calibrar     # respondientes realistas y barrido de parámetros (ver «Módulos de 20 y corte temprano»)
 npm run modulos      # importa los 16 módulos de 20 desde docs/fuentes-gemini/modulos-20/

@@ -18,6 +18,7 @@
     "generales": "node tools/importar-generales.mjs",
     "modulos": "node tools/importar-modulos.mjs",
     "calibrar": "node tools/calibrar.mjs",
+    "fuzz": "node tools/fuzz.mjs",
     "personajes": "node tools/recortar-personajes.mjs",
     "descripciones": "node tools/importar-descripciones.mjs"
   }
