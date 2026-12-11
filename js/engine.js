@@ -124,7 +124,8 @@ export class Motor {
     this.candidato = null;                               // índice del tipo probado en la Parte 2
     this.extraTipo = null;                               // índice del tipo probado en la Parte 3
     this.limExtra = 0;
-    this.reubicaciones = 0;                              // reubicaciones hechas tras la ventana de 8 (máximo 2)
+    this.reubicaciones = 0;
+    this.vueltaAlOriginal = false;                       // la 2.ª reubicación devolvió a la persona a su primer módulo
     this.ruta = null;                                    // 'confirmado' | 'vuelta' | 'duda' | 'rol'
     this.origenRol = null;                               // tipo cuya P16 redirigió (ruta 'rol')
     this.parRol = null;                                  // par de Negocios al que se redirigió
@@ -382,7 +383,7 @@ export class Motor {
    * la persona se parece más a otro sociotipo. Se pasa al módulo del mejor candidato (aún no visitado) si supera al tipo probado por
    * `margen[0]` (primera reubicación) o `margen[1]` (segunda) y además saca `consistencia` puntos al segundo mejor: si dos rivales
    * empatan, no hay reubicación. Máximo 2 reubicaciones (3 módulos); el tercero se completa sin más cortes.
-   * En el segundo módulo, si el tipo original ya supera al par por el margen, solo se marca el rebote (no hay más reubicaciones).
+   * En el segundo módulo el tipo original también puede ser destino (margen[0]): vuelve con sus preguntas sin hacer, sin repetir ninguna.
    * Devuelve true si cambió de módulo (el cierre ya está resuelto).
    */
   _corteTemprano(fase, q) {
@@ -391,19 +392,22 @@ export class Motor {
     const margenes = [].concat(ct.margen);
     const n = this.reubicaciones ?? 0;
     const redirigido = fase === 'extra' && this.ruta === 'rol';
-    if (redirigido && n === 1 && this.puntajes[this.origenRol] - this.puntajes[this.parRol] >= margenes[0]) { this.rebote = true; return false; }
     if (fase !== 'especial' && !(redirigido && n === 1)) return false;
     const ref = fase === 'especial' ? this.candidato : this.extraTipo;
-    const visitados = new Set([this.candidato, this.extraTipo, ref]);
+    const visitados = new Set([ref]); // en el segundo módulo el original SÍ puede ser destino: se le devuelven sus preguntas sin hacer
     const otros = this.modelo.tipos.map((_, k) => k).filter((k) => !visitados.has(k)).sort((x, y) => this.puntajes[y] - this.puntajes[x]);
     const [mejor, segundo] = otros;
-    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < (margenes[n] ?? margenes.at(-1))) return false;
+    const vuelta = fase === 'extra' && mejor === this.candidato;
+    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < (vuelta ? margenes[0] : (margenes[n] ?? margenes.at(-1)))) return false;
     if (segundo !== undefined && this.puntajes[mejor] - this.puntajes[segundo] < (ct.consistencia ?? 0)) return false;
     this.reubicaciones = n + 1;
     if (fase === 'especial') { this._cerrarPorRol(this.modelo.tipos[mejor].codigo); return true; }
     this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.extraTipo].codigo, rol: true });
-    this.extraTipo = mejor; // tercer módulo: se completa sin más cortes
-    this.limExtra = this.cuenta.extra + Math.max(0, Math.min(this.cfg.partes.extra, this.maximo - this.n));
+    this.extraTipo = mejor; // tercer módulo (o vuelta al original): se completa sin más cortes
+    this.vueltaAlOriginal = vuelta;
+    const hechas = new Set(this.historial.map((h) => h.id));
+    const pendientes = vuelta ? this.banco.filter((x) => x.parte === 'especial' && x.paraTipo === this.modelo.tipos[mejor].codigo && !hechas.has(x.id)).length : this.cfg.partes.extra;
+    this.limExtra = this.cuenta.extra + Math.max(0, Math.min(pendientes, this.maximo - this.n));
     this.totalRuta = this.n + (this.limExtra - this.cuenta.extra);
     if (this.limExtra <= this.cuenta.extra) this._cerrar('maximo');
     return true;
@@ -573,6 +577,7 @@ export class Motor {
         rol: this.ruta === 'rol' ? { de: this.modelo.tipos[this.origenRol].codigo, a: this.modelo.tipos[this.parRol].codigo } : null,
         rebote: this.reboteInfo,
         reubicaciones: this.reubicaciones,
+        vuelta: this.vueltaAlOriginal,
         desempates: Object.keys(this.desempates),
       },
       espejo: this.espejo, contradicciones: this.contradicciones[rk[0]],

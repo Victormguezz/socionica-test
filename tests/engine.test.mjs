@@ -700,13 +700,13 @@ test('Reubicación: sin ventaja suficiente, con dos rivales empatados o antes de
   assert.equal(m.fase, 'especial');
   assert.equal(m.reubicaciones, 0);
 });
-test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa sin más cortes y nunca se vuelve a un módulo visitado', () => {
+test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa sin más cortes', () => {
   const m = enModulo('ILE');
   responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
   m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
   assert.equal(cod(m, m.extraTipo), 'SLE');
   responderN(m, 'SLE', 7);
-  fijar(m, { ILE: 20, SLE: 3, ESE: 5 }); // ESE solo +2.0 sobre SLE: no alcanza el margen de la segunda reubicación; ILE visitado no cuenta
+  fijar(m, { ILE: 0, SLE: 3, ESE: 5 }); // ESE solo +2.0 sobre SLE: no alcanza el margen de la segunda reubicación
   m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
   assert.equal(cod(m, m.extraTipo), 'SLE');
   assert.equal(m.reubicaciones, 1);
@@ -724,7 +724,7 @@ test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa si
   assert.equal(k.reubicaciones, 2);
   assert.ok(k.n <= config.partes.general + 8 + 8 + config.partes.especial, `n=${k.n}`);
 });
-test('Reubicación: anti-bucle. En el segundo módulo, si el original ya supera al par por el margen solo se marca el rebote', () => {
+test('Reubicación: vuelta al original. Si el segundo módulo apunta al primero, se le devuelven sus preguntas sin hacer (P09…), sin repetir ninguna', () => {
   const m = enModulo('ILE');
   responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
   m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
@@ -732,12 +732,17 @@ test('Reubicación: anti-bucle. En el segundo módulo, si el original ya supera 
   responderN(m, 'SLE', 7);
   fijar(m, { SLE: 3, ILE: 12, ESE: 8 });
   m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
-  assert.equal(m.rebote, true);
-  assert.equal(m.reubicaciones, 1);
-  assert.equal(cod(m, m.extraTipo), 'SLE'); // no hay tercer módulo
-  let q; while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice.SLE));
+  assert.equal(m.reubicaciones, 2);
+  assert.equal(m.vueltaAlOriginal, true);
+  assert.equal(cod(m, m.extraTipo), 'ILE');
+  const q = m.siguiente(); assert.equal(q.id, 'E-ILE-09', 'continúa donde lo dejó, no empieza de nuevo');
+  const vistos = new Set(m.historial.map((h) => h.id));
+  let x; let n = 0; const ids = [];
+  while ((x = m.siguiente())) { ids.push(x.id); assert.ok(!vistos.has(x.id), `repetida ${x.id}`); vistos.add(x.id); m.responder(respuestaComo(x, modelo.indice.ILE)); n++; }
+  assert.equal(n, 14, 'P09–P22');
   assert.equal(m.finalizado, true);
-  assert.ok(m.resultado().trayectoria.rebote, 'se anota el desempate por dicotomías');
+  assert.equal(m.n, config.partes.general + 8 + 8 + 14);
+  assert.equal(m.resultado().trayectoria.vuelta, true);
 });
 test('Corte temprano: ninguna combinación pasa del tope (69) ni deja la fase «extra» sin preguntas', () => {
   for (const real of ['ILE', 'SEI', 'ESE', 'LII']) {
