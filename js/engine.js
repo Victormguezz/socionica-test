@@ -1,12 +1,13 @@
 // Motor adaptativo del test en dos partes. Sin DOM; determinista dadas la semilla y las respuestas
 // (por eso «deshacer» y «reanudar» se hacen reproduciendo el historial).
 //
-//   Parte 1 «general»   (25): orden fijo; deja probabilidades por sociotipo.
-//   Parte 2 «especial»  (20): la división del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
-//                             Tras la 4.ª y la 8.ª pregunta del módulo (corteTemprano.ventanas) puede reubicarse hasta 2 veces.
-//   Parte 3 «extra»     (20): solo si tras la Parte 2 el resultado cambió, hay duda o hubo corte temprano: otra división. Máximo 65.
-//   «desempate»         (+1, hasta 2): pregunta global por cuarteto (E/I y N/S) que se lanza como máximo una vez por sesión cuando
-//                             el cuarteto del líder queda empatado (fin de Parte 1, fin de Parte 2 o al redirigir por corte temprano). Tope total 67.
+//   Parte 1 «general»   (23): orden fijo; deja probabilidades por sociotipo.
+//   Parte 2 «especial»  (22): el módulo del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
+//                             Tras la 4.ª y la 8.ª pregunta de cada visita puede cortarse y pasar al módulo de otro tipo (hasta 16
+//                             preguntas de módulos abandonados en total); el módulo en que se termina se completa.
+//   Parte 3 «extra»     (hasta 22): si el módulo completo no confirma (el resultado da la vuelta o hay duda), se pasa al del otro tipo
+//                             más probable; ahí se permite un único corte más (4.ª u 8.ª pregunta). Tope total 91.
+//   «desempate»         (+1, hasta 2): pregunta global por cuarteto (E/I y N/S), inactiva mientras no haya preguntas `parte: "desempate"`.
 import { IME, PARES_DIC, construirModelo } from './model.js';
 
 export const PARTES_BANCO = ['general', 'especial', 'desempate']; // valores del campo `parte` de las preguntas
@@ -121,16 +122,19 @@ export class Motor {
     this.historial = [];                                 // {id, valor, fase}
     this.cuenta = Object.fromEntries([...FASES, 'desempate'].map((f) => [f, 0]));
     this.fase = 'general';
-    this.candidato = null;                               // índice del tipo probado en la Parte 2
+    this.candidato = null;                               // índice del primer tipo probado (el que salió de la Parte 1)
     this.extraTipo = null;                               // índice del tipo probado en la Parte 3
+    this.moduloActual = null;                            // índice del módulo que se está contestando (Parte 2 o 3)
+    this.visitados = [];                                 // módulos visitados, en orden y sin repetir
+    this.kVisita = 0;                                    // preguntas contestadas en la visita actual del módulo
+    this.sondeoGastado = 0;                              // preguntas de módulos abandonados en la Parte 2 (presupuesto de sondeo)
+    this.reubExtra = 0;                                  // cortes ya hechos en la Parte 3
+    this.limEspecial = 0;
     this.limExtra = 0;
     this.reubicaciones = 0;
-    this.vueltaAlOriginal = false;                       // la 2.ª reubicación devolvió a la persona a su primer módulo
-    this.ruta = null;                                    // 'confirmado' | 'vuelta' | 'duda' | 'rol'
-    this.origenRol = null;                               // tipo cuya P16 redirigió (ruta 'rol')
-    this.parRol = null;                                  // par de Negocios al que se redirigió
-    this.rebote = false;                                 // en la Parte 3 de una redirección se volvió a marcar «de vuelta al original»
-    this.reboteInfo = null;
+    this.trayecto = [];                                  // cortes: {de, a, k, n, top}
+    this.vueltaAlOriginal = false;                       // algún corte devolvió a la persona a un módulo ya visitado
+    this.ruta = null;                                    // 'confirmado' | 'vuelta' | 'duda'
     this.desempates = {};                                // cuarteto → true cuando su pregunta global ya se hizo
     this.pendiente = null;                               // {q, despues}: pregunta de desempate por servir antes de continuar
     this.totalRuta = null;                               // total anunciado una vez fijada la Parte 3
@@ -153,13 +157,13 @@ export class Motor {
     return p.general + p.especial + Object.keys(this.desempates).length + (this.pendiente ? 1 : 0);
   }
   /** Índice del tipo cuya división se está haciendo (Parte 2 o 3). */
-  get tipoProbado() { return this.fase === 'especial' ? this.candidato : this.fase === 'extra' ? this.extraTipo : null; }
+  get tipoProbado() { return this.fase === 'especial' || this.fase === 'extra' ? this.moduloActual : null; }
   ranking() {
     return this.puntajes.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[1]);
   }
   probabilidades() { return softmax(this.puntajes, this.cfg.temperatura); }
   _limite(fase) {
-    return fase === 'general' ? this.cfg.partes.general : fase === 'especial' ? this.cfg.partes.especial : this.limExtra;
+    return fase === 'general' ? this.cfg.partes.general : fase === 'especial' ? this.limEspecial : this.limExtra;
   }
   _top3() {
     const p = this.probabilidades();
@@ -306,10 +310,8 @@ export class Motor {
       this._continuar(despues);
       return;
     }
-    if (fase === 'especial' && e.redirige) { this._cerrarPorRol(e.redirige); return; } // candado P16 (módulos antiguos de 16)
-    // Anti-bucle: en la Parte 3 de una redirección, volver a marcar «de regreso al original» no redirige (no hay Parte 4)
-    if (fase === 'extra' && this.ruta === 'rol' && e.redirige === this.modelo.tipos[this.origenRol].codigo) this.rebote = true;
-    if (this._corteTemprano(fase, q)) return; // módulos de 20: corte temprano hacia el par de Negocios
+    if (fase === 'especial' || fase === 'extra') this.kVisita++;
+    if (this._corteTemprano(fase)) return; // corte temprano: se pasa al módulo de otro tipo
     this._transicion();
   }
 
@@ -346,7 +348,6 @@ export class Motor {
   _continuar(despues) {
     if (despues === 'general') this._finGeneral();
     else if (despues === 'especial') this._finEspecial();
-    else this._finRol();
   }
   /** Fin de la Parte 1: el líder pasa a ser el tipo cuya división se hará (tras desempatar su cuarteto si hace falta). */
   _cerrarGeneral() {
@@ -357,7 +358,7 @@ export class Motor {
   _finGeneral() {
     this.hitos.push({ parte: 1, n: this.n, top: this._top3() });
     this.candidato = this.ranking()[0];
-    this.fase = 'especial';
+    this._abrirEspecial(this.candidato);
   }
   /** Fin de la Parte 2: el algoritmo decide si se queda en 45, si el resultado da la vuelta o si hay duda. */
   _cerrarEspecial() {
@@ -366,10 +367,11 @@ export class Motor {
     return this._finEspecial();
   }
   _finEspecial() {
-    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.candidato].codigo });
+    const actual = this.moduloActual;
+    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[actual].codigo });
     const rk = this.ranking();
-    if (this._liderClaro(this.candidato)) { this.ruta = 'confirmado'; return this._cerrar('confirmado'); }
-    this.ruta = rk[0] !== this.candidato ? 'vuelta' : 'duda';
+    if (this._liderClaro(actual)) { this.ruta = 'confirmado'; return this._cerrar('confirmado'); }
+    this.ruta = rk[0] !== actual ? 'vuelta' : 'duda';
     return this._abrirExtra(this.ruta === 'vuelta' ? rk[0] : rk[1]); // el nuevo líder, o el otro tipo más probable
   }
   /** Par de Negocios del tipo `i` en el Modelo A: misma Creativa y misma PoLR, con Base y Rol intercambiadas. */
@@ -378,83 +380,79 @@ export class Motor {
     return this.modelo.tipos.findIndex((u, k) => k !== i && u.creativa === t.creativa && u.posiciones[3] === t.posiciones[3]
       && u.base === t.posiciones[2] && u.posiciones[2] === t.base);
   }
+  /** Preguntas que le quedan por contestar a la persona en el módulo del tipo `i` (largo de la parte menos las ya contestadas). */
+  _restantes(i, fase) {
+    const cod = this.modelo.tipos[i].codigo;
+    const largo = fase === 'extra' ? this.cfg.partes.extra : this.cfg.partes.especial;
+    return largo - this.historial.filter((h) => this.porId.get(h.id).paraTipo === cod).length;
+  }
+  _visitar(i) {
+    this.moduloActual = i;
+    this.kVisita = 0;
+    if (!this.visitados.includes(i)) this.visitados.push(i);
+  }
+  /** Parte 2: se empieza (o se retoma) el módulo del tipo `i`. */
+  _abrirEspecial(i) {
+    this._visitar(i);
+    this.limEspecial = this.cuenta.especial + Math.max(0, Math.min(this._restantes(i, 'especial'), this.maximo - this.n));
+    this.fase = 'especial';
+  }
   /**
-   * Reubicación (módulos de 22): al terminar la ventana (`corteTemprano.ventana`, las 8 primeras preguntas del módulo) se decide si
-   * la persona se parece más a otro sociotipo. Se pasa al módulo del mejor candidato (aún no visitado) si supera al tipo probado por
-   * `margen[0]` (primera reubicación) o `margen[1]` (segunda) y además saca `consistencia` puntos al segundo mejor: si dos rivales
-   * empatan, no hay reubicación. Máximo 2 reubicaciones (3 módulos); el tercero se completa sin más cortes.
-   * En el segundo módulo el tipo original también puede ser destino (margen[0]): vuelve con sus preguntas sin hacer, sin repetir ninguna.
-   * Devuelve true si cambió de módulo (el cierre ya está resuelto).
+   * Corte temprano. Tras la 4.ª y la 8.ª pregunta de cada visita a un módulo (`corteTemprano.ventanas`) se decide si la persona se
+   * parece más a otro sociotipo: se pasa a su módulo (también a uno ya visitado, retomándolo sin repetir preguntas) si supera al tipo
+   * probado por `margen` (la 1.ª vez; `margen[1]` en las siguientes; `margen[0]` al volver a un módulo visitado; +`extraTemprana`
+   * en la revisión anterior a la última) y además saca `consistencia` puntos al segundo mejor. En la Parte 2 las preguntas de los
+   * módulos abandonados suman como máximo `presupuesto` (16); en la Parte 3 se permite un único corte. Agotado el límite, el módulo
+   * en curso se completa. Devuelve true si cambió de módulo (el cierre ya está resuelto).
    */
-  _corteTemprano(fase, q) {
+  _corteTemprano(fase) {
     const ct = this.cfg.corteTemprano;
-    const ventanas = ct ? [].concat(ct.ventanas ?? ct.ventana) : [];
-    if (!ct || !ventanas.includes(q.orden)) return false;
+    const k = this.kVisita;
+    if (!ct || (fase !== 'especial' && fase !== 'extra')) return false;
+    const ventanas = [].concat(ct.ventanas ?? ct.ventana);
+    if (!ventanas.includes(k)) return false;
+    if (fase === 'especial' ? this.sondeoGastado + k > (ct.presupuesto ?? 16) : this.reubExtra >= (ct.extra?.reubicaciones ?? 1)) return false;
     const margenes = [].concat(ct.margen);
-    const n = this.reubicaciones ?? 0;
-    const redirigido = fase === 'extra' && this.ruta === 'rol';
-    if (fase !== 'especial' && !(redirigido && n === 1)) return false;
-    const ref = fase === 'especial' ? this.candidato : this.extraTipo;
-    const visitados = new Set([ref]); // en el segundo módulo el original SÍ puede ser destino: se le devuelven sus preguntas sin hacer
-    const otros = this.modelo.tipos.map((_, k) => k).filter((k) => !visitados.has(k)).sort((x, y) => this.puntajes[y] - this.puntajes[x]);
+    const ref = this.moduloActual;
+    const otros = this.modelo.tipos.map((_, x) => x).filter((x) => x !== ref && this._restantes(x, fase) > 0).sort((a, b) => this.puntajes[b] - this.puntajes[a]);
     const [mejor, segundo] = otros;
-    const vuelta = fase === 'extra' && mejor === this.candidato;
-    const temprana = q.orden < Math.max(...ventanas); // revisiones anteriores a la última ventana: exigen un poco más de ventaja
-    const margen = (vuelta ? margenes[0] : (margenes[n] ?? margenes.at(-1))) + (temprana ? (ct.extraTemprana ?? 0) : 0);
-    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < margen) return false;
+    if (mejor === undefined) return false;
+    const vuelta = this.visitados.includes(mejor);
+    const temprana = k < Math.max(...ventanas); // la revisión anterior a la última exige un poco más de ventaja
+    const margen = (vuelta ? margenes[0] : (margenes[Math.min(this.reubicaciones, margenes.length - 1)])) + (temprana ? (ct.extraTemprana ?? 0) : 0);
+    if (this.puntajes[mejor] - this.puntajes[ref] < margen) return false;
     if (segundo !== undefined && this.puntajes[mejor] - this.puntajes[segundo] < (ct.consistencia ?? 0)) return false;
-    this.reubicaciones = n + 1;
-    if (fase === 'especial') { this._cerrarPorRol(this.modelo.tipos[mejor].codigo); return true; }
-    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.extraTipo].codigo, rol: true });
-    this.extraTipo = mejor; // tercer módulo (o vuelta al original): se completa sin más cortes
-    this.vueltaAlOriginal = vuelta;
-    const hechas = new Set(this.historial.map((h) => h.id));
-    const pendientes = vuelta ? this.banco.filter((x) => x.parte === 'especial' && x.paraTipo === this.modelo.tipos[mejor].codigo && !hechas.has(x.id)).length : this.cfg.partes.extra;
-    this.limExtra = this.cuenta.extra + Math.max(0, Math.min(pendientes, this.maximo - this.n));
-    this.totalRuta = this.n + (this.limExtra - this.cuenta.extra);
-    if (this.limExtra <= this.cuenta.extra) this._cerrar('maximo');
+    this.reubicaciones++;
+    if (vuelta) this.vueltaAlOriginal = true;
+    this.trayecto.push({ parte: fase === 'especial' ? 2 : 3, de: this.modelo.tipos[ref].codigo, a: this.modelo.tipos[mejor].codigo, k, n: this.n, vuelta, top: this._top3() });
+    this.hitos.push({ parte: fase === 'especial' ? 2 : 3, n: this.n, top: this._top3(), probado: this.modelo.tipos[ref].codigo, rol: true });
+    if (fase === 'especial') {
+      this.sondeoGastado += k;
+      this._abrirEspecial(mejor);
+      this.totalRuta = this.n + (this.limEspecial - this.cuenta.especial);
+      if (this.limEspecial <= this.cuenta.especial) this._cerrar('maximo');
+    } else {
+      this.reubExtra++;
+      this.extraTipo = mejor;
+      this._visitar(mejor);
+      this.limExtra = this.cuenta.extra + Math.max(0, Math.min(this._restantes(mejor, 'extra'), this.maximo - this.n));
+      this.totalRuta = this.n + (this.limExtra - this.cuenta.extra);
+      if (this.limExtra <= this.cuenta.extra) this._cerrar('maximo');
+    }
     return true;
   }
-  /** P16, opción B: se corta la división y se pasa a la Parte 3 del par de Negocios con todos los puntos acumulados. */
-  _cerrarPorRol(codigoPar) {
-    this.ruta = 'rol';
-    this.reubicaciones = this.reubicaciones || 1;
-    this.origenRol = this.candidato;
-    this.parRol = this.modelo.indice[codigoPar];
-    const q = this._desempateDe(this.candidato); // empate Negocios ↔ cuasi-idéntico del módulo que se abandona
-    if (q) { this.pendiente = { q, despues: 'rol' }; return; }
-    this._finRol();
-  }
-  _finRol() {
-    this.hitos.push({ parte: 2, n: this.n, top: this._top3(), probado: this.modelo.tipos[this.origenRol].codigo, rol: true });
-    this._abrirExtra(this.parRol);
-  }
+  /** Parte 3: se abre el módulo del tipo `tipo` con todos los puntos acumulados (solo sus preguntas pendientes). */
   _abrirExtra(tipo) {
     this.extraTipo = tipo;
-    this.limExtra = Math.max(0, Math.min(this.cfg.partes.extra, this.maximo - this.n));
+    this._visitar(tipo);
+    this.limExtra = Math.max(0, Math.min(this._restantes(tipo, 'extra'), this.maximo - this.n));
     if (!this.limExtra) return this._cerrar('maximo');
     this.totalRuta = this.n + this.limExtra;
     this.fase = 'extra';
     return undefined;
   }
-  /** Rebote de la P16: se desempata el par por las dicotomías no compartidas con la evidencia ya acumulada (Parte 1). */
-  _desempateRebote() {
-    const cfg = this.cfg.rebote ?? { umbral: 1, bono: 3 };
-    const a = this.modelo.tipos[this.origenRol];
-    const b = this.modelo.tipos[this.parRol];
-    let ev = 0; // >0 favorece al tipo original
-    for (const r of Object.keys(a.rasgos)) {
-      if (a.rasgos[r] !== b.rasgos[r]) ev += (this.rasgoPuntaje[`${r}:${a.rasgos[r]}`] ?? 0) - (this.rasgoPuntaje[`${r}:${b.rasgos[r]}`] ?? 0);
-    }
-    PARES_DIC.forEach((par, k) => { if (a.dic[k] !== b.dic[k]) ev += (a.dic[k] === par[0] ? 1 : -1) * this.dicPuntaje[par]; });
-    this.reboteInfo = { evidencia: ev, favorece: null, aplicado: false };
-    if (Math.abs(ev) < cfg.umbral) return;
-    const ganador = ev > 0 ? this.origenRol : this.parRol;
-    this.puntajes[ganador] += cfg.bono;
-    this.reboteInfo = { evidencia: ev, favorece: this.modelo.tipos[ganador].codigo, aplicado: true };
-  }
   _cerrar(motivo) {
-    if (!this.finalizado) { if (this.rebote) this._desempateRebote(); this._resolverEspejo(); this._terminar(motivo); }
+    if (!this.finalizado) { this._resolverEspejo(); this._terminar(motivo); }
   }
   _terminar(motivo) { this.finalizado = true; this.motivoFin = motivo; this.actual = null; }
 
@@ -563,7 +561,7 @@ export class Motor {
     const margen = p[rk[0]] - p[rk[1]];
     let confianza = p[rk[0]] >= 0.65 && margen >= 0.3 ? 'alta' : p[rk[0]] >= 0.45 && margen >= 0.15 ? 'media' : 'baja';
     if (this.contradicciones[rk[0]] > this.cfg.maxContradicciones) confianza = 'baja';
-    const probados = [...new Set([this.candidato, this.parRol, this.extraTipo].filter((x) => x !== null && x !== undefined))].map((x) => this.modelo.tipos[x].codigo);
+    const probados = this.visitados.map((x) => this.modelo.tipos[x].codigo);
     const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
       ganador: { ...g, codigoSubtipo: ganadora.codigo, rol: ganadora.rol, funcion: ganadora.funcion, protagonista: this.modelo.tipos[this.modelo.indice[g.codigo]].protagonista ?? null },
@@ -577,8 +575,7 @@ export class Motor {
         primero: this.hitos[0]?.top[0]?.codigo ?? null,
         seMantuvo: this.candidato !== null ? g.codigo === this.modelo.tipos[this.candidato].codigo : null,
         extra: this.extraTipo !== null,
-        rol: this.ruta === 'rol' ? { de: this.modelo.tipos[this.origenRol].codigo, a: this.modelo.tipos[this.parRol].codigo } : null,
-        rebote: this.reboteInfo,
+        trayecto: this.trayecto,
         reubicaciones: this.reubicaciones,
         vuelta: this.vueltaAlOriginal,
         desempates: Object.keys(this.desempates),

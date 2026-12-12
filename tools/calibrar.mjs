@@ -68,7 +68,7 @@ function correr(config, real, p, sem) {
     if (q.tipo === 'likert') m.responder(3); else m.responder(elegir(q, i, p, confunde, sub, real));
   }
   const modelo = m.modelo;
-  const info = { i, foto: foto ?? [...m.puntajes], cuarteto: modelo.tipos.map((t) => t.dic.slice(0, 2).join('')), desemp: Object.keys(m.desempates).length > 0, n: m.n, ruta: m.ruta, parte3: m.extraTipo !== null };
+  const info = { i, foto: foto ?? [...m.puntajes], cuarteto: modelo.tipos.map((t) => t.dic.slice(0, 2).join('')), desemp: Object.keys(m.desempates).length > 0, n: m.n, ruta: m.ruta, reubicaciones: m.reubicaciones, parte3: m.extraTipo !== null };
   if (parte !== '1') {
     const r = m.resultado();
     info.ganador = modelo.indice[r.ganador.codigo];
@@ -96,7 +96,7 @@ function medir(config, perfil, nPorTipo) {
     res.largo = runs.reduce((a, r) => a + r.n, 0) / runs.length;
     res.maxLargo = Math.max(...runs.map((r) => r.n));
     res.parte3 = runs.filter((r) => r.parte3).length / runs.length;
-    res.rol = runs.filter((r) => r.ruta === 'rol').length / runs.length;
+    res.rol = runs.filter((r) => r.reubicaciones > 0).length / runs.length;
     res.vuelta = runs.filter((r) => r.ruta === 'vuelta').length / runs.length;
     res.duda = runs.filter((r) => r.ruta === 'duda').length / runs.length;
   }

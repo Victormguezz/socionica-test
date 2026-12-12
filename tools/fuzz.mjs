@@ -6,7 +6,7 @@ const leer = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')
 const tipos = leer('../data/tipos.json'); const config = leer('../data/config.json'); const preguntas = leer('../data/preguntas.json').preguntas;
 const iN = process.argv.indexOf('--n'); const N = iN > 0 ? +process.argv[iN + 1] : 3000;
 let semilla = 12345; const rnd = () => ((semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0) / 4294967296);
-const fallos = []; const estad = { n: [], rutas: {}, reub: [0, 0, 0], rebote: 0, tope: 0 };
+const fallos = []; const estad = { n: [], rutas: {}, reub: [0, 0, 0, 0, 0, 0], rebote: 0, tope: 0 };
 const fallo = (m, ctx) => { if (fallos.length < 25) fallos.push(`${m} ${ctx}`); };
 
 function jugar(i) {
@@ -54,10 +54,10 @@ function jugar(i) {
   else if (!m2.finalizado || m2.n !== m.n || m2.resultado().ganador.codigo !== r.ganador.codigo || m2.ruta !== m.ruta || m2.reubicaciones !== m.reubicaciones) fallo('cargar no reproduce', ctx);
   // recarga a mitad de partida
   if (guardado) { const m3 = new Motor({ tipos, preguntas, config, semilla: 1 }); if (!m3.cargar(guardado)) fallo('cargar parcial falla', ctx); else if (m3.n !== corte) fallo('cargar parcial n', ctx); }
-  estad.n.push(n); estad.rutas[m.ruta] = (estad.rutas[m.ruta] ?? 0) + 1; estad.reub[m.reubicaciones]++; if (m.rebote) estad.rebote++; if (n >= config.maximoTotal) estad.tope++;
+  estad.n.push(n); estad.rutas[m.ruta] = (estad.rutas[m.ruta] ?? 0) + 1; estad.reub[m.reubicaciones]++; if (m.sondeoGastado > 16 || m.reubExtra > 1) fallo('presupuesto de sondeo excedido', ctx); if (n >= config.maximoTotal) estad.tope++;
 }
 for (let i = 0; i < N; i++) jugar(i);
 const media = estad.n.reduce((a, b) => a + b, 0) / estad.n.length;
-console.log(`Partidas: ${N} | preguntas media ${media.toFixed(1)} mín ${Math.min(...estad.n)} máx ${Math.max(...estad.n)} | rutas ${JSON.stringify(estad.rutas)} | reubicaciones [0,1,2] = ${JSON.stringify(estad.reub)} | rebotes ${estad.rebote} | en el tope ${estad.tope}`);
+console.log(`Partidas: ${N} | preguntas media ${media.toFixed(1)} mín ${Math.min(...estad.n)} máx ${Math.max(...estad.n)} | rutas ${JSON.stringify(estad.rutas)} | reubicaciones [0..5] = ${JSON.stringify(estad.reub)} | en el tope ${estad.tope}`);
 if (fallos.length) { console.log(`\n${fallos.length}${fallos.length >= 25 ? '+' : ''} FALLO(S):`); fallos.forEach((f) => console.log(' ✗', f)); process.exit(1); }
 console.log('Sin fallos de invariantes.');

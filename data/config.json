@@ -1,7 +1,7 @@
 {
   "partes": { "general": 23, "especial": 22, "extra": 22 },
-  "maximoTotal": 67,
-  "corteTemprano": { "ventana": 8, "ventanas": [4, 8], "extraTemprana": 0.5, "margen": [2.0, 2.5], "consistencia": 1.0 },
+  "maximoTotal": 91,
+  "corteTemprano": { "ventanas": [4, 8], "extraTemprana": 0.5, "presupuesto": 16, "extra": { "reubicaciones": 1 }, "margen": [2.0, 2.5], "consistencia": 1.0 },
   "rebote": { "umbral": 1.0, "bono": 3.0 },
   "pesoEspecial": 1.0,
   "amplificacionContradiccionEspecial": 1.0,
