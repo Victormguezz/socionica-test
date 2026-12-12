@@ -369,7 +369,7 @@ test('Banco vacío o sin divisiones: no se cuelga', () => {
 // ================================================================ banco real de la Parte 1 (20 generales de Gemini Notebook)
 import { readFileSync } from 'node:fs';
 const banco = JSON.parse(readFileSync(new URL('../data/preguntas.json', import.meta.url), 'utf8')).preguntas;
-const generales = banco.filter((q) => q.parte === 'general' && !q.relleno);
+const generales = banco.filter((q) => q.parte === 'general' && !q.relleno && q.tema !== 'mbti'); // las 23 de dicotomías; la 24.ª (MBTI) se prueba en tests/mbti.test.mjs
 const S = (a) => [...a].sort().join(' ');
 const con = (f) => S(modelo.tipos.filter(f).map((t) => t.codigo));
 
@@ -399,10 +399,11 @@ test('Listas del director (Parte 1): 3D+/2D/PoLR/Sugestiva de Ti, Te, Fi, Se y N
   const sug = { Fe: 'LII LSI', Si: 'ILE IEE', Ni: 'SEE SLE' };
   for (const [el, l] of Object.entries(sug)) assert.equal(con((t) => t.posDeIme[el] === 5), S(l.split(' ')), `${el} Sugestiva`);
 });
-test('Las 23 generales reales: orden 1–23 sin huecos, 3–5 opciones, secciones 5/5/6/2/5 y sin restos de anotaciones ni jerga', () => {
-  assert.equal(generales.length, config.partes.general);
+test('Las 23 generales reales (más la 24.ª, la pista MBTI): orden 1–24 sin huecos, 3–5 opciones, secciones 5/5/6/2/5 y sin restos de anotaciones ni jerga', () => {
+  assert.equal(generales.length + 1, config.partes.general); // 23 + la pregunta MBTI
   assert.equal(generales.length, 23);
   assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 23 }, (_, i) => i + 1));
+  assert.equal(banco.find((q) => q.tema === 'mbti').orden, 24);
   assert.deepEqual(generales.map((q) => q.seccion), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
   generales.forEach((q) => {
     assert.equal(q.tipo, 'choice');
@@ -469,7 +470,7 @@ test('Orden fijo: la Parte 1 sirve P1…P20 en secuencia y no repite', () => {
   const vistas = [];
   let q;
   while ((q = m.siguiente()) && q.fase === 'general') { vistas.push(q.id); m.responder(0); }
-  assert.deepEqual(vistas, generales.map((x) => x.id));
+  assert.deepEqual(vistas, [...generales.map((x) => x.id), 'G26']); // la pista MBTI va la última
 });
 test('Banco real: el motor recorre entre 45 y 67 preguntas sin errores', () => {
   const m = nuevoMotor({ preguntas: banco });

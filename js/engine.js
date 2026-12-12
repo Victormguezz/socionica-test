@@ -55,6 +55,7 @@ export function compilarEfectos(ef, modelo, cfg) {
     r.claves.push(`rasgo:${k}`);
   }
   r.nivelEf = (ef.nivel || []).map((e) => ({ peso: 1, ...e }));
+  r.mbti = ef.mbti ?? null;                 // bono condicional por MBTI declarado (se evalúa al responder)
   r.lean = ef.subtipo?.lean ?? 0;           // sesgo de subtipo del tipo probado (>0 Creativa, <0 Base)
   r.leanTipos = ef.subtipo?.porTipo ?? {};  // sesgo de subtipo de otros tipos nombrados: {codigo: lean}
 
@@ -286,6 +287,7 @@ export class Motor {
       this.puntajes[i] += delta;
       if (activa) this.contradicciones[i] += e.sev[i];
     });
+    if (e.mbti) this._aplicarMbti(e.mbti);
     for (const [k, w] of Object.entries(e.ime)) this.ime[k] += w * s;
     if (Object.keys(e.ime).length) this.evidenciaIme++;
     for (const d of e.dicEf) this.dicPuntaje[d.par] += d.signo * d.w * s;
@@ -313,6 +315,56 @@ export class Motor {
     if (fase === 'especial' || fase === 'extra') this.kVisita++;
     if (this._corteTemprano(fase)) return; // corte temprano: se pasa al módulo de otro tipo
     this._transicion();
+  }
+
+  // ---------- pista MBTI ----------
+  /** Evalúa una condición de la tabla MBTI con lo acumulado hasta ahora: true (coincide), false (contradice) o null (sin evidencia). */
+  _condMbti(c) {
+    const m = this.cfg.mbti?.margen ?? 0.25;
+    const [k, a, b] = c.split(':');
+    const signo = (v) => (v > m ? true : v < -m ? false : null);
+    if (k === 'd') { const par = PARES_DIC.find((p) => p.includes(a)); return signo(this.dicPuntaje[par] * (par[0] === a ? 1 : -1)); }
+    if (k === 'r') {
+      const otro = this.modelo.tipos.map((t) => t.rasgos[a]).find((v) => v !== undefined && v !== b);
+      return signo((this.rasgoPuntaje[`${a}:${b}`] ?? 0) - (this.rasgoPuntaje[`${a}:${otro}`] ?? 0));
+    }
+    const h = this.historial.find((x) => x.id === a); // k === 'g': respuesta literal (A, B o C) a una pregunta de dimensionalidad
+    if (!h) return null;
+    const letra = 'ABCD'[h.valor];
+    return letra === 'D' ? null : letra === b;
+  }
+  /**
+   * Bono condicional de la pregunta «¿qué MBTI eres?». Un sociotipo principal o secundario de la fila solo cobra si ya estaba en el
+   * Top `top`, si G07 y la dimensionalidad no lo contradicen (bloqueantes) y si al menos `umbralBase` de sus condiciones base
+   * coinciden; sube al bono máximo si más de `umbralMax` de las condiciones de la lista extra coinciden y ninguna dimensional lo
+   * contradice. Los de la lista «resta» pierden puntos (más si contradicen G07 o G01). No afecta a ningún otro dato.
+   */
+  _aplicarMbti(mb) {
+    const c = this.cfg.mbti;
+    const top = new Set(this.ranking().slice(0, c.top));
+    const bloqueante = (s) => s === 'd:T' || s === 'd:F' || s.startsWith('g:');
+    const cuenta = (lista) => lista.map((s) => this._condMbti(s));
+    for (const [lista, niveles] of [['P', c.principal], ['S', c.secundario]]) {
+      for (const r of mb[lista]) {
+        const i = this.modelo.indice[r.t];
+        if (!top.has(i)) continue;
+        const base = cuenta(r.b);
+        if (r.b.some((s, k) => bloqueante(s) && base[k] === false)) continue;
+        if (base.filter((x) => x === true).length / r.b.length < c.umbralBase) continue;
+        const max = cuenta(r.m);
+        const frena = r.m.some((s, k) => s.startsWith('g:') && max[k] === false);
+        const pleno = r.m.length > 0 && !frena && max.filter((x) => x === true).length / r.m.length > c.umbralMax;
+        this.puntajes[i] += niveles[pleno ? 1 : 0];
+      }
+    }
+    const lleva = (par) => this._condMbti(`d:${par[0]}`); // true: la persona se inclina al primer polo del par
+    const tf = lleva('T'); const ei = lleva('E');
+    for (const cod of mb.R) {
+      const i = this.modelo.indice[cod];
+      const t = this.modelo.tipos[i];
+      const contradice = (tf === true && t.dic.includes('F')) || (tf === false && t.dic.includes('T')) || (ei === true && t.dic.includes('I')) || (ei === false && t.dic.includes('E'));
+      this.puntajes[i] += c.resta[contradice ? 1 : 0];
+    }
   }
 
   // ---------- máquina de estados ----------

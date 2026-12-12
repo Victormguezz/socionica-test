@@ -1,8 +1,8 @@
 {
-  "partes": { "general": 23, "especial": 22, "extra": 22 },
-  "maximoTotal": 91,
+  "partes": { "general": 24, "especial": 22, "extra": 22 },
+  "maximoTotal": 92,
   "corteTemprano": { "ventanas": [4, 8], "extraTemprana": 0.5, "presupuesto": 16, "extra": { "reubicaciones": 1 }, "margen": [2.0, 2.5], "consistencia": 1.0 },
-  "rebote": { "umbral": 1.0, "bono": 3.0 },
+  "mbti": { "principal": [1.0, 1.5], "secundario": [0.5, 0.75], "resta": [-0.75, -1.25], "top": 6, "umbralBase": 0.5, "umbralMax": 0.5, "margen": 0.25 },
   "pesoEspecial": 1.0,
   "amplificacionContradiccionEspecial": 1.0,
   "minimoSubtipoEspecial": 3,

@@ -122,6 +122,15 @@ function pregunta() {
     cuerpo = `<div class="likert" role="radiogroup" aria-label="Grado de acuerdo">${LIKERT.map((t, i) => `
       <label title="${t}"><input type="radio" name="r" value="${i + 1}" aria-label="${t}"><span class="pto"></span></label>`).join('')}</div>
       <div class="extremos"><span>En desacuerdo</span><span>De acuerdo</span></div>`;
+  } else if (q.tema === 'mbti') {
+    // Pista MBTI: 16 casillas en cuadrícula 4×4, una fila por color (orden fijo, sin barajar) y el escape a ancho completo debajo.
+    const escape = q.opc.findIndex((o) => o.neutra === true);
+    // Color por grupo (letras centrales): NT morado, NF verde, SJ turquesa, SP amarillo.
+    const FILAS = 'INTJ INTP ENTJ ENTP INFJ INFP ENFJ ENFP ISTJ ISFJ ESTJ ESFJ ISTP ISFP ESTP ESFP'.split(' '); // una fila por color
+    const grupo = (t) => (t[1] === 'N' ? (t[2] === 'T' ? 'nt' : 'nf') : (t[3] === 'J' ? 'sj' : 'sp'));
+    cuerpo = `<div class="opciones mbti" role="group" aria-label="Tipos MBTI">${q.opc.map((o, i) => [o, i]).filter(([, i]) => i !== escape).sort((x, y) => FILAS.indexOf(x[0].texto) - FILAS.indexOf(y[0].texto)).map(([o, i]) => `
+      <button type="button" class="opcion g-${grupo(o.texto)}" data-i="${i}"><span>${esc(o.texto)}</span></button>`).join('')}
+      <button type="button" class="opcion escape" data-i="${escape}"><span>${esc(q.opc[escape].texto)}</span></button></div>`;
   } else {
     // Las opciones se barajan por pregunta (sin sesgo de posición), salvo la «ninguna de las anteriores» (`neutra`), que va siempre al final.
     const orden = q.opc.map((_, i) => i).sort((a, b) => (q.opc[a].neutra === true) - (q.opc[b].neutra === true) || hash01(`${motor.semilla}${q.id}${a}`) - hash01(`${motor.semilla}${q.id}${b}`));
@@ -143,7 +152,7 @@ function pregunta() {
       <h2 class="${texto.length > 110 ? 'largo' : ''}">${esc(texto)}</h2>
       ${cuerpo}
     </article>
-    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto.<span class="atajo"> Atajo: teclas 1 a 5.</span>' : `Elige la opción con la que más te identificas.<span class="atajo"> Atajo: teclas 1 a ${q.opc.length}.</span>`}</p>`, 'pregunta-pant');
+    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto.<span class="atajo"> Atajo: teclas 1 a 5.</span>' : q.tema === 'mbti' ? 'Es una pista opcional: si no conoces tu tipo, elige la última opción.' : `Elige la opción con la que más te identificas.<span class="atajo"> Atajo: teclas 1 a ${q.opc.length}.</span>`}</p>`, 'pregunta-pant');
 
   const elegir = (valor, el) => {
     if (bloqueado) return;
@@ -160,7 +169,7 @@ function pregunta() {
 document.addEventListener('keydown', (e) => {
   if (!$app.querySelector('.pregunta') || bloqueado || e.ctrlKey || e.metaKey || e.altKey) return;
   const n = parseInt(e.key, 10);
-  if (!(n >= 1 && n <= 5)) return;
+  if (!(n >= 1 && n <= 5) || $app.querySelector('.opciones.mbti')) return;
   const likert = $app.querySelectorAll('.likert input');
   if (likert.length) likert[n - 1]?.click();
   else $app.querySelectorAll('.opcion')[n - 1]?.click();

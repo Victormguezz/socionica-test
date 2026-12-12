@@ -7,7 +7,9 @@
 // Pesos: opción fuerte +2.0 al polo y −1.5 al opuesto; moderada +1.0 al polo; «ninguna de las anteriores» = 0.
 // El motor suma ±w a los dos polos, así que la fuerte equivale a ±1.75 y la moderada a ±0.5 (separan 3.5 y 1.0).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { leerTabla, preguntaMbti } from './mbti.mjs';
 
 const RUTA = new URL('../data/preguntas.json', import.meta.url);
 const RUTA_TIPOS = new URL('../data/tipos.json', import.meta.url);
@@ -288,7 +290,21 @@ const RASGOS_NUEVOS = {
 // G17 y G18 (Super-Ego/Super-Id y Movilizadora/Base) no puntuaban y solo añadían ruido: se retiran del flujo.
 // Conservan su texto en el arreglo Q (y en generales-accesibles.json) por trazabilidad; los ids de las demás NO se renumeran.
 export const OMITIDAS = new Set([17, 18]);
+const RUTA_MBTI = new URL('../docs/fuentes-gemini/mbti-tabla.md', import.meta.url);
+/** La pregunta MBTI (la última de las generales) solo existe si el director aportó la tabla de correspondencias. */
+function generalMbti(ordenSiguiente) {
+  if (!existsSync(RUTA_MBTI)) return null;
+  const codigos = JSON.parse(readFileSync(RUTA_TIPOS, 'utf8')).tipos.map((t) => t.codigo);
+  const { tabla, errores } = leerTabla(readFileSync(RUTA_MBTI, 'utf8'), codigos);
+  if (errores.length) throw new Error(`docs/fuentes-gemini/mbti-tabla.md:\n  ${errores.join('\n  ')}`);
+  return preguntaMbti(tabla, { orden: ordenSiguiente });
+}
 export function construirGenerales() {
+  const base = construirGeneralesBase();
+  const mbti = generalMbti(base.length + 1);
+  return mbti ? [...base, mbti] : base;
+}
+function construirGeneralesBase() {
   return Q.map((q, i) => ({ q, i })).filter(({ i }) => !OMITIDAS.has(i + 1)).map(({ q, i }, k) => ({
     id: `G${String(i + 1).padStart(2, '0')}`,
     parte: 'general',

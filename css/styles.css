@@ -97,6 +97,24 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .extremos span:first-child { color: #8A5BD6; } .extremos span:last-child { color: #2FA36B; }
 .opciones { display: grid; gap: 12px; }
 .opcion { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; background: var(--bg); border: 2px solid var(--borde); border-radius: 16px; padding: 16px 18px; transition: transform .15s, border-color .15s, background .15s; }
+/* Pista MBTI: fichas de color macizas (una fila por grupo) que se hunden al pulsar; el escape queda aparte y discreto. */
+.opciones.mbti { grid-template-columns: repeat(4, 1fr); gap: 10px 8px; padding-bottom: 4px; }
+.opciones.mbti .opcion { justify-content: center; align-items: center; text-align: center; min-height: 58px; padding: 10px 2px; border: 0; border-radius: 16px;
+  font-size: 1.12rem; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  background: var(--g); color: var(--gt, #fff); box-shadow: 0 4px 0 color-mix(in srgb, var(--g) 58%, #000); transition: transform .12s, box-shadow .12s, filter .12s; }
+.opciones.mbti .opcion span { overflow-wrap: normal; }
+.opciones.mbti .opcion.g-nt { --g: #8b5cf6; }
+.opciones.mbti .opcion.g-nf { --g: #22a55b; }
+.opciones.mbti .opcion.g-sj { --g: #12a5a5; }
+.opciones.mbti .opcion.g-sp { --g: #e2ad1e; --gt: #2b2100; }
+.opciones.mbti .opcion:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.opciones.mbti .opcion:active, .opciones.mbti .opcion.elegida { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--g) 58%, #000); }
+.opciones.mbti .opcion.elegida { background: var(--g); outline: 3px solid var(--tinta); outline-offset: 2px; }
+.opciones.mbti .opcion:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.opciones.mbti .opcion.escape { grid-column: 1 / -1; min-height: 0; margin-top: 8px; padding: 14px 18px; font-size: 1rem; font-weight: 600; letter-spacing: 0;
+  background: transparent; color: var(--suave); border: 2px dashed var(--borde); box-shadow: none; }
+.opciones.mbti .opcion.escape:hover { transform: none; filter: none; color: var(--tinta); border-color: var(--tinta); }
+.opciones.mbti .opcion.escape.elegida { transform: none; outline: 0; border-style: solid; border-color: var(--tinta); }
 .opcion:hover { border-color: var(--tinta); transform: translateX(3px); }
 .opcion.elegida { border-color: var(--tinta); background: color-mix(in srgb, var(--tinta) 10%, var(--bg)); }
 .opcion b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--borde); font-size: .85rem; }
