@@ -97,3 +97,14 @@ test('Pausa entre partes: camino de 3 hitos y fondo de color de una quadra que n
   assert.ok(!i.includes('busto(') && !i.includes('urlPersonaje(') && !i.includes('<img'), 'sin personajes en las pausas');
   assert.ok(css.includes('.pausa-fondo') && css.includes('.ruta-test') && !css.includes('.vaga'));
 });
+
+test('Pregunta MBTI: cuadrícula 4×4 sin barajar, escape a ancho completo y sin atajos de teclado', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
+  assert.match(app, /q\.tema === 'mbti'/);
+  assert.match(app, /class="opciones mbti"/);
+  assert.match(app, /g-\$\{grupo\(o\.texto\)\}/); // color por grupo: NT, NF, SJ, SP
+  assert.ok(app.includes("'INTJ INTP ENTJ ENTP INFJ INFP ENFJ ENFP ISTJ ISFJ ESTJ ESFJ ISTP ISFP ESTP ESFP'"), 'una fila por color');
+  assert.match(app, /querySelector\('\.opciones\.mbti'\)\) return;/); // las teclas 1–5 no eligen casillas del MBTI
+  assert.ok(css.includes('.opciones.mbti { grid-template-columns: repeat(4, 1fr)') && css.includes('.opcion.escape { grid-column: 1 / -1'));
+});

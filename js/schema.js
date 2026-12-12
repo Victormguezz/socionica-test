@@ -2,7 +2,7 @@
 import { IME, construirModelo } from './model.js';
 import { PARTES_BANCO } from './engine.js';
 
-const CLAVES_EFECTO = ['tipos', 'ime', 'dic', 'quadra', 'temperamento', 'rasgo', 'nivel', 'subtipo'];
+const CLAVES_EFECTO = ['tipos', 'ime', 'dic', 'quadra', 'temperamento', 'rasgo', 'nivel', 'subtipo', 'mbti'];
 // Autopercepción de nivel: la dimensionalidad se mide con situaciones, no preguntando «qué tan bueno eres en X».
 const AUTOEVALUACION = /qu[eé] tan (bueno|buena|bien)|cu[aá]n (bueno|buena|bien)|soy (muy )?(bueno|buena) (en|para)|mi punto m[aá]s fuerte/i;
 
@@ -37,6 +37,15 @@ export function validarBanco(preguntas, datosTipos, config) {
           if (e.actitud !== undefined && !['rechazo', 'alivio'].includes(e.actitud)) errores.push(`${donde}: nivel[${j}].actitud debe ser 'rechazo' o 'alivio'`);
           if (e.peso !== undefined && !(typeof e.peso === 'number' && e.peso > 0)) errores.push(`${donde}: nivel[${j}].peso debe ser un número > 0`);
         });
+        continue;
+      }
+      if (k === 'mbti') { // bono condicional por MBTI declarado: {P: [{t, b, m}], S: [{t, b, m}], R: [sociotipos]}
+        const mb = ef.mbti ?? {};
+        for (const lista of ['P', 'S']) for (const r of mb[lista] ?? []) {
+          if (!(r.t in modelo.indice)) errores.push(`${donde}: mbti.${lista} con sociotipo desconocido '${r.t}'`);
+          if (!Array.isArray(r.b) || !r.b.length || ![...r.b, ...(r.m ?? [])].every((c) => /^(d:[EINSTFJP]|r:[a-z_]+:[^:]+|g:G\d\d:[ABC])$/.test(c))) errores.push(`${donde}: mbti.${lista}.${r.t} con condiciones no válidas`);
+        }
+        for (const c of mb.R ?? []) if (!(c in modelo.indice)) errores.push(`${donde}: mbti.R con sociotipo desconocido '${c}'`);
         continue;
       }
       if (k === 'subtipo') {
@@ -90,7 +99,7 @@ export function validarBanco(preguntas, datosTipos, config) {
     } else if (q.paraTipo) errores.push(`${d}: 'paraTipo' solo se usa en preguntas 'especial'`);
     if (q.tipo === 'likert') validarEfectos(q.efectos, d);
     else if (q.tipo === 'choice') {
-      if (!Array.isArray(q.opciones) || q.opciones.length < 2 || q.opciones.length > 5) errores.push(`${d}: 'opciones' debe tener de 2 a 5`);
+      if (!Array.isArray(q.opciones) || q.opciones.length < 2 || q.opciones.length > (q.tema === 'mbti' ? 17 : 5)) errores.push(`${d}: 'opciones' debe tener de 2 a ${q.tema === 'mbti' ? 17 : 5}`);
       else q.opciones.forEach((o, j) => {
         if (!o.texto) errores.push(`${d} opción ${j + 1}: falta 'texto'`);
         if (o.redirige !== undefined) { // P16: cambio con prioridad 1 al par de Negocios
