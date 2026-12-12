@@ -1,241 +1,241 @@
 {
- "1": {
-  "enunciado": "Llegas a un lugar nuevo, con gente y cosas pasando a la vez. ¿En qué se fija tu mente primero casi sin pensarlo?",
-  "opciones": [
-   "En lo que está pasando afuera: cómo se ven las cosas o personas y qué movimiento o efecto están generando.",
-   "Aunque sea reservado, primero mido qué tanto impacto o utilidad real tiene lo que ocurre afuera.",
-   "En cómo se relacionan las cosas o personas entre sí, qué distancias hay y cómo encaja todo con mi criterio interno.",
-   "Aunque hable con soltura, mi referencia principal es qué conexión hay entre los elementos y qué sentido tienen para mí.",
-   "Ninguna de las anteriores describe en qué me fijo primero."
-  ]
- },
- "2": {
-  "enunciado": "Vas avanzando hacia un objetivo con una línea clara en mente, y de pronto cambia el contexto o aparece información nueva que altera el escenario. ¿Cómo reaccionas por dentro?",
-  "opciones": [
-   "Siento un freno o fricción interna: necesito detenerme a reevaluar la situación y reajustar mi plan o postura antes de sentir que volví a encarrilar el rumbo.",
-   "Me adapto si el trato o el clima humano lo requieren, pero en el fondo sigo midiendo el avance según la meta trazada y me incomoda perder la continuidad de lo que decidí.",
-   "Cambio de dirección sobre la marcha casi sin esfuerzo: el contexto nuevo actualiza mi ruta al instante y prefiero responder al momento real que sostener una trayectoria rígida.",
-   "Aunque me guste la claridad y tener orden en lo que hago, mis ideas y pasos se van reacomodando sobre la marcha según lo que el contexto vaya mostrando.",
-   "Ninguna de las anteriores refleja cómo reacciono cuando cambia el escenario."
-  ]
- },
- "3": {
-  "enunciado": "Cuando le cuentas a un amigo cómo fue un trabajo pasado, un viaje o una etapa de tu vida, ¿cómo se arma el relato en tu cabeza?",
-  "opciones": [
-   "Por etapas o cuadros definidos: cómo era el lugar, qué papel tenía cada quien y cómo cambió al pasar a la siguiente etapa.",
-   "Suelo describir cada momento o postura por separado, como si ordenara fotos distintas antes de unir la historia.",
-   "Como una película continua: qué cosa fue llevando a la otra y cómo evolucionó el ambiente sin cortes claros.",
-   "Me sale más natural contar cómo fueron cambiando las cosas con el tiempo que describir cómo era cada etapa por separado.",
-   "No noto ninguno de esos dos estilos al contar una historia."
-  ]
- },
- "4": {
-  "enunciado": "Tienes que tomar una decisión importante que implica esfuerzo y cambios reales. Cuando la idea empieza a tomar forma, pero todavía hay opciones abiertas, ¿cómo vives el paso a la acción?",
-  "opciones": [
-   "Me alivia cerrar el tema rápido: en cuanto la idea toma forma, actúo y me estorba seguir viendo opciones abiertas.",
-   "Puedo pensarlo un tiempo antes, pero al ver una dirección posible prefiero arrancar o fijar postura sin más vueltas.",
-   "Necesito calma para comparar opciones y dejar que la idea madure; que me apuren a cerrar o actuar me genera tensión.",
-   "Aunque pueda actuar rápido si urge, prefiero pausar antes de arrancar para revisar opciones y ver si todo está listo.",
-   "Ninguna de las anteriores describe cómo paso de pensar a actuar."
-  ]
- },
- "5": {
-  "enunciado": "Ya habías elegido un rumbo o una meta personal, pero la realidad no acompaña (surgen trabas prácticas, faltan recursos o el proyecto deja de fluir). ¿Qué sueles hacer?",
-  "opciones": [
-   "Me ajusto rápido a las circunstancias: si por ahí no avanza, cambio de camino, redirijo mi atención hacia otra oportunidad disponible o suelto ese plan sin desgaste excesivo.",
-   "Puedo insistir un tiempo si tiene sentido, pero soy práctico con el rumbo: si las condiciones cambian de raíz, prefiero reorientar la meta antes que chocar contra un muro.",
-   "Mantengo mi postura y empujo la línea que ya decidí: si me comprometí con ese objetivo o criterio, sigo insistiendo para sacarlo adelante aunque cueste mucho más de lo previsto.",
-   "Aunque busque salidas alternas en los detalles, me cuesta mucho soltar un propósito o interés que ya hice mío y tiendo a volver a él hasta resolverlo.",
-   "Depende totalmente del caso; no me inclino claramente por ninguna de las dos."
-  ]
- },
- "6": {
-  "enunciado": "Cuando escuchas a alguien contar un problema real o analizas una situación difícil, ¿en qué se apoya tu mente primero para entenderla?",
-  "opciones": [
-   "En los hechos concretos, las condiciones reales del momento y lo que se puede comprobar aquí y ahora.",
-   "Prefiero partir de ejemplos palpables y datos reales; las suposiciones sin base concreta me parecen poco fiables.",
-   "En lo que la situación anuncia a futuro, las señales ocultas o el sentido de fondo más allá de lo visible.",
-   "Capto rápido la idea general o hacia dónde apunta algo, aunque a veces pase por alto detalles físicos del momento.",
-   "Ninguna de las anteriores describe cómo entiendo una situación."
-  ]
- },
- "7": {
-  "enunciado": "Frente a una decisión difícil que involucra tanto reglas de funcionamiento como personas afectadas, ¿qué criterio tiene la última palabra en tu evaluación interna?",
-  "opciones": [
-   "La coherencia objetiva, los hechos comprobables o la eficiencia del mecanismo; incluso si el trato resulta seco, lo prioritario es que el criterio técnico o causal sea válido.",
-   "Tiendo a ordenar primero cómo funciona el asunto de forma impersonal y objetiva, aunque después busque suavizar el trato o cuidar las formas.",
-   "El impacto en los vínculos, la lealtad, el clima humano o el sentido moral; una solución \"eficiente\" que ignora cómo afecta a las personas pierde validez.",
-   "Aunque use argumentos objetivos o un tono serio para explicar mi punto, en el fondo evalúo la situación según las intenciones, el trato y la calidad de la relación.",
-   "Ninguna de las anteriores refleja cuál es mi criterio de fondo."
-  ]
- },
- "8": {
-  "enunciado": "Cuando hay un desacuerdo intenso en una charla, ¿qué parte te cuesta más mover por dentro y qué parte manejas con soltura?",
-  "opciones": [
-   "Puedo suavizar el ambiente rápido, pero si atacan o desmontan mis argumentos lógicos me cuesta mucho soltarlos.",
-   "Me adapto fácil al clima emocional, aunque tardo en armar mis argumentos y no me gusta improvisarlos bajo presión.",
-   "Debatir o cambiar de idea lógica me resulta ligero, pero un tono hiriente me deja atascado en ese estado emocional.",
-   "Mantengo un estado emocional bastante fijo que no cambia según el ambiente, pero ajusto mis ideas con soltura al debatir.",
-   "Ninguna de las anteriores describe cómo reacciono en un desacuerdo."
-  ]
- },
- "9": {
-  "enunciado": "Cuando evalúas una propuesta nueva, un plan o a una persona que acabas de conocer, ¿qué registra tu mente primero de forma involuntaria?",
-  "opciones": [
-   "Lo que sí está presente, las similitudes con lo que ya funciona y cómo pulir o aprovechar lo que ya existe para llegar a una solución válida.",
-   "Suelo partir de una mirada abierta (\"qué aporta esto\", \"en qué se parece\") y solo después paso a filtrar fallos si hay motivos claros.",
-   "Lo que falta, lo que no encaja, los riesgos o el lado opuesto que no se está considerando; suelo definir qué es algo descartando primero lo que *no* es.",
-   "Incluso cuando algo parece ir muy bien, noto enseguida los puntos débiles o las posibles pérdidas y prefiero mantener cierta cautela inicial antes de validarlo.",
-   "Ninguna de las anteriores refleja cómo evalúo propuestas o personas."
-  ]
- },
- "10": {
-  "enunciado": "Al involucrarte en una tarea o proyecto que te importa, ¿qué forma de avanzar te resulta más natural?",
-  "opciones": [
-   "Me sumerjo en el desarrollo continuo paso a paso: me importa cómo va evolucionando el proceso por dentro y prefiero ir afinando sobre la marcha sin apurar el cierre.",
-   "Suelo pensar y contar las cosas desde lo que ocurre en el trayecto y sus matices intermedios, más que desde la meta final aislada.",
-   "Me enfoco en el objetivo concreto y el producto terminado (\"quién hizo qué y qué resultado dio\"); prefiero cerrar metas rápidas para medir el impacto y pasar a lo siguiente.",
-   "Tiendo a ir directo al desenlace o a las conclusiones prácticas primero, y solo reviso los detalles intermedios si hace falta corregir el resultado.",
-   "Ninguna de las anteriores describe cómo avanzo en un proyecto."
-  ]
- },
- "11": {
-  "enunciado": "Alguien cercano dice apreciarte, pero últimamente actúa frío o de forma opuesta a lo que dice. Más allá de si te duele o te pones a la defensiva, ¿cómo ordenas por dentro lo que está pasando?",
-  "opciones": [
-   "Aunque tome distancia para cuidarme, capto enseguida los matices de la relación: ajusto qué nivel de cercanía dar sin verlo todo en blanco y negro, y distingo qué parte de su trato es sincera y qué parte no.",
-   "Evalúo si sus actos cruzaron una línea clara de respeto, lealtad o trato correcto; si cumple con esos códigos básicos mantengo la relación por principio, y si los rompe pongo una distancia firme.",
-   "Si rompe con lo que ya viví antes me descoloca o me cuesta leer qué siente de verdad: intento deducirlo por lógica (\"si hizo X, entonces pasa Y\") o necesito que me aclare de frente en qué punto estamos para estar seguro.",
-   "Ninguna de las anteriores describe cómo proceso una señal confusa en una relación."
-  ]
- },
- "12": {
-  "enunciado": "Te toca resolver un problema usando un reglamento o sistema técnico que tiene vacíos y contradicciones, y nadie te da una pauta oficial de cómo aplicarlo. ¿Qué ocurre en tu cabeza?",
-  "opciones": [
-   "Detecto rápido dónde falla la coherencia del sistema y adapto o rearmo las reglas sobre la marcha para que funcione bien en ese caso concreto, sin inseguridad por salirme del manual.",
-   "Busco primero cómo se aplica normalmente ese tipo de regla o qué estándar existe; si el manual no lo contempla, dudo de si mi solución es formalmente correcta hasta confirmarla con una norma clara.",
-   "Los esquemas rígidos e impersonales me resultan artificiales o desgastantes: siento que \"cada quien tiene su lógica\", así que uso lo que ya me funcionó por experiencia o agradezco que alguien me dé un orden claro donde apoyarme.",
-   "Ninguna de las anteriores refleja cómo manejo un sistema con vacíos."
-  ]
- },
- "13": {
-  "enunciado": "Estás en una tarea práctica y notas que el procedimiento habitual tiene pasos lentos o inútiles para lo que hace falta en ese momento. ¿Cómo decides qué hacer?",
-  "opciones": [
-   "Recorto o modifico el método de inmediato según lo que exige la situación: si una secuencia tiene pasos sobrantes que no aportan resultado, los elimino sin dudar.",
-   "Aunque me motive resolver cosas prácticas, prefiero respetar el procedimiento probado o el estándar aceptado (\"así es como se hace bien\"); inventar un método desde cero sin referencia me genera duda.",
-   "Si la tarea se sale de lo que ya conozco por experiencia, me cuesta saber qué es lo más eficiente por mi cuenta: me freno buscando \"cómo se supone que se hace\" o agradezco que alguien práctico me guíe paso a paso.",
-   "Ninguna de las anteriores describe cómo actúo frente a un procedimiento práctico."
-  ]
- },
- "14": {
-  "enunciado": "Alguien se pone a llorar o descarga una frustración fuerte frente a ti por algo que no tiene solución práctica inmediata; solo está desahogándose. ¿Qué pasa por dentro en ese momento?",
-  "opciones": [
-   "Sintonizo rápido con el clima emocional del momento y ajusto mi tono, ritmo o respuesta con naturalidad para contener, acompañar o calmar según lo que pide la situación.",
-   "Repaso mentalmente cuál es la respuesta socialmente correcta en ese caso (animar, dar palabras de apoyo, mantener la compostura), pero me cuesta improvisar matices si el guion habitual no funciona.",
-   "Suelo quedarme en blanco o tenso preguntándome \"¿y qué se supone que debo decir o hacer aquí?\"; si no hay un problema concreto que resolver, la carga emocional continua me satura o me deja sin saber cómo reaccionar.",
-   "Ninguna de las anteriores refleja cómo reacciono ante un desahogo así."
-  ]
- },
- "15": {
-  "enunciado": "Cambias de entorno (un viaje largo, una mudanza o una semana con horarios y comida totalmente distintos a los tuyos) y tu cuerpo empieza a notar el desajuste. ¿Cómo lo manejas?",
-  "opciones": [
-   "Reajusto con soltura qué necesito en ese lugar concreto (qué comer, cómo descansar, cómo acomodar el espacio) para recuperar equilibrio físico y comodidad al momento.",
-   "Intento aplicar reglas o hábitos aprendidos de cuidado y orden (\"hay que dormir X horas, comer sano, mantener esto limpio\"); cuando el lugar impide cumplir esa regla, me cuesta adaptarme con fluidez.",
-   "Oscilo entre descuidar por completo mis señales físicas hasta agotarme o seguir manías muy personales y rígidas sobre lo que tolero o rechazo, sin un punto medio claro de qué es \"lo normal\".",
-   "Ninguna de las anteriores describe cómo manejo los desajustes físicos cuando cambia mi entorno."
-  ]
- },
- "16": {
-  "enunciado": "Un plan en el que confiabas se cierra de golpe y las salidas conocidas no sirven: no hay antecedentes claros de cómo resolverlo. ¿Qué hace tu mente frente a esa incertidumbre?",
-  "opciones": [
-   "Se abre de forma natural a buscar ángulos nuevos, ver otro potencial en la situación y cambiar de dirección en cualquier momento sin sentir que pierdo el piso.",
-   "Busco definiciones claras, opciones ya probadas o la intención concreta de lo que pasa (\"qué significa esto exactamente\"); si todo queda ambiguo y sin sentido definido, me incomoda hasta encontrar una explicación estándar.",
-   "La falta de antecedentes me genera rechazo o bloqueo: desconfío de imaginar escenarios sin base real y prefiero no especular (\"cuando pase veré\"), o agradezco que alguien más me muestre salidas que yo solo no veo.",
-   "Ninguna de las anteriores refleja cómo reacciono cuando se cierran las salidas conocidas."
-  ]
- },
- "17": {
-  "enunciado": "Piensa en esos terrenos de la vida donde sabes que no eres naturalmente hábil. Cuando alguien cercano interviene con consejos directos, correcciones o haciéndose cargo de esa parte por ti, ¿qué diferencia a lo que agradeces de lo que te irrita?",
-  "opciones": [
-   "Hay un terreno donde agradezco de verdad que alguien tome las riendas, me guíe o incluso me corrija con franqueza —lo siento como un alivio y una muestra de cuidado—, mientras que en otro ámbito distinto los consejos insistentes me generan fastidio o ganas de cumplir rápido para que me dejen en paz.",
-   "En general, cuando alguien me corrige o quiere resolver algo que me cuesta, primero siento recelo o necesidad de demostrar que puedo cumplir por mi cuenta, y solo después evalúo si su ayuda me sirve.",
-   "Tiendo a confiar rápido y absorber casi sin filtro las indicaciones de alguien cercano en aquello que me falta, al punto de perder impulso si nadie me orienta o me da tranquilidad en ese terreno.",
-   "Ninguna de las anteriores refleja cómo reacciono cuando alguien interviene en mis puntos débiles."
-  ]
- },
- "18": {
-  "enunciado": "Piensa en un terreno que te entusiasma y en el que sueles esforzarte para hacerlo bien. Si llevas tiempo dedicándole energía pero nadie reconoce tu esfuerzo, y además alguien critica tu desempeño ahí, ¿qué pasa contigo?",
-  "opciones": [
-   "Aunque me importe mejorar, mi criterio interno sobre si algo está bien hecho se mantiene firme; sigo adelante por convicción o interés propio sin que la falta de aplauso apague mis ganas.",
-   "La falta de reconocimiento me desinfla rápido y una crítica en ese punto me pega más de lo que quisiera admitir: cuando alguien valida que lo hago bien me enciendo al máximo, pero si siento indiferencia pierdo impulso.",
-   "Depende totalmente de qué tema sea; no tengo un patrón único frente a la falta de reconocimiento."
-  ]
- },
- "19": {
-  "enunciado": "Cuando conoces gente nueva o evalúas a alguien en un ambiente social o laboral, ¿qué pesa más en tu primera impresión automática?",
-  "opciones": [
-   "Sus cualidades, capacidades o trato individual concreto, sin importarme de qué círculo viene, qué título tiene o a qué grupo pertenece; trato igual al jefe que al recién llegado si su criterio me convence.",
-   "Me fijo primero en lo que cada persona hace o sabe hacer por sí misma; aunque note jerarquías o grupos, no suelo encasillar a alguien por el colectivo al que pertenece.",
-   "Capto de inmediato a qué círculo, categoría o nivel pertenece cada quien y cómo se reparten los roles o jerarquías del grupo; me sale natural ubicar a las personas dentro de su entorno colectivo.",
-   "Aunque intente ser imparcial, percibo con mucha claridad la diferencia entre \"los míos\" y otros grupos, o el peso del estatus, la escuela y la pertenencia al relacionarme.",
-   "Ninguna de las anteriores describe cómo percibo a las personas en un entorno nuevo."
-  ]
- },
- "20": {
-  "enunciado": "Te aparece una tarea o problema nuevo que no estaba en tu rutina habitual. ¿Cómo se organiza tu cabeza para resolverlo?",
-  "opciones": [
-   "Lo resuelvo sobre la marcha como un caso puntual usando lo que tengo a mano aquí y ahora; si mañana cambia la situación, armaré otra salida distinta sin buscar una regla única para siempre.",
-   "Prefiero improvisar una salida práctica para el problema inmediato antes que diseñar un método general que cubra todos los escenarios futuros posibles.",
-   "Primero pienso cómo encaja este caso en el panorama general o en mi esquema previo, y trato de ajustar el método para que me sirva a futuro y me evite imprevistos o sobrecargas más adelante.",
-   "Me cuesta avanzar si no anticipo antes las consecuencias a mediano plazo o si siento que estoy improvisando parches sueltos sin un plan general que los ordene.",
-   "Ninguna de las anteriores describe cómo abordo una tarea nueva."
-  ]
- },
- "21": {
-  "enunciado": "Alguien empieza a invadir tu espacio, imponerte condiciones o disputar terreno donde no está claro quién manda. ¿Cómo reaccionas por dentro?",
-  "opciones": [
-   "Leo rápido la fuerza de cada lado y calibro cuánta firmeza aplicar o cuándo ceder, sin perder calma ni exagerar.",
-   "Oscilo entre evitar el roce o responder tajante por una regla fija de respeto, sin lograr graduar el punto medio.",
-   "La presión directa me desgasta o paraliza rápido: me cierro sin negociar o agradezco que alguien ponga límites por mí.",
-   "Ninguna de las anteriores describe cómo manejo una disputa de espacio o autoridad."
-  ]
- },
- "22": {
-  "enunciado": "Tienes que decidir si esperar el momento adecuado o actuar ya en un asunto con señales cambiantes y sin plazos definidos. ¿Cómo maneja tu mente el factor tiempo?",
-  "opciones": [
-   "Percibo casi de forma continua hacia dónde va madurando la situación y cuándo se abre o se cierra el momento oportuno, ajustando el ritmo sin angustia por no tener fechas fijas.",
-   "Me apoyo en reglas aprendidas sobre previsión, puntualidad o experiencias pasadas (\"si pasa X, suele venir Y\"); si el ritmo se vuelve muy incierto, me cuesta calcular cuándo es el momento justo.",
-   "No confiaría en \"presentimientos\" del futuro sin hechos concretos: o siento apuro constante por no llegar tarde y me agobia esperar sin plazos claros, o agradezco que alguien me advierta qué conviene evitar a futuro.",
-   "Ninguna de las anteriores refleja cómo evalúo el momento oportuno."
-  ]
- },
- "23": {
-  "enunciado": "Al conversar en grupo o resolver un desacuerdo de fondo, ¿qué tipo de sintonía pesa más para ti de manera natural?",
-  "opciones": [
-   "Que compartamos una misma comprensión de las ideas y sintonía emocional en el momento; me entusiasma alinear definiciones (\"qué entendemos por X\") y mover el ánimo común.",
-   "Tiendo a explicar primero la lógica detrás de lo que digo y valoro que el ambiente sea expresivo o animado, más allá de las reglas formales de cortesía.",
-   "Que haya hechos concretos comprobables y respeto por la distancia y el vínculo personal real; prefiero hablar de cosas prácticas y lealtades reales antes que debatir definiciones o animar el clima.",
-   "Valoro que cada quien hable claro y directo sobre lo que funciona y dónde está parado en la relación, sin necesidad de generar entusiasmo grupal ni unificar definiciones teóricas.",
-   "Ninguna de las anteriores describe qué tipo de sintonía priorizo."
-  ]
- },
- "24": {
-  "enunciado": "Cuando estás explicando una idea importante o tratando de aclarar un tema con alguien, ¿cómo fluye naturalmente tu forma de conversar?",
-  "opciones": [
-   "Necesito el ida y vuelta constante: lanzo preguntas, tanteo qué piensa el otro, ajusto el ángulo con sus respuestas y construyo la idea en diálogo abierto.",
-   "Aunque tenga una idea formada, suelo abrir espacio para contrastar y verificar cómo lo ve la otra persona antes de dar el tema por cerrado.",
-   "Suelo desarrollar mi punto de corrido como un bloque completo: prefiero exponer la idea entera sin que me interrumpan a mitad, y solo después escuchar otra postura igual de completa.",
-   "Tiendo a afirmar lo que pienso de manera directa y continua; las charlas llenas de interrupciones o preguntas sueltas sin cerrar me cortan el hilo.",
-   "Ninguna de las anteriores describe mi ritmo al conversar."
-  ]
- },
- "25": {
-  "enunciado": "Al proyectar un trabajo largo o un cambio de vida importante, ¿qué parte tienes nítida en la cabeza y qué parte dejas más flexible?",
-  "opciones": [
-   "Tengo clarísimo el objetivo final y hacia dónde quiero llegar; los pasos intermedios los puedo cambiar, delegar o improvisar con tal de alcanzar ese punto.",
-   "Suelo partir de la meta o imagen final y luego busco qué camino me acerca más rápido a ella, aunque no tenga todos los detalles resueltos.",
-   "Tengo mucha claridad en los pasos inmediatos, el método y lo que toca hacer hoy para avanzar bien; la meta final a muy largo plazo puede ir ajustándose según lo que dé el terreno.",
-   "Prefiero asegurar primero cada etapa o maniobra cercana antes de comprometerme con una visión lejana rígida.",
-   "Ninguna de las anteriores refleja cómo organizo metas y pasos."
-  ]
- }
+  "1": {
+    "enunciado": "Llegas a una reunión o fiesta donde no conoces casi a nadie. ¿En qué te fijas primero sin pensarlo?",
+    "opciones": [
+      "En lo que pasa afuera: cómo se ven las cosas y qué movimiento generan.",
+      "Aunque sea callado, primero miro qué efecto real tiene lo que pasa afuera.",
+      "En cómo se llevan las personas, qué tan cerca o lejos están unas de otras y cómo encajo yo ahí.",
+      "Aunque hable con facilidad, me fijo en cómo se relacionan todos entre sí y qué siento yo ante eso.",
+      "Ninguna de las anteriores describe en qué me fijo primero."
+    ]
+  },
+  "2": {
+    "enunciado": "Planeaste tu día o un proyecto paso a paso, pero surge un imprevisto que cambia todo. ¿Qué sientes primero?",
+    "opciones": [
+      "Siento un freno por dentro. Necesito parar, pensar de nuevo y reordenar mi plan para seguir.",
+      "Me adapto si hace falta, pero sigo midiendo todo por mi meta y me molesta desviarme.",
+      "Cambio de rumbo al instante casi sin esfuerzo. Prefiero responder al momento que seguir un plan fijo.",
+      "Aunque me guste el orden, mis pasos van cambiando solos según lo que pasa.",
+      "Ninguna de las anteriores refleja cómo reacciono cuando cambia el escenario."
+    ]
+  },
+  "3": {
+    "enunciado": "Le cuentas a un amigo cómo fue un viaje o un trabajo pasado. ¿Cómo te sale contarlo?",
+    "opciones": [
+      "Por etapas separadas: cómo era el lugar, qué hacía cada quien y qué pasó después.",
+      "Describo cada momento aparte, como si mostrara fotos distintas antes de unir la historia.",
+      "Como una película continua: cómo una cosa llevó a la otra sin cortes claros.",
+      "Cuento más cómo fueron cambiando las cosas con el tiempo que cada momento suelto.",
+      "No noto ninguno de esos dos estilos al contar una historia."
+    ]
+  },
+  "4": {
+    "enunciado": "Vas a elegir algo importante, como mudarte o cambiar de trabajo. Ya tienes una idea clara, pero quedan opciones. ¿Qué haces?",
+    "opciones": [
+      "Me alivia cerrar rápido. En cuanto veo la idea, actúo y me estorba seguir dudando.",
+      "Puedo pensarlo un rato, pero al ver un camino prefiero arrancar sin más vueltas.",
+      "Necesito calma para comparar opciones y dejar que madure. Si me apuran, me pongo tenso.",
+      "Aunque pueda actuar rápido si urge, prefiero parar a revisar si todo está listo.",
+      "Ninguna de las anteriores describe cómo paso de pensar a actuar."
+    ]
+  },
+  "5": {
+    "enunciado": "Te propusiste una meta personal, pero faltan recursos o todo se traba una y otra vez. ¿Qué sueles hacer?",
+    "opciones": [
+      "Me adapto rápido. Si no avanza por ahí, cambio de rumbo o suelto ese plan sin desgaste.",
+      "Insisto un poco, pero si todo cambia, prefiero buscar otra meta antes que chocar.",
+      "Sigo firme en lo que decidí. Empujo ese objetivo para sacarlo adelante aunque cueste mucho más.",
+      "Cambio detalles si hace falta, pero me cuesta soltar una meta mía hasta resolverla.",
+      "Depende totalmente del caso; no me inclino claramente por ninguna de las dos."
+    ]
+  },
+  "6": {
+    "enunciado": "Un amigo te cuenta un problema difícil en su trabajo o familia. ¿Qué buscas primero para entenderlo?",
+    "opciones": [
+      "Los hechos concretos, las condiciones reales del momento y lo que se puede comprobar hoy.",
+      "Parto de ejemplos y datos reales. Las suposiciones sin base me parecen poco fiables.",
+      "Lo que eso anuncia a futuro. Busco señales ocultas y qué hay detrás.",
+      "Capto rápido la idea general o adónde va todo, aunque olvide detalles del momento.",
+      "Ninguna de las anteriores describe cómo entiendo una situación."
+    ]
+  },
+  "7": {
+    "enunciado": "En el trabajo o en casa hay un problema que mezcla reglas y personas afectadas. Al decidir, ¿qué pesa más al final?",
+    "opciones": [
+      "Los hechos comprobables y que la solución funcione bien, aunque el trato suene seco.",
+      "Primero veo qué funciona de forma objetiva. Después busco cuidar las formas al decirlo.",
+      "Cómo afecta a las personas y la lealtad. Si daña los vínculos, no me sirve.",
+      "Aunque use datos o tono serio, al final juzgo por las intenciones y el trato.",
+      "Ninguna de las anteriores refleja cuál es mi criterio de fondo."
+    ]
+  },
+  "8": {
+    "enunciado": "En una charla con amigos se arma una discusión fuerte. ¿Qué te cuesta soltar más y qué manejas fácil?",
+    "opciones": [
+      "Suavizo el ambiente rápido. Pero si atacan mis argumentos lógicos, me cuesta mucho soltarlos.",
+      "Me adapto fácil al ánimo del grupo, pero no me gusta improvisar argumentos bajo presión.",
+      "Cambio de idea fácil al debatir, pero un comentario hiriente me deja mal mucho rato.",
+      "Mi ánimo casi no cambia por el ambiente, pero ajusto mis ideas fácil al debatir.",
+      "Ninguna de las anteriores describe cómo reacciono en un desacuerdo."
+    ]
+  },
+  "9": {
+    "enunciado": "Te proponen un negocio, un viaje nuevo o conoces a alguien. ¿Qué notas primero casi sin querer?",
+    "opciones": [
+      "Lo que sí hay, lo que ya funciona y cómo aprovecharlo para armar algo bueno.",
+      "Empiezo viendo qué aporta o qué suma. Solo busco fallos después si hay motivos.",
+      "Lo que falta, lo que no encaja o los riesgos. Para saber qué es algo, primero descarto lo que no es.",
+      "Aunque todo parezca ir bien, noto rápido los puntos débiles y prefiero ir con cuidado.",
+      "Ninguna de las anteriores refleja cómo evalúo propuestas o personas."
+    ]
+  },
+  "10": {
+    "enunciado": "Empiezas un proyecto personal que te entusiasma, como ordenar tu casa o aprender algo. ¿Cómo avanzas?",
+    "opciones": [
+      "Me meto paso a paso en el camino. Disfruto ir mejorando todo sin apurar el final.",
+      "Pienso y cuento más lo que pasa en el trayecto que la meta final.",
+      "Me enfoco en el objetivo y el resultado final. Prefiero cerrar metas rápidas y seguir.",
+      "Voy directo al resultado final primero. Solo reviso el camino si algo salió mal.",
+      "Ninguna de las anteriores describe cómo avanzo en un proyecto."
+    ]
+  },
+  "11": {
+    "enunciado": "Un amigo cercano dice que te quiere mucho, pero últimamente te trata frío. ¿Qué haces para entender qué pasa?",
+    "opciones": [
+      "Aunque tome distancia para cuidarme, noto los matices. Mido cuánto acercarme sin extremos y veo qué parte es sincera.",
+      "Miro si rompió una regla básica de respeto o lealtad. Si la cumple sigo bien; si no, pongo distancia firme.",
+      "Me cuesta leer qué siente de verdad. Intento deducirlo por sus actos o necesito que me lo diga claro de frente.",
+      "Ninguna de las anteriores describe cómo proceso una señal confusa en una relación."
+    ]
+  },
+  "12": {
+    "enunciado": "Tienes que usar un manual o regla técnica que tiene huecos y nadie te explica cómo aplicarla. ¿Qué haces?",
+    "opciones": [
+      "Veo rápido dónde falla la regla y la adapto para que funcione en este caso, sin miedo a salirme del manual.",
+      "Busco cómo se aplica normalmente esa regla. Si el manual no lo dice, dudo si está bien hasta confirmarlo con otra norma.",
+      "Las reglas rígidas e impersonales me cansan. Uso lo que ya me funcionó antes o agradezco que alguien me dé un orden claro.",
+      "Ninguna de las anteriores refleja cómo manejo un sistema con vacíos."
+    ]
+  },
+  "13": {
+    "enunciado": "Estás haciendo un trabajo práctico y ves que el método de siempre tiene pasos lentos que sobran. ¿Qué haces?",
+    "opciones": [
+      "Recorto o cambio el método enseguida según lo que hace falta. Si unos pasos no sirven, los quito sin dudar.",
+      "Prefiero seguir el método ya probado («así se hace bien»). Inventar un camino nuevo sin guía me genera dudas.",
+      "Si se sale de lo que ya conozco, me freno. Busco cómo se supone que se hace o pido ayuda paso a paso.",
+      "Ninguna de las anteriores describe cómo actúo frente a un procedimiento práctico."
+    ]
+  },
+  "14": {
+    "enunciado": "Un conocido empieza a llorar frente a ti por algo que no tiene arreglo rápido; solo se desahoga. ¿Qué te sale?",
+    "opciones": [
+      "Sintonizo rápido con su ánimo y ajusto mi tono o ritmo para acompañar o calmar, según lo que pida el momento.",
+      "Pienso qué es lo correcto decir en estos casos, como dar ánimo o apoyo. Si eso no basta, me cuesta improvisar.",
+      "Me quedo en blanco pensando qué debería decir. Si no hay nada práctico que resolver, tanta emoción me satura rápido.",
+      "Ninguna de las anteriores refleja cómo reacciono ante un desahogo así."
+    ]
+  },
+  "15": {
+    "enunciado": "Sales de viaje o te mudas y cambian tus horarios, la cama y la comida. Tu cuerpo lo nota. ¿Qué haces?",
+    "opciones": [
+      "Ajusto fácil lo que necesito en ese lugar: qué comer, cómo descansar y cómo acomodar todo para estar cómodo.",
+      "Sigo mis hábitos de cuidado («dormir ocho horas, comer sano, todo limpio»). Si el lugar no me deja, me cuesta adaptarme.",
+      "A veces me descuido del todo y me agoto; otras me pongo muy estricto con lo que aguanto o rechazo. No tengo punto medio.",
+      "Ninguna de las anteriores describe cómo manejo los desajustes físicos cuando cambia mi entorno."
+    ]
+  },
+  "16": {
+    "enunciado": "Un plan seguro se cae de golpe y lo que ya conoces no sirve para resolverlo. ¿Qué haces frente a eso?",
+    "opciones": [
+      "Busco ángulos nuevos sin problema y veo otras salidas posibles. Puedo cambiar de rumbo en cualquier momento sin perder calma.",
+      "Busco opciones ya probadas o entender qué pasa exactamente. Si todo queda en el aire, me incomoda hasta tener una idea clara.",
+      "Lo incierto sin base real me frena. Prefiero no imaginar posibilidades («cuando pase veré») o pido a otro que vea salidas.",
+      "Ninguna de las anteriores refleja cómo reacciono cuando se cierran las salidas conocidas."
+    ]
+  },
+  "17": {
+    "enunciado": "Piensa en esos terrenos de la vida donde sabes que no eres naturalmente hábil. Cuando alguien cercano interviene con consejos directos, correcciones o haciéndose cargo de esa parte por ti, ¿qué diferencia a lo que agradeces de lo que te irrita?",
+    "opciones": [
+      "Hay un terreno donde agradezco de verdad que alguien tome las riendas, me guíe o incluso me corrija con franqueza —lo siento como un alivio y una muestra de cuidado—, mientras que en otro ámbito distinto los consejos insistentes me generan fastidio o ganas de cumplir rápido para que me dejen en paz.",
+      "En general, cuando alguien me corrige o quiere resolver algo que me cuesta, primero siento recelo o necesidad de demostrar que puedo cumplir por mi cuenta, y solo después evalúo si su ayuda me sirve.",
+      "Tiendo a confiar rápido y absorber casi sin filtro las indicaciones de alguien cercano en aquello que me falta, al punto de perder impulso si nadie me orienta o me da tranquilidad en ese terreno.",
+      "Ninguna de las anteriores refleja cómo reacciono cuando alguien interviene en mis puntos débiles."
+    ]
+  },
+  "18": {
+    "enunciado": "Piensa en un terreno que te entusiasma y en el que sueles esforzarte para hacerlo bien. Si llevas tiempo dedicándole energía pero nadie reconoce tu esfuerzo, y además alguien critica tu desempeño ahí, ¿qué pasa contigo?",
+    "opciones": [
+      "Aunque me importe mejorar, mi criterio interno sobre si algo está bien hecho se mantiene firme; sigo adelante por convicción o interés propio sin que la falta de aplauso apague mis ganas.",
+      "La falta de reconocimiento me desinfla rápido y una crítica en ese punto me pega más de lo que quisiera admitir: cuando alguien valida que lo hago bien me enciendo al máximo, pero si siento indiferencia pierdo impulso.",
+      "Depende totalmente de qué tema sea; no tengo un patrón único frente a la falta de reconocimiento."
+    ]
+  },
+  "19": {
+    "enunciado": "Llegas a un grupo nuevo de trabajo o amigos y conoces gente. ¿En qué te fijas primero de cada persona?",
+    "opciones": [
+      "En cómo es y qué hace cada uno, sin importar su grupo o título. Trato igual al jefe que al nuevo.",
+      "Me fijo primero en lo que cada persona sabe hacer. Aunque note los grupos, no encasillo a nadie por ellos.",
+      "Noto enseguida a qué grupo, nivel o círculo pertenece cada quien. Me sale natural ubicar a cada uno dentro de su grupo.",
+      "Aunque intente tratar a todos igual, noto quién es de «los míos» y qué nivel o grupo tiene cada uno.",
+      "Ninguna de las anteriores describe cómo percibo a las personas en un entorno nuevo."
+    ]
+  },
+  "20": {
+    "enunciado": "Te aparece un problema nuevo en el día que no estaba en tu rutina. ¿Cómo te organizas para resolverlo?",
+    "opciones": [
+      "Lo resuelvo en el momento con lo que tengo a mano. Si mañana cambia todo, busco otra salida distinta.",
+      "Prefiero improvisar una salida práctica para hoy antes que armar un método general para todos los casos futuros.",
+      "Primero veo cómo encaja esto en mi plan general. Ajusto el método para que me sirva a futuro y me evite líos.",
+      "Me cuesta avanzar si no pienso antes qué pasará después o si siento que solo pongo parches sueltos.",
+      "Ninguna de las anteriores describe cómo abordo una tarea nueva."
+    ]
+  },
+  "21": {
+    "enunciado": "Alguien invade tu espacio o intenta imponerte condiciones donde no está claro quién manda. ¿Qué haces?",
+    "opciones": [
+      "Mido rápido la fuerza de cada lado y decido cuánta firmeza usar o cuándo ceder, con calma y sin exagerar.",
+      "Paso de evitar el choque a responder muy duro por una regla de respeto, sin encontrar un punto medio.",
+      "La presión directa me frena o cansa rápido. Me cierro sin negociar o agradezco que otro ponga límites por mí.",
+      "Ninguna de las anteriores describe cómo manejo una disputa de espacio o autoridad."
+    ]
+  },
+  "22": {
+    "enunciado": "Tienes que decidir si esperar el momento justo o actuar ya en un asunto sin fechas fijas. ¿Cómo manejas el tiempo?",
+    "opciones": [
+      "Siento hacia dónde va el asunto y cuándo es el momento justo para actuar, sin angustiarme por no tener fechas.",
+      "Me guío por reglas de puntualidad o experiencias pasadas («si pasa X, viene Y»). Si todo cambia, me cuesta calcular.",
+      "No confío en corazonadas sin hechos. Me apuro de más por no llegar tarde, me agobia esperar o agradezco que alguien me advierta qué evitar.",
+      "Ninguna de las anteriores refleja cómo evalúo el momento oportuno."
+    ]
+  },
+  "23": {
+    "enunciado": "Al conversar en grupo o resolver un desacuerdo de fondo, ¿qué tipo de sintonía pesa más para ti de manera natural?",
+    "opciones": [
+      "Que compartamos una misma comprensión de las ideas y sintonía emocional en el momento; me entusiasma alinear definiciones (\"qué entendemos por X\") y mover el ánimo común.",
+      "Tiendo a explicar primero la lógica detrás de lo que digo y valoro que el ambiente sea expresivo o animado, más allá de las reglas formales de cortesía.",
+      "Que haya hechos concretos comprobables y respeto por la distancia y el vínculo personal real; prefiero hablar de cosas prácticas y lealtades reales antes que debatir definiciones o animar el clima.",
+      "Valoro que cada quien hable claro y directo sobre lo que funciona y dónde está parado en la relación, sin necesidad de generar entusiasmo grupal ni unificar definiciones teóricas.",
+      "Ninguna de las anteriores describe qué tipo de sintonía priorizo."
+    ]
+  },
+  "24": {
+    "enunciado": "Cuando estás explicando una idea importante o tratando de aclarar un tema con alguien, ¿cómo fluye naturalmente tu forma de conversar?",
+    "opciones": [
+      "Necesito el ida y vuelta constante: lanzo preguntas, tanteo qué piensa el otro, ajusto el ángulo con sus respuestas y construyo la idea en diálogo abierto.",
+      "Aunque tenga una idea formada, suelo abrir espacio para contrastar y verificar cómo lo ve la otra persona antes de dar el tema por cerrado.",
+      "Suelo desarrollar mi punto de corrido como un bloque completo: prefiero exponer la idea entera sin que me interrumpan a mitad, y solo después escuchar otra postura igual de completa.",
+      "Tiendo a afirmar lo que pienso de manera directa y continua; las charlas llenas de interrupciones o preguntas sueltas sin cerrar me cortan el hilo.",
+      "Ninguna de las anteriores describe mi ritmo al conversar."
+    ]
+  },
+  "25": {
+    "enunciado": "Al proyectar un trabajo largo o un cambio de vida importante, ¿qué parte tienes nítida en la cabeza y qué parte dejas más flexible?",
+    "opciones": [
+      "Tengo clarísimo el objetivo final y hacia dónde quiero llegar; los pasos intermedios los puedo cambiar, delegar o improvisar con tal de alcanzar ese punto.",
+      "Suelo partir de la meta o imagen final y luego busco qué camino me acerca más rápido a ella, aunque no tenga todos los detalles resueltos.",
+      "Tengo mucha claridad en los pasos inmediatos, el método y lo que toca hacer hoy para avanzar bien; la meta final a muy largo plazo puede ir ajustándose según lo que dé el terreno.",
+      "Prefiero asegurar primero cada etapa o maniobra cercana antes de comprometerme con una visión lejana rígida.",
+      "Ninguna de las anteriores refleja cómo organizo metas y pasos."
+    ]
+  }
 }

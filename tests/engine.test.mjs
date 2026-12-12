@@ -4,6 +4,7 @@ import { construirModelo } from '../js/model.js';
 import { compilarEfectos, compilarBanco, Motor } from '../js/engine.js';
 import { validarBanco } from '../js/schema.js';
 import { buscarJerga } from '../tools/jerga.mjs';
+import { ORDEN_VENTANA } from '../tools/importar-modulos.mjs';
 import { tipos, config, preguntas, nuevoMotor, responderComo, respuestaComo, fasesDe } from './helpers.mjs';
 
 const modelo = construirModelo(tipos, config.posiciones);
@@ -603,12 +604,12 @@ test('Módulos de 22: los 16 sociotipos tienen 22 preguntas con orden 1–22 y v
   assert.equal(config.partes.especial, 22);
   assert.equal(config.partes.extra, 22);
   for (const t of modelo.codigos) {
-    const div = modulo(t);
+    const div = [...modulo(t)].sort((x, y) => x.orden - y.orden); // en el archivo van en el orden de la fuente; `orden` es el de servicio
     assert.equal(div.length, 22, t);
     assert.deepEqual(div.map((q) => q.orden), Array.from({ length: 22 }, (_, i) => i + 1), t);
     assert.deepEqual(div.map((q) => q.bloque), BLOQUES, t);
     div.forEach((q) => {
-      assert.equal(q.id, `E-${t}-${String(q.orden).padStart(2, '0')}`);
+      assert.equal(q.id, `E-${t}-${String(q.orden <= 8 ? ORDEN_VENTANA[q.orden - 1] : q.orden).padStart(2, '0')}`); // el id conserva el número de la fuente; solo cambia el orden en que se sirve
       assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
       const ult = q.opciones.at(-1);
       assert.equal(ult.neutra, true, `${q.id}: la última opción es el escape «ninguna de las anteriores»`);
@@ -683,7 +684,22 @@ test('Reubicación: tras las 8 preguntas de la ventana, un rival claro (≥ 2.0 
   assert.equal(cod(m, m.extraTipo), 'SLE');
   assert.equal(m.n, config.partes.general + 8);
   assert.equal(m.totalEstimado, m.n + config.partes.extra);
-  assert.equal(m.siguiente().id, 'E-SLE-01');
+  assert.equal(m.siguiente().id, 'E-SLE-07');
+});
+test('Ventana de 8: se sirve P07, P01, P04, P08, P02, P05, P03, P06 y hay una primera revisión tras la 4.ª con margen +0.5', () => {
+  assert.deepEqual(ORDEN_VENTANA, [7, 1, 4, 8, 2, 5, 3, 6]);
+  assert.deepEqual(config.corteTemprano.ventanas, [4, 8]);
+  const m = enModulo('ILI');
+  assert.deepEqual([1, 2, 3, 4].map(() => { const q = m.siguiente(); m.responder(respuestaComo(q, modelo.indice.ILI)); return q.id; }), ['E-ILI-07', 'E-ILI-01', 'E-ILI-04', 'E-ILI-08']);
+  // la 4.ª ya se contestó (sin salto): se repite el escenario fijando puntos justo antes de la 4.ª
+  const corto = (ventaja) => {
+    const k = enModulo('ILI'); responderN(k, 'ILI', 3); fijar(k, { ILI: 0, ESI: ventaja });
+    k.responder(k.siguiente().opc.findIndex((o) => o.neutra)); // la neutra no mueve los puntajes
+    return k;
+  };
+  assert.equal(corto(2.4).fase, 'especial'); // < 2.0 + 0.5: todavía no
+  const k = corto(3);
+  assert.equal(k.fase, 'extra'); assert.equal(cod(k, k.extraTipo), 'ESI'); assert.equal(k.n, config.partes.general + 4);
 });
 test('Reubicación: sin ventaja suficiente, con dos rivales empatados o antes de la P08 no hay cambio de módulo', () => {
   let m = enModulo('ILE'); responderN(m, 'ILE', 6); fijar(m, { ILE: 3, SLE: 30 });
@@ -715,7 +731,7 @@ test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa si
   assert.equal(cod(k, k.extraTipo), 'ESE');
   assert.equal(k.reubicaciones, 2);
   assert.equal(k.fase, 'extra');
-  assert.equal(k.siguiente().id, 'E-ESE-01');
+  assert.equal(k.siguiente().id, 'E-ESE-07');
   let q; while ((q = k.siguiente())) k.responder(respuestaComo(q, modelo.indice.ESE));
   assert.equal(k.finalizado, true);
   assert.equal(k.reubicaciones, 2);

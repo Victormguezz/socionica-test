@@ -23,6 +23,12 @@ const RUTA_TIPOS = new URL('../data/tipos.json', import.meta.url);
 
 const CODIGOS = 'ILE SEI ESE LII EIE LSI SLE IEI SEE ILI LIE ESI LSE EII SLI IEE'.split(' ');
 
+// Orden en que se SIRVEN las 8 preguntas de la ventana (el id y el texto conservan el número de la fuente):
+// P07, P01, P04, P08, P02, P05, P03, P06 → una pregunta de cada familia de rivales (Movilizadora, Negocios, cuasi-idéntico)
+// en las 4 primeras, para que la primera revisión de reubicación (tras la 4.ª) ya tenga evidencia de las tres.
+export const ORDEN_VENTANA = [7, 1, 4, 8, 2, 5, 3, 6];
+export const ordenServido = (n) => (n <= 8 ? ORDEN_VENTANA.indexOf(n) + 1 : n);
+
 export function leerModulo(texto, codigo, tipos) {
   const t = tipos.find((x) => x.codigo === codigo);
   const errores = [];
@@ -83,10 +89,10 @@ export function leerModulo(texto, codigo, tipos) {
       const j = buscarJerga(x);
       if (j) errores.push(`${d}: jerga «${j.palabra}» en «…${j.contexto}…»`);
     }
-    return { id: `E-${codigo}-${String(p.orden).padStart(2, '0')}`, parte: 'especial', paraTipo: codigo, orden: p.orden, bloque: p.bloque, tema: `modulo-bloque-${p.bloque}`, tipo: 'choice', texto: p.texto, opciones };
+    return { id: `E-${codigo}-${String(p.orden).padStart(2, '0')}`, parte: 'especial', paraTipo: codigo, orden: ordenServido(p.orden), bloque: p.bloque, tema: `modulo-bloque-${p.bloque}`, tipo: 'choice', texto: p.texto, opciones };
   });
   if (salida.length !== 22) errores.push(`${codigo}: ${salida.length} preguntas (se esperaban 22)`);
-  salida.forEach((q, i) => { if (q.orden !== i + 1) errores.push(`${codigo}: el orden no es 1…22 sin huecos (aparece ${q.orden} en la posición ${i + 1})`); });
+  salida.forEach((q, i) => { if (q.orden !== ordenServido(i + 1)) errores.push(`${codigo}: el orden no es 1…22 sin huecos (aparece ${q.orden} en la posición ${i + 1})`); });
   const subs = salida.filter((q) => q.opciones.some((o) => o.efectos.subtipo)).length;
   if (subs < 5) errores.push(`${codigo}: solo ${subs} preguntas miden subtipo (se esperaban 5)`);
   if (!t) errores.push(`${codigo}: no existe en tipos.json`);

@@ -3,7 +3,7 @@
 //
 //   Parte 1 «general»   (25): orden fijo; deja probabilidades por sociotipo.
 //   Parte 2 «especial»  (20): la división del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
-//                             Tras la ventana de 8 preguntas del módulo puede reubicarse hasta 2 veces (corteTemprano).
+//                             Tras la 4.ª y la 8.ª pregunta del módulo (corteTemprano.ventanas) puede reubicarse hasta 2 veces.
 //   Parte 3 «extra»     (20): solo si tras la Parte 2 el resultado cambió, hay duda o hubo corte temprano: otra división. Máximo 65.
 //   «desempate»         (+1, hasta 2): pregunta global por cuarteto (E/I y N/S) que se lanza como máximo una vez por sesión cuando
 //                             el cuarteto del líder queda empatado (fin de Parte 1, fin de Parte 2 o al redirigir por corte temprano). Tope total 67.
@@ -388,7 +388,8 @@ export class Motor {
    */
   _corteTemprano(fase, q) {
     const ct = this.cfg.corteTemprano;
-    if (!ct || q.orden !== ct.ventana) return false;
+    const ventanas = ct ? [].concat(ct.ventanas ?? ct.ventana) : [];
+    if (!ct || !ventanas.includes(q.orden)) return false;
     const margenes = [].concat(ct.margen);
     const n = this.reubicaciones ?? 0;
     const redirigido = fase === 'extra' && this.ruta === 'rol';
@@ -398,7 +399,9 @@ export class Motor {
     const otros = this.modelo.tipos.map((_, k) => k).filter((k) => !visitados.has(k)).sort((x, y) => this.puntajes[y] - this.puntajes[x]);
     const [mejor, segundo] = otros;
     const vuelta = fase === 'extra' && mejor === this.candidato;
-    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < (vuelta ? margenes[0] : (margenes[n] ?? margenes.at(-1)))) return false;
+    const temprana = q.orden < Math.max(...ventanas); // revisiones anteriores a la última ventana: exigen un poco más de ventaja
+    const margen = (vuelta ? margenes[0] : (margenes[n] ?? margenes.at(-1))) + (temprana ? (ct.extraTemprana ?? 0) : 0);
+    if (mejor === undefined || this.puntajes[mejor] - this.puntajes[ref] < margen) return false;
     if (segundo !== undefined && this.puntajes[mejor] - this.puntajes[segundo] < (ct.consistencia ?? 0)) return false;
     this.reubicaciones = n + 1;
     if (fase === 'especial') { this._cerrarPorRol(this.modelo.tipos[mejor].codigo); return true; }
