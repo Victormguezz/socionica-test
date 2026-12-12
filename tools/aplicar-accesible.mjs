@@ -1,12 +1,12 @@
 // Aplica la reescritura accesible (Gemini Notebook) a los módulos de docs/fuentes-gemini/modulos-20/<TIPO>.md.
 // Sustituye SOLO el enunciado (P:) y el texto de las opciones (A)…E)). Las líneas M: (pesos) NO se tocan.
-// Fuente: docs/fuentes-gemini/gamma-accesible/<TIPO>.md (## NN, P:, A)…, W: pesos tal como los dio Gemini).
+// Fuente: docs/fuentes-gemini/texto-accesible/<TIPO>.md (## NN, P:, A)…, W: pesos tal como los dio Gemini).
 // Verifica que W (Gemini) coincida con M (banco) tras normalizar; si no coincide, aborta sin escribir.
 // Uso: node tools/aplicar-accesible.mjs ESI ILI LIE SEE        (sin --escribir solo informa)
 //      node tools/aplicar-accesible.mjs --escribir ESI ILI LIE SEE
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DIR_FUENTE = new URL('../docs/fuentes-gemini/gamma-accesible/', import.meta.url);
+const DIR_FUENTE = new URL('../docs/fuentes-gemini/texto-accesible/', import.meta.url);
 const DIR_MODULOS = new URL('../docs/fuentes-gemini/modulos-20/', import.meta.url);
 const args = process.argv.slice(2);
 const escribir = args.includes('--escribir');
