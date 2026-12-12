@@ -10,7 +10,7 @@ Documento de trabajo. Resume el método, el estándar de calidad, los prompts, e
 | Alpha | ILE, SEI, ESE, LII | Reescrita, aprobada e integrada en local (2026-12-12), sin commit. Se usó el formato con «Qué compara / Razonamiento / Puntaje · Etiqueta» (`/tmp/gen/<TIPO>-parte1.md`; ver `modulo.py`/`cuadra.py`), y el extractor lee «Puntaje:» además de «Pesos:». Textos en `texto-accesible/{ESE,LII,SEI,ILE}.md`. |
 | Beta | SLE, IEI, LSI, EIE | Reescrita, aprobada e integrada en local (2026-12-12), sin publicar. Orden seguido: EIE, IEI, LSI, SLE; sus preguntas gemelas reutilizan el texto aprobado de otros módulos. |
 
-Estructura idéntica en los 16 módulos: 22 preguntas; bloques 1–8 (ventana), 9–13 (subtipo), 14–15, 16–18 (espejo), 19–22 (pariente); el escape «Ninguna de las anteriores…» va siempre al final; 10 efectos de subtipo por módulo.
+Estructura idéntica en los 16 módulos: 22 preguntas; bloques 1–8 (ventana), 9–13 (subtipo), 14–15, 16–18 (espejo), 19–22 (pariente); el escape «Ninguna de las anteriores…» va siempre al final; 10 efectos de subtipo por módulo. **Ojo:** el número de cada pregunta (P01–P22) es el de la fuente y el del id; el orden en que se sirve la ventana de 8 es P07, P01, P04, P08, P02, P05, P03, P06 (lo fija `ORDEN_VENTANA` en `tools/importar-modulos.mjs`), así que no hay que renumerar nada al reescribir.
 
 ## 2. Reglas permanentes (no negociables)
 - **No hago commit, push ni publicación sin orden explícita** («súbelo» = `diseno`; «publícalo» = fusionar en `main` quitando `maquetas/`, `docs/capturas/`, `assets/fuentes/`). Preguntar antes de empujar nada. Cambiar el banco **invalida el progreso guardado** de quien esté haciendo el test (huella del banco): elegir el momento.
