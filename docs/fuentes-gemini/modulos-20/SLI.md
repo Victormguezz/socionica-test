@@ -1,148 +1,148 @@
 # SLI
 ## 01 | 1
-P: En tu estado más natural cuando nadie te apura, ¿en qué habita espontáneamente tu atención de fondo y qué manejas solo como una pauta secundaria?
-A) Habito en la realidad física y sensorial inmediata: noto al instante la calidad de los materiales, la comodidad del espacio, qué entorpece el funcionamiento práctico de un objeto y cómo hacer que todo rinda con mínimo desgaste; mantengo un ritmo sereno y sin prisas para que las ideas maduren, pero no suelo hacer pronósticos estratégicos a muy largo plazo.
-B) Me anclo mucho más en la calidad tangible, el bienestar físico y la funcionalidad concreta del presente que en especular sobre escenarios futuros.
-C) Habito en el flujo del tiempo y la causalidad histórica: observo hacia dónde convergen los acontecimientos, qué tendencias se están gestando y dónde va a quebrar un sistema dentro de meses o años; puedo cuidar mi aspecto o estilo si hace falta, pero mi mente vive proyectando trayectorias y riesgos futuros.
-D) Me absorbe más anticipar la evolución a largo plazo de los procesos y sus puntos de quiebre que ajustar detalles físicos del entorno inmediato.
+P: Cuando estás tranquilo y nadie te apura, ¿en qué se fija tu mente de forma natural y qué dejas en segundo plano?
+A) Vivo atento a lo físico y real: noto al instante la calidad de los materiales y la comodidad del lugar. Veo qué frena el funcionamiento de un objeto y cómo lograr que rinda con el menor desgaste. Llevo un ritmo sereno para que las ideas maduren, pero no suelo hacer planes estratégicos a muy largo plazo.
+B) Me fijo mucho más en la calidad real, el bienestar físico y que las cosas funcionen hoy que en imaginar escenarios futuros.
+C) Vivo atento al paso del tiempo y a cómo una cosa lleva a otra. Observo hacia dónde van los hechos, qué tendencias crecen y dónde fallará un sistema en meses o años. Puedo cuidar mi aspecto si hace falta, pero mi mente vive proyectando cambios y riesgos futuros.
+D) Me atrae más anticipar cómo evolucionan los procesos y dónde pueden fallar a futuro que ajustar detalles físicos del entorno.
 E) Ninguna de las anteriores describe en qué habita mi atención de fondo.
 M: A (+2.0 SLI, +1.0 SEI, -1.5 ILI) | B (+1.0 SLI, +1.0 LSE) | C (+2.0 ILI, +1.0 IEI, -1.5 SLI) | D (+1.0 ILI) | E (0)
 ## 02 | 1
-P: Cuando te sientes apático o estancado por dentro, ¿qué aporte de otra persona te devuelve la energía con más claridad y qué actitud externa te genera rechazo?
-A) Me despierta la vida alguien entusiasta e imaginativo que me muestre posibilidades nuevas, reconozca mis capacidades concretas y me inspire un rumbo interesante que despierte mis ganas de crear; en cambio, si alguien intenta presionarme o mandarme con fuerza directa, me cierro y me planto sin ceder.
-B) Agradezco sobre todo a quien me trae ideas frescas, descubre lo que puedo aportar y me saca de la monotonía sin presionarme.
-C) Me tranquiliza y activa tener cerca a alguien decidido, seguro y con fuerza práctica que tome las riendas en el mundo real y me diga «tranquilo, vamos a abrirnos paso»; en cambio, escuchar demasiadas hipótesis especulativas o alternativas sueltas sin sentido práctico me aburre o las descarto rápido.
-D) Valoro más a quien irradia firmeza resolutiva para ejecutar en la realidad que a quien me llena de opciones hipotéticas.
+P: Cuando te sientes sin ganas o estancado por dentro, ¿qué ayuda de otra persona te devuelve la energía y qué actitud te genera rechazo?
+A) Me despierta alguien entusiasta e imaginativo que me muestre caminos nuevos. Agradezco que vea mis capacidades reales y me inspire un rumbo interesante para crear. En cambio, si alguien intenta presionarme o mandarme a la fuerza, me cierro y me planto sin ceder.
+B) Agradezco sobre todo a quien trae ideas frescas, ve lo que puedo aportar y me saca de la rutina sin presionarme.
+C) Me calma y me activa alguien decidido, seguro y práctico que tome las riendas y diga «tranquilo, vamos a abrirnos paso». En cambio, escuchar demasiadas ideas sueltas sin sentido práctico me aburre o las descarto rápido.
+D) Valoro más a quien transmite firmeza para actuar en la realidad que a quien me llena de opciones hipotéticas.
 E) Ninguna de las anteriores refleja qué me devuelve la energía.
 M: A (+2.0 SLI, +1.0 SEI, -1.5 ILI) | B (+1.0 SLI) | C (+2.0 ILI, +1.0 IEI, -1.5 SLI) | D (+1.0 ILI) | E (0)
 ## 03 | 1
-P: Ante un proyecto nuevo o una propuesta ambiciosa, ¿cómo reaccionan tu filtro inicial y tu ritmo de decisión?
-A) No me apuro a forzar cierres ni gasto energía en trabajo inútil hasta que las condiciones maduren y el entorno sea cómodo; confío en resolver con lo que tenga a mano en el momento y suelo partir de lo que ya funciona para optimizarlo, expresando incluso mis críticas con afirmaciones irónicas más que negando todo de entrada.
-B) Cuido mi descanso y prefiero esperar el momento cómodo y óptimo antes que desgastarme en esfuerzos forzados.
-C) Mi primer filtro es escéptico y crítico: detecto enseguida qué falta, dónde está la grieta y qué puede salir mal; anticipo contingencias por adelantado para cubrir riesgos, y cuando decido que una meta realmente vale la pena me comprometo con determinación firme hasta cerrarla.
-D) Analizo primero las vulnerabilidades ocultas y los riesgos de fracaso antes de confiar en cualquier propuesta optimista.
+P: Ante un proyecto nuevo o una propuesta grande, ¿cómo funcionan tu primer filtro y tu ritmo para decidir?
+A) No apuro cierres ni gasto energía en vano hasta que el entorno sea cómodo y todo madure. Confío en resolver con lo que tengo a mano en el momento. Suelo partir de lo que ya funciona para mejorarlo, y mis críticas suelen ir con ironía, más que rechazando todo de entrada.
+B) Cuido mi descanso y prefiero esperar el momento cómodo y adecuado antes que desgastarme en esfuerzos forzados.
+C) Mi primer filtro es escéptico y crítico: noto enseguida qué falta, dónde está la grieta y qué puede salir mal. Preveo imprevistos por adelantado para cubrir riesgos. Cuando decido que una meta vale la pena, me comprometo firme hasta cerrarla.
+D) Analizo primero los puntos débiles ocultos y los riesgos de fracaso antes de confiar en cualquier propuesta optimista.
 E) Ninguna de las anteriores describe mi filtro y mi ritmo de decisión.
 M: A (+2.0 SLI, -1.5 ILI) | B (+1.0 SLI, +1.0 SEI) | C (+2.0 ILI, -1.5 SLI) | D (+1.0 ILI) | E (0)
 ## 04 | 1
-P: Cuando entras a un proyecto o espacio compartido donde cada persona trabaja de forma desordenada, ¿qué busca hacer tu mente primero?
-A) Ajustar mi propio espacio, herramientas y método para trabajar cómodo, con alta calidad técnica y sin desperdiciar esfuerzo; mientras me dejen hacer mi parte bien y en paz, no tengo interés en mandar ni supervisar a los demás.
-B) Definir normas claras, asignar responsabilidades exactas y supervisar activamente cómo trabaja cada quien para corregir errores al instante y lograr que todo funcione como un reloj.
+P: Cuando entras a un proyecto o espacio compartido donde cada quien trabaja de forma desordenada, ¿qué busca hacer tu mente primero?
+A) Ajustar mi propio espacio, mis herramientas y mi método para trabajar cómodo, con buena calidad y sin gastar esfuerzo de más. Mientras me dejen hacer mi parte bien y en paz, no me interesa mandar ni supervisar a otros.
+B) Definir reglas claras, repartir tareas exactas y supervisar cómo trabaja cada persona. Así corrijo errores al instante y logro que todo funcione como un reloj.
 C) Ninguna de las anteriores describe qué busca hacer mi mente primero.
 M: A (+2.0 SLI, +1.0 SEI, -1.5 LSI) | B (+2.0 LSI, +1.0 LSE, -1.5 SLI) | C (0)
 ## 05 | 1
-P: Cuando estás en un ambiente muy expresivo en lo emocional o frente a un cambio lleno de posibilidades abiertas sin definir, ¿qué te recarga y qué te satura?
-A) Me agota o me deja frío tener que responder a despliegues emocionales intensos, euforia ruidosa o presión para animar el ambiente; en cambio, me despierta la curiosidad y me da frescura descubrir ideas nuevas, perspectivas distintas y oportunidades para explorar.
-B) Agradezco muchísimo estar en compañía alegre, con risas, celebraciones y calidez expresiva genuina que me saque de mi seriedad; en cambio, la ambigüedad abierta y cambiar de marco con hipótesis sin comprobar me generan inquietud y desconfianza.
+P: Cuando estás en un ambiente muy expresivo en lo emocional o frente a un cambio lleno de opciones abiertas sin definir, ¿qué te recarga y qué te satura?
+A) Me agota o me deja frío tener que responder a emociones intensas, euforia ruidosa o presión para animar el lugar. En cambio, me despierta la curiosidad y me da frescura descubrir ideas nuevas, enfoques distintos y oportunidades por explorar.
+B) Agradezco mucho estar en compañía alegre, con risas, celebraciones y calidez sincera que me saque de mi seriedad. En cambio, la falta de claridad y cambiar de plan con supuestos sin comprobar me generan inquietud y desconfianza.
 C) Ninguna de las anteriores refleja qué me recarga y qué me satura.
 M: A (+2.0 SLI, +1.0 ILI, -1.5 LSI) | B (+2.0 LSI, +1.0 LII, -1.5 SLI) | C (0)
 ## 06 | 1
-P: En segundo plano, casi sin hacer ruido, ¿qué señal humana o interna te moviliza de verdad y qué haces de forma automática?
-A) Me moviliza percibir sinceridad genuina en el trato cercano y el tono de voz de alguien, separo rápido inconsistencias lógicas en una sola frase sin detenerme a construir teorías, y manejo los plazos de tiempo solo como una pauta puntual para no quedar mal.
-B) Cuido un trato cortés y correcto por norma, me activa sentir un propósito claro de deber o rumbo a futuro, y sostengo en automático el orden material, la resistencia y los detalles prácticos del entorno.
+P: En segundo plano, casi sin hacer ruido, ¿qué señal humana o interna te mueve de verdad y qué haces en automático?
+A) Me mueve sentir sinceridad real en el trato cercano y en el tono de voz de alguien. Separo rápido fallos lógicos en una frase, sin armar teorías largas. Manejo los plazos de tiempo solo como algo puntual para cumplir.
+B) Cuido un trato cortés y correcto por norma. Me activa sentir un propósito claro de deber o rumbo a futuro. Sostengo en automático el orden material, la resistencia y los detalles prácticos del lugar.
 C) Ninguna de las anteriores describe qué me moviliza y qué hago en automático.
 M: A (+2.0 SLI, -1.5 LSI) | B (+2.0 LSI, -1.5 SLI) | C (0)
 ## 07 | 1
-P: Cuando te ocupas de la comodidad, la calidad material de las cosas o el ritmo de tu entorno cotidiano, ¿qué describe mejor tu voz interna?
-A) Percibo de forma continua y autónoma qué funciona bien, qué resulta cómodo al tacto o al uso y cómo optimizar lo material con mínimo desgaste; no necesito que nadie me anime ni me valide para saber si algo está bien hecho, porque trabajo con destreza práctica a mi propio ritmo y me basta con la calidad real del resultado.
-B) Valoro mantener un entorno cotidiano tranquilo, pulcro y armónico, pero cuando me critican en lo práctico me cuesta sostener el ritmo solo y agradezco mucho que alguien competente me marque pasos concretos; en el fondo, mi atención constante no está en optimizar objetos, sino en leer la sinceridad moral de las personas y en quién podrían llegar a convertirse.
-C) Cuando me siento bien y en confianza, disfruto cuidar detalles de comodidad y calidez para crear un ambiente armónico, pero si falta respaldo o armonía afectiva me retraigo rápido; mi mente vive casi todo el tiempo analizando principios lógicos y verificando por qué funciona un sistema, mucho más que inmersa en las sensaciones físicas inmediatas.
+P: Cuando te ocupas de la comodidad, la calidad de las cosas o el ritmo de tu entorno diario, ¿qué describe mejor tu voz interna?
+A) Noto de forma natural qué funciona bien, qué es cómodo al usarlo y cómo mejorar lo material sin gastar energía de más. No necesito que nadie me anime ni me apruebe para saber si algo está bien hecho. Trabajo con habilidad práctica a mi propio ritmo y me basta con la calidad real del resultado.
+B) Valoro tener un entorno diario tranquilo, limpio y armónico. Pero si me critican en lo práctico me cuesta sostener el ritmo solo, y agradezco que alguien capaz me marque pasos concretos. En el fondo, mi atención constante busca leer la sinceridad de la gente y en quién podría convertirse.
+C) Cuando me siento bien y en confianza, disfruto cuidar detalles de comodidad y calidez para crear armonía. Pero si falta apoyo o buen trato, me cierro rápido. Mi mente vive casi todo el tiempo analizando principios lógicos y por qué funciona un sistema, mucho más que en las sensaciones físicas.
 D) Ninguna de las anteriores refleja mi voz interna.
 M: A (+2.0 SLI, -1.5 EII, -1.5 LII) | B (+2.5 EII, -1.5 SLI, -1.0 LII) | C (+2.5 LII, -1.5 SLI, -1.0 EII) | D (0)
 ## 08 | 1
-P: Frente a la presión de imponerse con fuerza directa o ante la exigencia de responder a un clima emocional intenso, ¿qué te bloquea o desgasta más por dentro?
-A) Si alguien intenta presionarme o meterse en un pulso de poder sin base real, corto el asunto en seco en su límite práctico y sigo con lo mío; lo que de verdad me agota y deja en blanco es la exigencia de mostrar entusiasmo expresivo, animar un grupo o fingir calidez emocional que no siento.
-B) Puedo mantener un trato suave y evitar excesos dramáticos, pero la confrontación directa, los tonos dominantes y las competencias agresivas de voluntad me paralizan o me hacen ceder terreno con malestar; cuando me siento sobrepasado, lo que más me alivia es que alguien sereno y práctico me dé dirección clara.
-C) Al contrario de agotarme la alegría externa, agradezco muchísimo rodearme de personas cálidas, entusiastas y expresivas que me saquen de mi encierro mental; lo que me irrita profundamente y me hace plantar con terquedad rígida es que intenten darme órdenes, presionarme por la fuerza o controlar mi autonomía.
+P: Ante la presión de imponerse por la fuerza o ante la exigencia de responder a un clima emocional intenso, ¿qué te frena o desgasta más por dentro?
+A) Si alguien intenta presionarme o entrar en un choque de fuerza sin base real, corto el asunto en seco y sigo con lo mío. Lo que de verdad me agota y me deja en blanco es que me pidan mostrar entusiasmo, animar un grupo o fingir calidez que no siento.
+B) Puedo mantener un trato suave y evitar dramas. Pero los choques directos, los tonos dominantes y las competencias agresivas me frenan mucho o me hacen ceder con malestar. Cuando me siento sobrepasado, lo que más me alivia es que alguien sereno y práctico me dé dirección clara.
+C) Al contrario de cansarme la alegría de otros, agradezco muchísimo rodearme de gente cálida, entusiasta y expresiva que me saque de mi mundo mental. Lo que me irrita de verdad y me hace plantarme firme sin ceder es que intenten darme órdenes, presionarme o controlar mi libertad.
 D) Ninguna de las anteriores describe qué me bloquea o desgasta más.
 M: A (+2.0 SLI, -1.5 EII, -1.5 LII) | B (+2.5 EII, -1.5 SLI, -1.0 LII) | C (+2.5 LII, -1.5 SLI, -1.0 EII) | D (0)
 ## 09 | 2
-P: En una conversación cotidiana o entorno laboral, ¿qué presencia proyectas de forma espontánea?
-A) Tranquilo, discreto, modesto y poco demostrativo; sostengo mis opiniones con datos concretos sin exagerar y, cuando algo me absorbe, me retiro en silencio a mi propio mundo.
-B) Independiente, directo, algo impaciente y con dignidad fría; mantengo cierta distancia y en la charla puedo sonar irónico o mordaz, alternando calma contemplativa con arranque rápido.
-C) Cálido, sonriente, suave y muy atento a hacer reír o bromear para mantener el buen humor emocional de toda la mesa.
+P: En una charla cotidiana o en el trabajo, ¿qué presencia muestras de forma natural?
+A) Tranquilo, discreto, modesto y poco expresivo. Sostengo mis opiniones con datos concretos sin exagerar y, cuando algo me absorbe, me retiro en silencio a mi propio mundo.
+B) Independiente, directo, algo impaciente y con dignidad fría. Mantengo cierta distancia y al hablar puedo sonar irónico o cortante, pasando de la calma a la acción rápida.
+C) Amable, sonriente y cercano. Estoy atento al ánimo del grupo y busco que todos se sientan cómodos y bien recibidos.
 D) Ninguna de las anteriores describe mi presencia habitual.
 M: A (+1.0 SLI, +2.0 SLI-Si) | B (+1.0 SLI, +2.0 SLI-Te) | C (+1.5 SEI, -1.0 SLI) | D (0)
 ## 10 | 2
 P: Cuando alguien discute contigo sobre un tema que conoces bien o notas que heriste a alguien con un comentario, ¿cómo reaccionas?
-A) Mantengo la calma y defiendo mi postura con firmeza obstinada apoyándome únicamente en hechos comprobados, sin ceder ante suposiciones.
-B) Puedo responder de forma demasiado directa, cortante o impaciente si critican lo que domino; pero si noto que ofendí de verdad a alguien que respeto, me arrepiento y suavizo el trato con una broma o disculpa.
-C) Doy cátedra escéptica señalando con cinismo filosófico que todo el proyecto está condenado a fracasar a largo plazo.
+A) Mantengo la calma y defiendo mi postura con firmeza apoyándome solo en hechos comprobados, sin ceder ante suposiciones.
+B) Puedo responder de forma demasiado directa, cortante o impaciente si critican lo que domino. Pero si noto que ofendí de verdad a alguien que respeto, me arrepiento y suavizo el trato con una broma o disculpa.
+C) Tomo distancia con escepticismo y observo cómo se van dando los hechos. En vez de discutir, señalo con calma a dónde creo que llevará esto con el tiempo.
 D) Ninguna de las anteriores refleja cómo reacciono en un desacuerdo.
 M: A (+1.0 SLI, +2.0 SLI-Si) | B (+1.0 SLI, +2.0 SLI-Te) | C (+1.5 ILI, -1.0 SLI) | D (0)
 ## 11 | 2
-P: Al trabajar en un proyecto práctico u objeto que estás construyendo o reparando, ¿qué te sale de forma natural?
-A) Me tomo el tiempo necesario para refinar cada detalle material o intelectual con paciencia y cuidado artesanal hasta que quede impecable antes de cerrarlo.
-B) Me gusta la variedad, las impresiones nuevas y moverme rápido entre mejoras: apenas detecto algo incómodo o ineficiente, lo reparo, adapto y optimizo para lograr máxima comodidad práctica.
-C) Me pongo de inmediato a organizar a todo el equipo, asignar tareas y exigir que nadie descanse hasta cumplir cada deber pendiente.
+P: Al trabajar en un proyecto práctico o algo que estás construyendo o reparando, ¿qué te sale de forma natural?
+A) Me tomo el tiempo necesario para pulir cada detalle material o de ideas con paciencia y cuidado artesanal, hasta dejarlo impecable antes de cerrarlo.
+B) Me gusta la variedad, probar cosas nuevas y moverme rápido entre mejoras. Apenas noto algo incómodo o poco práctico, lo reparo y lo ajusto para trabajar más cómodo.
+C) Organizo qué hay que hacer, reparto tareas y no paro hasta dejar cada pendiente terminado. Me cuesta frenar mientras quede algo útil por resolver.
 D) Ninguna de las anteriores describe cómo trabajo en un proyecto.
 M: A (+1.0 SLI, +2.0 SLI-Si) | B (+1.0 SLI, +2.0 SLI-Te) | C (+1.5 LSE, -1.0 SLI) | D (0)
 ## 12 | 2
-P: En tus relaciones cercanas de confianza, ¿cómo se manifiestan tu afecto y tus cambios de ánimo?
-A) Soy muy atento, cuidadoso y busco armonía refinada sin prisas; detesto la monotonía pero me irritan las parejas demasiado mandonas o invasivas, y si falta estímulo caigo en apatía.
-B) Me inclino a relaciones estables con una sola persona, expreso el afecto cuidando su comodidad práctica o bromeando para evitar cursilerías, aunque por dentro soy vulnerable a cambios bruscos de ánimo o desconfianza.
-C) Vigilo que la relación cumpla reglas estrictas de deber y jerarquía, exigiendo explicaciones exhaustivas ante cualquier ambigüedad.
+P: En tus relaciones cercanas de confianza, ¿cómo muestras tu afecto y cómo cambian tus ánimos?
+A) Soy muy atento, cuidadoso y busco armonía tranquila sin prisas. No me gusta la rutina aburrida, pero me irritan las parejas mandonas o invasivas. Si falta estímulo, caigo en desgano.
+B) Prefiero relaciones estables con una sola persona. Muestro cariño cuidando su comodidad práctica o con bromas para evitar cursilerías, aunque por dentro a veces dudo o cambio de ánimo de golpe.
+C) Me importa que en la relación cada quien cumpla su parte y sus compromisos con orden. Si algo queda ambiguo, pido explicaciones completas hasta entenderlo todo.
 D) Ninguna de las anteriores describe mi dinámica en vínculos cercanos.
 M: A (+1.0 SLI, +2.0 SLI-Si) | B (+1.0 SLI, +2.0 SLI-Te) | C (+1.5 LSI, -1.0 SLI) | D (0)
 ## 13 | 2
-P: Cuando alguien cercano te señala una fricción típica en tu forma de ser, ¿cuál suele ser?
-A) Que me encierro demasiado en mis propios asuntos, me vuelvo distante o me niego a ceder cuando ya fijé un criterio práctico.
-B) Que parezco frío, inaccesible, demasiado exigente con la puntualidad y comodidad, o que suelto verdades demasiado crudas sin filtro.
-C) Que vivo tan acelerado atendiendo negocios y obligaciones que no me detengo a descansar ni a disfrutar mi espacio.
+P: Cuando alguien cercano te señala un roce típico de tu forma de ser, ¿cuál suele ser?
+A) Que me encierro mucho en mis propios asuntos, me vuelvo distante o no cedo cuando ya decidí cómo hacer algo en la práctica.
+B) Que parezco frío, difícil de abordar o muy exigente con la puntualidad y la comodidad, o que digo verdades crudas sin filtro.
+C) Que estoy tan metido resolviendo trabajo y pendientes que me cuesta parar a descansar o disfrutar mi tiempo libre.
 D) Ninguna de las anteriores refleja mi fricción habitual.
 M: A (+1.0 SLI, +2.0 SLI-Si) | B (+1.0 SLI, +2.0 SLI-Te) | C (+1.5 LSE, -1.0 SLI) | D (0)
 ## 14 | 3
 P: Al trabajar con otras personas o explicar tus conclusiones, ¿qué patrón te representa mejor?
-A) Rechazo que traten a todos igual sin distinguir méritos ni calidad individual, y valoro los objetos, oficios o círculos que reflejan estándar alto y distinción; busco resultados tangibles concretos sin alargar procesos inútiles y suelo dialogar haciendo preguntas breves o comentarios puntuales más que discursos largos.
-B) Me importa mucho la distinción de calidad real y que se reconozca la contribución individual sin estandarizar a todo el mundo.
-C) Soy un individualista neto que evalúa a cada quien por su agudeza real sin importarme estatus ni grupos de pertenencia; sigo con interés cómo se desenvuelven los procesos históricos o técnicos paso a paso y cuando un tema me interesa puedo explicarlo o narrarlo en bloques extensos de corrido.
-D) Prefiero observar los procesos de fondo con total independencia de grupos o jerarquías y exponer mis análisis completos de corrido.
+A) No me gusta que traten a todos igual sin distinguir méritos ni calidad. Valoro los objetos, oficios o grupos que cuidan un nivel alto. Busco resultados concretos sin alargar pasos inútiles, y suelo hablar con preguntas cortas o comentarios puntuales más que con discursos largos.
+B) Me importa mucho la calidad real y que se reconozca lo que aporta cada persona, sin meter a todos en el mismo molde.
+C) Soy muy independiente y evalúo a cada quien por su lucidez real, sin importarme rangos ni grupos. Me interesa cómo avanzan los procesos técnicos o históricos paso a paso, y cuando un tema me atrapa puedo explicarlo largo y de corrido.
+D) Prefiero observar cómo avanzan las cosas a fondo sin depender de grupos o rangos, y contar mis análisis completos de corrido.
 E) Ninguna de las anteriores refleja cómo trabajo y explico mis ideas.
 M: A (+2.0 SLI, +1.0 LSE, -1.5 ILI) | B (+1.0 SLI) | C (+2.0 ILI, +1.0 LIE, -1.5 SLI) | D (+1.0 ILI) | E (0)
 ## 15 | 3
-P: Al trabajar en un asunto y manejar tus estados de ánimo frente a los demás, ¿qué patrón refleja mejor tu funcionamiento habitual?
-A) Prefiero ir al resultado útil sin alargar procesos ni forzar a nadie, hablo poco o mediante preguntas puntuales, y mi estado emocional es contenido y difícil de cambiar rápido cuando algo me disgusta.
-B) Sigo el desarrollo completo paso a paso exigiendo definiciones firmes, expongo mi postura de corrido, y aunque me ponga estricto en el momento, mi estado emocional suele suavizarse rápido si el clima mejora.
+P: Al trabajar en un asunto y manejar tus ánimos frente a los demás, ¿qué refleja mejor tu forma habitual?
+A) Prefiero ir directo al resultado útil sin alargar ni forzar a nadie. Hablo poco o con preguntas puntuales, y mi estado de ánimo es contenido y tarda en cambiar si algo me molesta.
+B) Sigo todo el camino paso a paso pidiendo reglas claras, y explico mi postura de corrido. Aunque me ponga estricto en el momento, mi ánimo suele suavizarse rápido si el ambiente mejora.
 C) Ninguna de las anteriores describe mi patrón habitual.
 M: A (+2.0 SLI, -1.5 LSI) | B (+2.0 LSI, -1.5 SLI) | C (0)
 ## 16 | 4
-P: Entre producir resultados útiles y cuidar tu comodidad física y ritmo personal, ¿qué manda por encima de lo otro en tu día a día?
-A) Manda mi bienestar físico, la calidad tangible de lo que hago y evitar el desgaste inútil: trabajo con eficiencia y alta destreza en lo que me interesa, pero a mi propio ritmo, sin apuros y priorizando estar cómodo y sin presión.
-B) Manda la responsabilidad productiva y que las tareas queden hechas: me cuesta relajarme o descansar mientras haya pendientes útiles por resolver, y pongo mi sentido de calidad práctica al servicio de mantener la operación andando sin parar.
+P: Entre producir resultados útiles y cuidar tu comodidad física y ritmo personal, ¿qué manda en tu día a día?
+A) Manda mi bienestar físico, la calidad real de lo que hago y evitar el desgaste inútil. Trabajo bien y con destreza en lo que me interesa, pero a mi propio ritmo, sin apuros y cuidando estar cómodo.
+B) Manda cumplir con el trabajo y que las tareas queden hechas. Me cuesta relajarme o descansar mientras haya pendientes útiles, y uso mi buen criterio práctico para que todo siga funcionando sin parar.
 C) Ninguna de las anteriores describe qué manda en mi día a día.
 M: A (+2.0 SLI, +1.0 SEI, -1.5 LSE) | B (+2.0 LSE, +1.0 LIE, -1.5 SLI) | C (0)
 ## 17 | 4
-P: Frente a la presión emocional de un grupo y la incertidumbre sobre los tiempos o retrasos, ¿qué manejas por cortesía puntual y qué te desestabiliza de verdad?
-A) Puedo respetar horarios o plazos de forma puntual si hace falta sin angustiarme demasiado, pero la presión de tener que mostrar entusiasmo emocional o animar un grupo ruidoso me satura y me hace cerrar.
-B) Puedo mantener un trato jovial, hospitalario o bromear un rato para romper el hielo en reuniones, pero los retrasos, perder tiempo valioso o no tener certeza de qué va a pasar a futuro me ponen muy nervioso e impaciente.
+P: Ante la presión emocional de un grupo y la falta de certeza con los tiempos o retrasos, ¿qué manejas por cortesía y qué te desestabiliza de verdad?
+A) Puedo cumplir horarios o plazos si hace falta sin angustiarme de más. En cambio, tener que mostrar entusiasmo o animar un grupo ruidoso me satura y me hace cerrar.
+B) Puedo ser cordial, recibir bien a la gente o bromear un rato para romper el hielo en reuniones. En cambio, los retrasos, perder el tiempo o no saber qué pasará después me ponen muy nervioso e impaciente.
 C) Ninguna de las anteriores refleja ese contraste en mí.
 M: A (+2.0 SLI, +1.0 ILI, -1.5 LSE) | B (+2.0 LSE, +1.0 ESE, -1.5 SLI) | C (0)
 ## 18 | 4
-P: Cuando buscas motivación externa y gestionas proyectos en marcha, ¿qué te activa más y cómo miras los riesgos?
-A) Me activa que alguien me abra horizontes nuevos e interesantes, valoro la sinceridad afectiva tranquila, parto optimizando lo que sí funciona y busco cerrar resultados concretos sin alargar pasos.
-B) Agradezco sobre todo una guía cercana que me dé calma y tacto humano en mis relaciones, disfruto ideas prácticas variadas, pero detecto primero fallos o riesgos para prevenir pérdidas y acompaño todo el proceso paso a paso.
+P: Cuando buscas motivación de afuera y manejas proyectos en marcha, ¿qué te activa más y cómo miras los riesgos?
+A) Me activa que alguien me muestre caminos nuevos e interesantes. Valoro la sinceridad tranquila en el trato. Suelo mejorar lo que ya funciona y busco cerrar resultados concretos sin alargar pasos.
+B) Agradezco sobre todo una guía cercana que me dé calma y tacto en mis relaciones. Disfruto ideas prácticas variadas, pero noto primero los fallos o riesgos para evitar pérdidas y sigo todo el proceso paso a paso.
 C) Ninguna de las anteriores describe qué me activa y cómo miro los riesgos.
 M: A (+2.0 SLI, -1.5 LSE) | B (+2.0 LSE, -1.5 SLI) | C (0)
 ## 19 | 5
-P: Aunque valoras mucho la comodidad física, la estética y la calidad sensorial del entorno, ¿al servicio de qué pones esa sensibilidad y qué te satura?
-A) La pongo al servicio de la funcionalidad y el trabajo bien hecho: reparo, diseño y optimizo cosas útiles con precisión técnica; en cambio, las demandas de expresividad emocional intensa o tener que mantener el ánimo alegre de un grupo me agotan.
-B) La pongo al servicio del clima humano y el disfrute compartido: uso el humor, la calidez y los detalles sensoriales para suavizar tensiones y alegrar a la gente; en cambio, las métricas frías de productividad y la presión por eficiencia impersonal me drenan.
+P: Aunque valoras mucho la comodidad física, el buen gusto y cómo se sienten las cosas, ¿para qué usas esa sensibilidad y qué te agota?
+A) La uso para que todo funcione bien y quede bien hecho: reparo, diseño y mejoro cosas útiles con precisión. En cambio, que me pidan mostrar emociones intensas o mantener alegre a un grupo me agota.
+B) La uso para cuidar el ambiente humano y disfrutar juntos: uso el humor, la calidez y los detalles cómodos para bajar tensiones y alegrar a la gente. En cambio, medir todo por productividad fría y eficiencia impersonal me agota.
 C) Ninguna de las anteriores refleja ese contraste en mí.
 M: A (+2.0 SLI, +1.0 LSE, -1.5 SEI) | B (+2.0 SEI, +1.0 ESE, -1.5 SLI) | C (0)
 ## 20 | 5
-P: En segundo plano, ¿qué aporte externo te toca por dentro y qué capacidad aplicas de forma casi automática?
-A) Me moviliza percibir sinceridad afectiva auténtica y trato genuino en un vínculo cercano, mientras que detectar confusiones lógicas y separar niveles de análisis en una frase breve me sale en automático.
-B) Me ordena y estimula escuchar explicaciones lógicas claras que me ayuden a entender cómo encajan las ideas, mientras que cuidar la cercanía íntima y la diplomacia personal con cada individuo me sale por reflejo.
+P: En segundo plano, ¿qué aporte de afuera te toca por dentro y qué habilidad te sale casi en automático?
+A) Me mueve sentir cariño sincero y trato genuino en un vínculo cercano. En cambio, notar fallos lógicos y aclarar un enredo en una frase corta me sale en automático.
+B) Me ordena y anima escuchar explicaciones lógicas claras que me ayuden a entender cómo encajan las ideas. En cambio, cuidar la cercanía y el tacto personal con cada quien me sale por reflejo.
 C) Ninguna de las anteriores describe qué me moviliza y qué hago en automático.
 M: A (+2.0 SLI, -1.5 SEI) | B (+2.0 SEI, -1.5 SLI) | C (0)
 ## 21 | 5
-P: Al evaluar hechos, méritos personales y cambios emocionales, ¿qué patrón refleja mejor tu forma real de ser?
-A) Me apoyo en hechos objetivos y rechazo que traten a todos igual sin distinguir méritos ni calidad real; suelo optimizar sobre lo que ya funciona y mi estado emocional es frío, contenido y lento para cambiar.
-B) Priorizo los acuerdos suaves y el trato horizontal igualitario por encima de rangos o méritos; noto rápido qué podría resultar incómodo y mis emociones fluyen o cambian de tono con facilidad según el ambiente.
+P: Al evaluar hechos, méritos personales y cambios de ánimo, ¿qué refleja mejor tu forma real de ser?
+A) Me apoyo en hechos objetivos y no me gusta que traten a todos igual sin distinguir méritos ni calidad. Suelo mejorar lo que ya funciona, y mi ánimo es frío, contenido y lento para cambiar.
+B) Priorizo los acuerdos suaves y tratar a todos por igual por encima de rangos o méritos. Noto rápido qué podría incomodar, y mis emociones cambian de tono con facilidad según el ambiente.
 C) Ninguna de las anteriores describe mi patrón habitual.
 M: A (+2.0 SLI, -1.5 SEI) | B (+2.0 SEI, -1.5 SLI) | C (0)
 ## 22 | 5
-P: Cuando quieres aportar tu mayor valor en un entorno compartido, ¿qué te sale de forma más natural?
-A) Resolver un problema práctico con mis propias manos o criterio técnico: construir, reparar o mejorar algo tangible con calidad impecable, prefiriendo trabajar con autonomía antes que socializar demasiado.
-B) Mediar entre las personas, disolver roces y crear un ambiente cálido, cómodo y alegre donde todos se sientan a gusto compartiendo juntos.
+P: Cuando quieres aportar lo mejor de ti en un grupo o lugar compartido, ¿qué te sale más natural?
+A) Resolver un problema práctico con mis propias manos o criterio técnico: construir, reparar o mejorar algo real con muy buena calidad. Prefiero trabajar por mi cuenta antes que socializar demasiado.
+B) Mediar entre las personas, bajar roces y armar un ambiente cálido, cómodo y alegre donde todos se sientan a gusto compartiendo.
 C) Ninguna de las anteriores describe cómo aporto mi mayor valor.
 M: A (+2.0 SLI, +1.0 LSE, -1.5 SEI) | B (+2.0 SEI, +1.0 ESE, -1.5 SLI) | C (0)
