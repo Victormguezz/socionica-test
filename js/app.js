@@ -75,7 +75,7 @@ function portada() {
 /** Color de fondo de la pausa: una quadra que no sea la del tipo probado (ni la de su par/rival), para no insinuarlo. Sorteo determinista. */
 function fondoPausa(parte) {
   const tipos = datos.tipos.tipos;
-  const idx = [motor.candidato, motor.extraTipo, motor.origenRol, motor.parRol].filter((x) => x !== null && x !== undefined);
+  const idx = motor.visitados;
   const fuera = new Set(idx.map((i) => tipos.find((t) => t.codigo === motor.modelo.tipos[i].codigo).quadra));
   const libres = QUADRAS.filter((q) => !fuera.has(q));
   return (libres.length ? libres : QUADRAS).slice().sort((a, b) => hash01(`${motor.semilla}|pausa${parte}|${a}`) - hash01(`${motor.semilla}|pausa${parte}|${b}`))[0];
@@ -175,18 +175,24 @@ function descripcion(d) {
 }
 
 function camino(r) {
-  const [h1, h2] = r.trayectoria.hitos;
-  const nom = (t) => `${t.codigoSubtipo} (${t.jung})`;
+  const t = r.trayectoria;
+  const nom = (x) => `${x.codigoSubtipo} (${x.jung})`;
+  const h1 = t.hitos[0];
   const pasos = [`Parte 1: tu perfil general apuntaba a ${nom(h1.top[0])}, con un ${pct(h1.top[0].prob)}.`];
-  if (r.ruta === 'confirmado') pasos.push(`Parte 2: la prueba de contraste lo confirmó, con un ${pct(h2.top[0].prob)}.`);
-  else if (r.ruta === 'rol') {
-    pasos.push(`Parte 2: tras las primeras preguntas, tus respuestas se parecían más a otro tipo (${nom(h2.top[0])}, ${pct(h2.top[0].prob)}) y lo comprobamos con su prueba.`);
-    if (r.trayectoria.reubicaciones > 1) { const h3 = r.trayectoria.hitos[2]; pasos.push(r.trayectoria.vuelta ? `Parte 2: tus respuestas volvieron a parecerse más al primero (${nom(h3.top[0])}, ${pct(h3.top[0].prob)}) y completamos su prueba, sin repetir preguntas.` : `Parte 2: volvieron a apuntar a otro tipo (${nom(h3.top[0])}, ${pct(h3.top[0].prob)}) y completamos también su prueba.`); }
+  t.trayecto.forEach((c) => {
+    const dest = c.top[0];
+    pasos.push(c.vuelta
+      ? `Parte ${c.parte}: tras ${c.k} preguntas tus respuestas volvieron a parecerse más a un tipo que ya habíamos probado (${nom(dest)}, ${pct(dest.prob)}); retomamos su prueba sin repetir preguntas.`
+      : `Parte ${c.parte}: tras ${c.k} preguntas tus respuestas se parecían más a otro tipo (${nom(dest)}, ${pct(dest.prob)}) y lo comprobamos con su prueba.`);
+  });
+  const h2 = t.hitos.find((h) => h.parte === 2 && !h.rol);
+  if (h2) {
+    if (r.ruta === 'confirmado') pasos.push(`Parte 2: la prueba de contraste lo confirmó, con un ${pct(h2.top[0].prob)}.`);
+    else if (r.ruta === 'vuelta') pasos.push(`Parte 2: la prueba de contraste apuntó a ${nom(h2.top[0])}, con un ${pct(h2.top[0].prob)}, y no al que probamos.`);
+    else pasos.push(`Parte 2: la prueba de contraste no lo aclaró: ${nom(h2.top[0])} ${pct(h2.top[0].prob)} frente a ${nom(h2.top[1])} ${pct(h2.top[1].prob)}.`);
+    const fin = t.hitos[t.hitos.length - 1].top[0];
+    if (t.extra) pasos.push(`Parte 3: la segunda comprobación ${fin.codigo === h2.top[0].codigo ? 'confirmó' : 'cambió'} el resultado.`);
   }
-  else if (r.ruta === 'vuelta') pasos.push(`Parte 2: la prueba de contraste apuntó a ${nom(h2.top[0])}, con un ${pct(h2.top[0].prob)}, y no al primero.`);
-  else pasos.push(`Parte 2: la prueba de contraste no lo aclaró: ${nom(h2.top[0])} ${pct(h2.top[0].prob)} frente a ${nom(h2.top[1])} ${pct(h2.top[1].prob)}.`);
-  const fin = r.trayectoria.hitos[r.trayectoria.hitos.length - 1].top[0];
-  if (r.trayectoria.extra) pasos.push(`Parte 3: la segunda comprobación ${fin.codigo === h2.top[0].codigo ? 'confirmó' : 'cambió'} el resultado.`);
   return pasos;
 }
 
@@ -304,7 +310,7 @@ function pintarDebug() {
   const top = motor.ranking().slice(0, 6).map((i) => `${motor.modelo.codigos[i].padEnd(4)} ${motor.puntajes[i].toFixed(2).padStart(7)} ${pct(p[i]).padStart(4)}`).join('\n');
   const nom = (i) => (i == null ? '-' : motor.modelo.codigos[i]);
   const q = motor.actual;
-  $debug.querySelector('pre').textContent = `n=${motor.n} fase=${motor.fase} ruta=${motor.ruta ?? '-'} total=${motor.totalEstimado}\nprobado: parte2=${nom(motor.candidato)} parte3=${nom(motor.extraTipo)} fin=${motor.motivoFin ?? '-'}\npregunta=${q ? q.id : '-'}\n${top}\nJP=${motor.dicPuntaje.JP.toFixed(1)} contrad=${motor.modelo.codigos.map((c, i) => (motor.contradicciones[i] ? `${c}:${motor.contradicciones[i]}` : '')).filter(Boolean).join(',') || '-'}\nIME ${Object.entries(motor.ime).map(([k, v]) => `${k}:${v.toFixed(1)}`).join(' ')}`;
+  $debug.querySelector('pre').textContent = `n=${motor.n} fase=${motor.fase} ruta=${motor.ruta ?? '-'} total=${motor.totalEstimado}\nprobado: parte2=${nom(motor.candidato)} actual=${nom(motor.moduloActual)} parte3=${nom(motor.extraTipo)} sondeo=${motor.sondeoGastado} fin=${motor.motivoFin ?? '-'}\npregunta=${q ? q.id : '-'}\n${top}\nJP=${motor.dicPuntaje.JP.toFixed(1)} contrad=${motor.modelo.codigos.map((c, i) => (motor.contradicciones[i] ? `${c}:${motor.contradicciones[i]}` : '')).filter(Boolean).join(',') || '-'}\nIME ${Object.entries(motor.ime).map(([k, v]) => `${k}:${v.toFixed(1)}`).join(' ')}`;
 }
 
 // ---------- arranque ----------

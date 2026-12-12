@@ -164,7 +164,7 @@ test('Duda con el líder aún en cabeza: la Parte 3 es la división del segundo 
 test('Vuelta: si la prueba apunta a otro tipo, la Parte 3 es la división del nuevo líder (LII → ILI)', () => {
   // Se responde como LII la Parte 1 y como ILI la Parte 2, que contiene la antítesis de ILI.
   // El banco sintético se calibró con la ponderación antigua de las divisiones (×2 y contradicción ×2.5).
-  const m = responderComo(nuevoMotor({ config: { pesoEspecial: 2, amplificacionContradiccionEspecial: 2.5 } }), 'LII', { cambiaEn: { n: 20, real: 'ILI' } });
+  const m = responderComo(nuevoMotor({ config: { pesoEspecial: 2, amplificacionContradiccionEspecial: 2.5, corteTemprano: null } }), 'LII', { cambiaEn: { n: 20, real: 'ILI' } });
   assert.equal(cod(m, m.candidato), 'LII');
   assert.notEqual(m.ruta, 'confirmado');
   assert.equal(m.n, 50);
@@ -672,18 +672,24 @@ function ponerPuntajes(m, tipo, par, dTipo, dPar) { m.puntajes = m.puntajes.map(
 const responderN = (m, real, k) => { for (let i = 0; i < k; i++) m.responder(respuestaComo(m.siguiente(), modelo.indice[real])); };
 
 const fijar = (m, valores) => { m.puntajes = m.puntajes.map(() => 0); for (const [t, v] of Object.entries(valores)) m.puntajes[modelo.indice[t]] = v; };
-test('Reubicación: tras las 8 preguntas de la ventana, un rival claro (≥ 2.0 y ≥ 1.0 sobre el segundo) abre su módulo con todos los puntos', () => {
+const neutra = (q) => q.opc.findIndex((o) => o.neutra); // la escape no mueve los puntajes
+/** Contesta `k` preguntas del módulo en curso; justo antes de la última fija los puntajes: `de` a 0 y `a` con ventaja 20. */
+function saltar(m, de, a, k) {
+  for (let i = 0; i < k - 1; i++) m.responder(neutra(m.siguiente()));
+  fijar(m, { [de]: 0, [a]: 20 });
+  m.responder(neutra(m.siguiente()));
+}
+test('Corte temprano: tras la 8.ª pregunta, un rival claro (≥ 2.0 y ≥ 1.0 sobre el segundo) abre su módulo con todos los puntos', () => {
   const m = enModulo('ILE');
   responderN(m, 'ILE', 7);
-  assert.equal(m.siguiente().orden, 8);
   fijar(m, { ILE: 3, SLE: 8, ESE: 2 });
   m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
-  assert.equal(m.fase, 'extra');
-  assert.equal(m.ruta, 'rol');
+  assert.equal(m.fase, 'especial'); // el corte no cambia de parte: sigue la Parte 2 con otro módulo
+  assert.equal(cod(m, m.moduloActual), 'SLE');
   assert.equal(m.reubicaciones, 1);
-  assert.equal(cod(m, m.extraTipo), 'SLE');
+  assert.equal(m.sondeoGastado, 8);
   assert.equal(m.n, config.partes.general + 8);
-  assert.equal(m.totalEstimado, m.n + config.partes.extra);
+  assert.equal(m.totalEstimado, m.n + config.partes.especial);
   assert.equal(m.siguiente().id, 'E-SLE-07');
 });
 test('Ventana de 8: se sirve P07, P01, P04, P08, P02, P05, P03, P06 y hay una primera revisión tras la 4.ª con margen +0.5', () => {
@@ -691,79 +697,86 @@ test('Ventana de 8: se sirve P07, P01, P04, P08, P02, P05, P03, P06 y hay una pr
   assert.deepEqual(config.corteTemprano.ventanas, [4, 8]);
   const m = enModulo('ILI');
   assert.deepEqual([1, 2, 3, 4].map(() => { const q = m.siguiente(); m.responder(respuestaComo(q, modelo.indice.ILI)); return q.id; }), ['E-ILI-07', 'E-ILI-01', 'E-ILI-04', 'E-ILI-08']);
-  // la 4.ª ya se contestó (sin salto): se repite el escenario fijando puntos justo antes de la 4.ª
   const corto = (ventaja) => {
     const k = enModulo('ILI'); responderN(k, 'ILI', 3); fijar(k, { ILI: 0, ESI: ventaja });
-    k.responder(k.siguiente().opc.findIndex((o) => o.neutra)); // la neutra no mueve los puntajes
+    k.responder(neutra(k.siguiente()));
     return k;
   };
-  assert.equal(corto(2.4).fase, 'especial'); // < 2.0 + 0.5: todavía no
+  assert.equal(corto(2.4).reubicaciones, 0); // < 2.0 + 0.5: todavía no
   const k = corto(3);
-  assert.equal(k.fase, 'extra'); assert.equal(cod(k, k.extraTipo), 'ESI'); assert.equal(k.n, config.partes.general + 4);
+  assert.equal(k.reubicaciones, 1); assert.equal(cod(k, k.moduloActual), 'ESI'); assert.equal(k.sondeoGastado, 4); assert.equal(k.n, config.partes.general + 4);
 });
-test('Reubicación: sin ventaja suficiente, con dos rivales empatados o antes de la P08 no hay cambio de módulo', () => {
+test('Corte temprano: sin ventaja suficiente, con dos rivales empatados o fuera de la 4.ª y la 8.ª no hay cambio de módulo', () => {
   let m = enModulo('ILE'); responderN(m, 'ILE', 6); fijar(m, { ILE: 3, SLE: 30 });
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE)); // P07: aún no se decide
-  assert.equal(m.fase, 'especial');
-  fijar(m, { ILE: 5, SLE: 6, ESE: 1 }); // ventaja < 2.0
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
-  assert.equal(m.fase, 'especial');
-  m = enModulo('ILE'); responderN(m, 'ILE', 7); fijar(m, { ILE: 0, SLE: 6, ESE: 5.5 }); // dos rivales empatados: no se elige a ninguno
-  const p8 = m.siguiente(); m.responder(p8.opc.findIndex((o) => o.neutra)); // la neutra no mueve los puntajes
-  assert.equal(m.fase, 'especial');
+  m.responder(neutra(m.siguiente())); // P07 (k = 7): no es una ventana
   assert.equal(m.reubicaciones, 0);
+  fijar(m, { ILE: 5, SLE: 6, ESE: 1 }); // ventaja < 2.0
+  m.responder(neutra(m.siguiente()));
+  assert.equal(m.reubicaciones, 0);
+  m = enModulo('ILE'); responderN(m, 'ILE', 7); fijar(m, { ILE: 0, SLE: 6, ESE: 5.5 }); // dos rivales empatados: no se elige a ninguno
+  m.responder(neutra(m.siguiente()));
+  assert.equal(m.reubicaciones, 0);
+  assert.equal(m.fase, 'especial');
 });
-test('Reubicación: segunda vez con margen 2.5; el tercer módulo se completa sin más cortes', () => {
-  const m = enModulo('ILE');
-  responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
-  assert.equal(cod(m, m.extraTipo), 'SLE');
-  responderN(m, 'SLE', 7);
-  fijar(m, { ILE: 0, SLE: 3, ESE: 5 }); // ESE solo +2.0 sobre SLE: no alcanza el margen de la segunda reubicación
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
-  assert.equal(cod(m, m.extraTipo), 'SLE');
-  assert.equal(m.reubicaciones, 1);
-  const k = enModulo('ILE');
-  responderN(k, 'ILE', 7); fijar(k, { ILE: 3, SLE: 8 });
-  k.responder(respuestaComo(k.siguiente(), modelo.indice.ILE));
-  responderN(k, 'SLE', 7); fijar(k, { ILE: 0, SLE: 3, ESE: 9, LSE: 1 });
-  k.responder(respuestaComo(k.siguiente(), modelo.indice.SLE));
-  assert.equal(cod(k, k.extraTipo), 'ESE');
-  assert.equal(k.reubicaciones, 2);
-  assert.equal(k.fase, 'extra');
-  assert.equal(k.siguiente().id, 'E-ESE-07');
-  let q; while ((q = k.siguiente())) k.responder(respuestaComo(q, modelo.indice.ESE));
-  assert.equal(k.finalizado, true);
-  assert.equal(k.reubicaciones, 2);
-  assert.ok(k.n <= config.partes.general + 8 + 8 + config.partes.especial, `n=${k.n}`);
+test('Sondeo: cuatro cortes de 4 preguntas (16 en total); el quinto módulo se completa sin más cortes', () => {
+  const m = enModulo('ILI');
+  saltar(m, 'ILI', 'ESI', 4); saltar(m, 'ESI', 'LSI', 4); saltar(m, 'LSI', 'SLI', 4); saltar(m, 'SLI', 'LII', 4);
+  assert.equal(m.reubicaciones, 4); assert.equal(m.sondeoGastado, 16); assert.equal(cod(m, m.moduloActual), 'LII');
+  for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { LII: 0, EII: 30 }); m.responder(neutra(m.siguiente())); }
+  assert.equal(m.reubicaciones, 4, 'sin presupuesto no hay más cortes ni a la 4.ª ni a la 8.ª');
+  assert.equal(cod(m, m.moduloActual), 'LII');
+  assert.equal(m.fase, 'especial');
 });
-test('Reubicación: vuelta al original. Si el segundo módulo apunta al primero, se le devuelven sus preguntas sin hacer (P09…), sin repetir ninguna', () => {
-  const m = enModulo('ILE');
-  responderN(m, 'ILE', 7); fijar(m, { ILE: 3, SLE: 8 });
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.ILE));
-  assert.equal(m.fase, 'extra');
-  responderN(m, 'SLE', 7);
-  fijar(m, { SLE: 3, ILE: 12, ESE: 8 });
-  m.responder(respuestaComo(m.siguiente(), modelo.indice.SLE));
+test('Sondeo: 8+8 y 8+4+4 agotan el presupuesto de 16; con 8+4 aún cabe otro corte de 4', () => {
+  let m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 8); saltar(m, 'ESI', 'LSI', 8);
+  assert.equal(m.sondeoGastado, 16);
+  for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { LSI: 0, SLI: 30 }); m.responder(neutra(m.siguiente())); }
   assert.equal(m.reubicaciones, 2);
-  assert.equal(m.vueltaAlOriginal, true);
-  assert.equal(cod(m, m.extraTipo), 'ILE');
-  const q = m.siguiente(); assert.equal(q.id, 'E-ILE-09', 'continúa donde lo dejó, no empieza de nuevo');
-  const vistos = new Set(m.historial.map((h) => h.id));
-  let x; let n = 0; const ids = [];
-  while ((x = m.siguiente())) { ids.push(x.id); assert.ok(!vistos.has(x.id), `repetida ${x.id}`); vistos.add(x.id); m.responder(respuestaComo(x, modelo.indice.ILE)); n++; }
-  assert.equal(n, 14, 'P09–P22');
+  m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 8); saltar(m, 'ESI', 'LSI', 4); saltar(m, 'LSI', 'SLI', 4);
+  assert.equal(m.sondeoGastado, 16); assert.equal(m.reubicaciones, 3);
+  const k = enModulo('ILI'); saltar(k, 'ILI', 'ESI', 8); saltar(k, 'ESI', 'LSI', 4);
+  assert.equal(k.sondeoGastado, 12);
+  for (let i = 0; i < 3; i++) k.responder(neutra(k.siguiente()));
+  fijar(k, { LSI: 0, SLI: 20 }); k.responder(neutra(k.siguiente()));
+  assert.equal(k.reubicaciones, 3, 'con 12 gastadas, otro corte de 4 cabe');
+});
+test('Sondeo: un corte puede volver a un módulo ya visitado: retoma donde lo dejó, sin repetir preguntas', () => {
+  const m = enModulo('ILI');
+  saltar(m, 'ILI', 'ESI', 4); saltar(m, 'ESI', 'ILI', 4);
+  assert.equal(cod(m, m.moduloActual), 'ILI'); assert.equal(m.vueltaAlOriginal, true); assert.equal(m.kVisita, 0);
+  assert.equal(m.siguiente().id, 'E-ILI-02'); // la 5.ª que se sirve: P02 (ya se contestaron P07, P01, P04, P08)
+  let q; while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice.ILI));
+  const ids = m.historial.map((h) => h.id);
+  assert.equal(new Set(ids).size, ids.length, 'ninguna pregunta repetida');
   assert.equal(m.finalizado, true);
-  assert.equal(m.n, config.partes.general + 8 + 8 + 14);
   assert.equal(m.resultado().trayectoria.vuelta, true);
 });
-test('Corte temprano: ninguna combinación pasa del tope (69) ni deja la fase «extra» sin preguntas', () => {
+test('Parte 3: tras completar el módulo, si el resultado da la vuelta se abre el del nuevo líder con un único corte posible', () => {
+  const m = enModulo('ILE');
+  responderN(m, 'ILE', 21);
+  fijar(m, { ILE: 0, SLE: 20 });
+  m.responder(neutra(m.siguiente()));
+  assert.equal(m.ruta, 'vuelta'); assert.equal(m.fase, 'extra'); assert.equal(cod(m, m.extraTipo), 'SLE');
+  for (let i = 0; i < 3; i++) m.responder(neutra(m.siguiente()));
+  fijar(m, { SLE: 0, ESE: 20 }); m.responder(neutra(m.siguiente())); // 4.ª de la Parte 3: corte
+  assert.equal(m.reubExtra, 1); assert.equal(cod(m, m.extraTipo), 'ESE'); assert.equal(m.fase, 'extra');
+  for (let i = 0; i < 3; i++) m.responder(neutra(m.siguiente()));
+  fijar(m, { ESE: 0, LSE: 30 }); m.responder(neutra(m.siguiente())); // otra ventana: ya no hay más cortes
+  assert.equal(m.reubExtra, 1); assert.equal(cod(m, m.extraTipo), 'ESE');
+  let q; while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice.ESE));
+  assert.equal(m.finalizado, true); assert.ok(m.n <= config.maximoTotal);
+});
+test('Corte temprano: ninguna combinación pasa del tope ni gasta más de 16 preguntas de sondeo', () => {
   for (const real of ['ILE', 'SEI', 'ESE', 'LII']) {
     for (const como of ['SLE', 'IEI', 'LSE', 'EII']) {
-      const m = nuevoReal();
-      let q; let i = 0;
-      while ((q = m.siguiente())) { m.responder(respuestaComo(q, modelo.indice[i++ < 40 ? real : como])); assert.ok(m.n <= config.maximoTotal); }
-      assert.equal(m.finalizado, true);
+      for (const corte of [25, 33, 41]) {
+        const m = nuevoReal();
+        let q; let i = 0;
+        while ((q = m.siguiente())) { m.responder(respuestaComo(q, modelo.indice[i++ < corte ? real : como])); assert.ok(m.n <= config.maximoTotal); }
+        assert.equal(m.finalizado, true);
+        assert.ok(m.sondeoGastado <= 16 && m.reubExtra <= 1);
+        const ids = m.historial.map((h) => h.id); assert.equal(new Set(ids).size, ids.length);
+      }
     }
   }
 });
