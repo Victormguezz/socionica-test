@@ -313,10 +313,9 @@ function construirGeneralesBase() {
     tema: q.tema,
     tipo: 'choice',
     texto: q.texto,
-    opciones: q.op.map((texto, j) => {
-      const ef = q.ef[j];
-      return ef ? { texto, efectos: ef } : { texto, efectos: {}, neutra: true };
-    }),
+    // Las 23 generales ya NO llevan «Ninguna de las anteriores»: quien las contestaba todas así no dejaba evidencia y el resultado
+    // salía arbitrario. El texto de la opción neutra se conserva en el arreglo Q por trazabilidad, pero no entra al banco.
+    opciones: q.op.map((texto, j) => ({ texto, ef: q.ef[j] })).filter((o) => o.ef).map((o) => ({ texto: o.texto, efectos: o.ef })),
     nota: q.nota,
   }));
 }

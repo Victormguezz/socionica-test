@@ -3,7 +3,7 @@
 Fuente: Gemini Notebook, versión actualizada con escala suave (2026-12-12). La importa `npm run generales` (tools/mbti.mjs).
 
 Reglas (implementadas en js/engine.js · `_aplicarMbti`; valores ajustables en `data/config.json` → `mbti`):
-1. Escape «No lo sé / prefiero no decirlo»: 0 para todos.
+1. Escape «No conozco mi MBTI»: 0 para todos.
 2. Principal con sinergia base +1.0 (+1.5 si confirma Reinin extra / dimensionalidad). Secundario con sinergia base +0.5 (+0.75). Listado sin sinergia: 0.
    Fuera de ambas listas (incompatible): −0.75 (−1.25 si contradice G07 Lógico/Ético o G01 Extro/Intro).
 3. Validación sobre lo acumulado de las generales: piso mínimo (solo cobra bono el sociotipo que ya está en el Top 6), bloqueantes

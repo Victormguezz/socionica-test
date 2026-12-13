@@ -14,7 +14,7 @@
 // «Gnn Valor» (dicotomía o rasgo de Reinin) o «Gnn=A|B|C» (respuesta a una pregunta de dimensionalidad).
 // Orden de las opciones en el banco (la interfaz las muestra agrupadas por color: NT, NF, SJ, SP).
 export const MBTI_CODIGOS = 'ISTJ ISFJ INFJ INTJ ISTP ISFP INFP INTP ESTP ESFP ENFP ENTP ESTJ ESFJ ENFJ ENTJ'.split(' ');
-export const ESCAPE_MBTI = 'No lo sé / prefiero no decirlo';
+export const ESCAPE_MBTI = 'No conozco mi MBTI';
 export const TEXTO_MBTI = '¿Cuál crees que es tu tipo MBTI? Si en distintos tests te han salido resultados diferentes, elige el que más sientas tuyo.';
 
 // Pregunta del banco → cómo se evalúa. «d» dicotomía (letra del polo), «r» rasgo de Reinin (nombre y valor), «g» respuesta literal.

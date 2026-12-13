@@ -119,6 +119,7 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
 .opcion.elegida { border-color: var(--tinta); background: color-mix(in srgb, var(--tinta) 10%, var(--bg)); }
 .opcion b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--borde); font-size: .85rem; }
 .opcion.elegida b { background: var(--tinta); color: var(--bg); }
+.atajo-sup { margin: 0 0 12px; text-align: right; color: var(--suave); font-size: .8rem; font-weight: 600; }
 .ayuda { text-align: center; color: var(--suave); font-size: .85rem; }
 
 /* ---------- entre partes ---------- */

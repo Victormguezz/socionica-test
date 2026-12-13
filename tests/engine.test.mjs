@@ -212,7 +212,7 @@ test('Cuota de subtipo: cada división mide Base/Creativa en al menos minimoSubt
 test('Nunca repite preguntas y siempre termina entre 35 y 50', () => {
   for (const real of ['ILE', 'SEI', 'LIE', 'EII', 'SLE']) {
     for (const umbral of [0.55, 2]) {
-      const m = responderComo(nuevoMotor({ semilla: 7, config: { umbralConfianza: umbral } }), real, { ruido: 1.5 });
+      const m = responderComo(nuevoMotor({ semilla: 7, config: { umbralConfianza: umbral, corteTemprano: null } }), real, { ruido: 1.5 }); // estructura clásica: sin cortes tempranos (el ruido es aleatorio)
       const ids = m.historial.map((h) => h.id);
       assert.equal(new Set(ids).size, ids.length);
       assert.ok(m.n === 35 || m.n === 50, `${real} n=${m.n}`);
@@ -399,7 +399,7 @@ test('Listas del director (Parte 1): 3D+/2D/PoLR/Sugestiva de Ti, Te, Fi, Se y N
   const sug = { Fe: 'LII LSI', Si: 'ILE IEE', Ni: 'SEE SLE' };
   for (const [el, l] of Object.entries(sug)) assert.equal(con((t) => t.posDeIme[el] === 5), S(l.split(' ')), `${el} Sugestiva`);
 });
-test('Las 23 generales reales (más la 24.ª, la pista MBTI): orden 1–24 sin huecos, 3–5 opciones, secciones 5/5/6/2/5 y sin restos de anotaciones ni jerga', () => {
+test('Las 23 generales reales (más la 24.ª, la pista MBTI): orden 1–24 sin huecos, 3–4 opciones, secciones 5/5/6/2/5 y sin restos de anotaciones ni jerga', () => {
   assert.equal(generales.length + 1, config.partes.general); // 23 + la pregunta MBTI
   assert.equal(generales.length, 23);
   assert.deepEqual(generales.map((q) => q.orden), Array.from({ length: 23 }, (_, i) => i + 1));
@@ -407,29 +407,30 @@ test('Las 23 generales reales (más la 24.ª, la pista MBTI): orden 1–24 sin h
   assert.deepEqual(generales.map((q) => q.seccion), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
   generales.forEach((q) => {
     assert.equal(q.tipo, 'choice');
-    assert.ok(q.opciones.length >= 3 && q.opciones.length <= 5, q.id);
+    assert.ok(q.opciones.length >= 3 && q.opciones.length <= 4, q.id);
     const textos = [q.texto, ...q.opciones.map((o) => o.texto)].join(' ');
     assert.ok(!/\[\d|fuerte\)|moderado\)|\*|`|Mapeo/.test(textos), `${q.id}: restos de anotaciones`); // los paréntesis explicativos en lenguaje llano SÍ valen
     assert.ok(!/\b(PoLR|Rol|Base|Creativa|Cuadra|Quadra|[1-4]D|3D\/4D|Ego|Super-?Id|Super-?Ego|Introvertido|Extrovertido|Racional|Irracional|Estático|Dinámico|Decisivo|Juicioso|Cedentista|Obstinado|Emotivista|Constructivista|Positivista|Negativista|Despreocupado|Previsor|Democrático|Aristocrático|Alegre|Serio|Preguntador|Declarador|Táctico|Estratégico)\b/.test(textos), `${q.id}: jerga técnica visible`);
   });
 });
-test('«Ninguna de las anteriores» / «depende del caso» es la última opción y no puntúa a nadie', () => {
+test('Las generales NO tienen opción «ninguna de las anteriores» ni neutra: toda respuesta puntúa; solo la pista MBTI conserva «No lo sé»', () => {
   generales.forEach((q) => {
-    const ultima = q.opciones.at(-1);
-    assert.ok(/^(Ninguna de las anteriores|No noto|Depende)/.test(ultima.texto), `${q.id}: la última opción no es el escape`);
-    assert.equal(ultima.neutra, true, q.id);
-    assert.deepEqual(ultima.efectos, {}, q.id);
+    assert.ok(q.opciones.every((o) => !o.neutra && Object.keys(o.efectos).length > 0), `${q.id}: toda opción puntúa`);
+    assert.ok(q.opciones.every((o) => !/^(Ninguna de las anteriores|No noto|Depende)/.test(o.texto)), `${q.id}: sin texto de escape`);
+    assert.ok(q.opciones.length === 3 || q.opciones.length === 4, `${q.id}: 3 (dimensionalidad) o 4 opciones`);
   });
+  const mbti = banco.find((q) => q.tema === 'mbti');
+  assert.equal(mbti.opciones.at(-1).neutra, true);
 });
 test('Pesos de las opciones graduadas: la fuerte separa los polos en 3.5 y la moderada en 1.0 (equivalente a +2/−1.5 y +1.0)', () => {
   const c = (q) => compilarBanco([q], modelo, config)[0];
   const P3 = c(generales[2]); // estático/dinámico (rasgo de Reinin)
   const din = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Dinámico').codigo;
   const est = modelo.tipos.find((t) => t.rasgos.estatico_dinamico === 'Estático').codigo;
-  assert.deepEqual(P3.opc.map((o) => o.d[modelo.indice[din]] - o.d[modelo.indice[est]]), [-3.5, -1, 3.5, 1, 0]);
+  assert.deepEqual(P3.opc.map((o) => o.d[modelo.indice[din]] - o.d[modelo.indice[est]]), [-3.5, -1, 3.5, 1]);
   const P7 = c(generales[6]); // lógico/ético vía dic
   const lo = modelo.indice.ILE; const et = modelo.indice.ESE;
-  assert.deepEqual(P7.opc.map((o) => o.d[lo] - o.d[et]), [3.5, 1, -3.5, -1, 0]);
+  assert.deepEqual(P7.opc.map((o) => o.d[lo] - o.d[et]), [3.5, 1, -3.5, -1]);
 });
 test('Cada dicotomía de Reinin (11 en total) reparte 8 y 8 y sus polos coinciden con las listas del director', () => {
   const R = ['estatico_dinamico', 'decisivo_juicioso', 'emotivista_constructivista', 'positivista_negativista', 'proceso_resultado',
@@ -451,14 +452,14 @@ test('Dimensionalidad (G11–G16, G21–G22): Ego +2 / Id +1 / 1D −1.5 en la A
   for (const q of dims) {
     const el = q.tema.slice(4);
     const conj = (o, w) => S(Object.entries(o.efectos.tipos).filter(([, v]) => v === w).map(([k]) => k));
-    const [A, B, C, D] = q.opciones;
+    assert.equal(q.opciones.length, 3, `${q.id}: A, B y C (sin «ninguna de las anteriores»)`);
+    const [A, B, C] = q.opciones;
     assert.equal(conj(A, 2), por(el, [1, 2]), `${q.id} A ego`);
     assert.equal(conj(A, 1), por(el, [7, 8]), `${q.id} A id`);
     assert.equal(conj(A, -1.5), por(el, [4, 5]), `${q.id} A 1D`);
     assert.equal(conj(B, 2), por(el, [3, 6]), `${q.id} B 2D`);
     assert.equal(conj(C, 2), por(el, [4, 5]), `${q.id} C 1D`);
     assert.equal(conj(C, -1.5), por(el, [1, 2]), `${q.id} C ego`);
-    assert.deepEqual(D.efectos, {}, q.id);
   }
 });
 test('G17 y G18 (que no puntuaban) están retiradas del flujo: no están en el banco y no quedan huecos de orden', () => {

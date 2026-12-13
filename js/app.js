@@ -149,10 +149,11 @@ function pregunta() {
       <ol class="pasos" aria-label="Partes del test">${pasos}</ol>
     </div>
     <article class="tarjeta pregunta" aria-live="polite">
+      ${q.tema === 'mbti' ? '' : `<p class="atajo atajo-sup">Atajo: teclas 1 a ${q.tipo === 'likert' ? 5 : q.opc.length}</p>`}
       <h2 class="${texto.length > 110 ? 'largo' : ''}">${esc(texto)}</h2>
       ${cuerpo}
     </article>
-    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto.<span class="atajo"> Atajo: teclas 1 a 5.</span>' : q.tema === 'mbti' ? 'Es una pista opcional: si no conoces tu tipo, elige la última opción.' : `Elige la opción con la que más te identificas.<span class="atajo"> Atajo: teclas 1 a ${q.opc.length}.</span>`}</p>`, 'pregunta-pant');
+    <p class="ayuda">${q.tipo === 'likert' ? 'Responde con rapidez, según lo que sientas más cierto.' : q.tema === 'mbti' ? 'Es una pista opcional: si no conoces tu MBTI, elige la última opción.' : 'Elige la opción con la que más te identificas.'}</p>`, 'pregunta-pant');
 
   const elegir = (valor, el) => {
     if (bloqueado) return;
