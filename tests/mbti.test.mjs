@@ -68,7 +68,7 @@ function hasta26(real) {
 }
 const declarar = (m, mbti) => { const antes = [...m.puntajes]; m.responder(mbti === null ? 16 : MBTI_CODIGOS.indexOf(mbti)); return m.puntajes.map((x, i) => Math.round((x - antes[i]) * 1000) / 1000); };
 
-test('Pista MBTI: «No lo sé» no mueve ningún puntaje', () => {
+test('Pista MBTI: «No conozco mi MBTI» no mueve ningún puntaje', () => {
   const d = declarar(hasta26('ILE'), null);
   assert.ok(d.every((x) => x === 0));
 });
