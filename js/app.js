@@ -63,7 +63,7 @@ function portada() {
       <button class="btn grande" id="empezar" type="button">Empezar el test</button>
       ${continuar ? `<button class="btn sec" id="continuar" type="button">Continuar donde lo dejé (${previo.respuestas.length} respondidas)</button>` : ''}
     </div>
-    <ul class="datos"><li>Test adaptativo: entre ${datos.config.partes.general + datos.config.partes.especial} y ${datos.config.maximoTotal} preguntas, según tus respuestas</li><li>Gratis y sin registro</li><li>Tu progreso se guarda</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
+    <ul class="datos"><li>Test adaptativo: entre ${datos.config.partes.general + datos.config.partes.especial} y ${datos.config.maximoTotal + (datos.config.desempate?.maximo ?? 0)} preguntas, según tus respuestas</li><li>Gratis y sin registro</li><li>Tu progreso se guarda</li><li>Tus respuestas no salen de tu dispositivo</li></ul>
     <footer class="credito">${CREDITOS}</footer>`, 'portada');
   datos.tipos.tipos.forEach((t) => $app.querySelector(`.grupo[data-q="${t.quadra}"]`)?.appendChild(busto(t.codigo)));
   document.getElementById('empezar').onclick = () => { borrarGuardado(); nuevoMotor(Math.floor(Math.random() * 2 ** 31)); parteVista = 0; pregunta(); };
@@ -211,11 +211,13 @@ function resultado() {
   const g = r.ganador;
   const sub = r.subtipo;
   const [s1, s2] = sub.opciones;
-  const filas = r.top.map((t, i) => `
+  const emp = g.empate; // subtipo sin definir: la carta y los textos muestran el tipo, no un subtipo
+  const etiqueta = emp ? g.codigo : g.codigoSubtipo;
+  const filas = r.tipos.map((t) => `
     <div class="fila" style="--c:var(--${t.quadra.toLowerCase()})">
-      <div>${t.codigo}<small>${esc(t.jung)}, ${esc(t.apodo)}</small></div>
+      <div>${t.codigo}<small>${esc(t.jung)}, ${esc(t.apodo)}</small><small>${t.subtipos.map((x) => `${x.funcion} ${pct(t.prob * x.prob)}`).join(' · ')}</small></div>
       <div class="barrita"><i data-w="${t.prob * 100}"></i></div><b>${pct(t.prob)}</b></div>`).join('')
-    + (r.otros >= 0.005 ? `<div class="fila" style="--c:var(--suave)"><div>Otras variantes</div><div class="barrita"><i data-w="${r.otros * 100}"></i></div><b>${pct(r.otros)}</b></div>` : '');
+    + (r.otrosTipos >= 0.005 ? `<div class="fila" style="--c:var(--suave)"><div>Otros tipos</div><div class="barrita"><i data-w="${r.otrosTipos * 100}"></i></div><b>${pct(r.otrosTipos)}</b></div>` : '');
   const imeMax = Math.max(1e-9, ...Object.values(r.ime).map(Math.abs));
   const ime = Object.entries(r.ime).map(([f, v]) => `
     <div class="fila"><div>${f}<small>${f === sub.funcionBase ? 'Base' : f === sub.funcionCreativa ? 'Creativa' : ''}</small></div>
@@ -236,26 +238,28 @@ function resultado() {
       <div class="foco"></div>
       <div class="carta" id="carta">
         <div class="marco"></div><div class="tira"></div>
-        <img class="prota" src="${urlPersonaje(g.codigo, ele.protagonista)}" alt="Personaje de ${esc(g.codigoSubtipo)}" width="600">
-        <div class="pie"><div class="cod">${g.codigoSubtipo}<small>${esc(g.jung)}</small></div><div class="sub">${esc(g.apodo)}${r.descripcion ? ` · ${esc(r.descripcion.nombre)}` : ''}</div></div>
+        <img class="prota" src="${urlPersonaje(g.codigo, ele.protagonista)}" alt="Personaje de ${esc(etiqueta)}" width="600">
+        <div class="pie"><div class="cod">${etiqueta}<small>${esc(g.jung)}</small></div><div class="sub">${esc(g.apodo)}${emp ? ` · ${s1.funcion} o ${s2.funcion}` : r.descripcion ? ` · ${esc(r.descripcion.nombre)}` : ''}</div></div>
       </div>
       ${acomps('en-escena')}
       <div class="cortina i"></div><div class="cortina d"></div>
     </section>
     <header class="titular">
-      <h1>${g.codigoSubtipo} <span class="jung">${esc(g.jung)}</span></h1>
+      <h1>${etiqueta} <span class="jung">${esc(g.jung)}</span></h1>
       <p class="apodo">${esc(g.apodo)}</p>
       <div class="etiquetas"><span class="chip">Quadra ${g.quadra}</span><span class="chip neutro">${CONFIANZA[r.confianza]}</span><span class="chip neutro">${r.preguntas} preguntas</span></div>
     </header>
     ${acomps('en-columna')}
     </div>
     <div class="res-der">
-    ${descripcion(r.descripcion)}
+    ${emp ? r.variantes.filter((v) => v.tipo === g.codigo).map((v) => descripcion(v.descripcion)).join('') : descripcion(r.descripcion)}
     ${r.espejo?.aviso ? `<p class="aviso">${esc(r.espejo.aviso)}</p>` : ''}
+    ${r.incoherente ? '<p class="aviso">Tus respuestas fueron poco consistentes entre sí, así que este resultado es solo una orientación. Si quieres uno más fiable, repite el test con calma.</p>' : ''}
     <details class="bloque"><summary>Cómo llegamos aquí</summary><ol class="camino" style="margin-top:14px">${camino(r).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></details>
-    <section class="tarjeta bloque"><h2>Tus variantes más probables</h2>
-      <p class="nota">Ranking entre las 32 variantes (sociotipo y subtipo). Son estimaciones, no certezas.</p>${filas}</section>
+    <section class="tarjeta bloque"><h2>Tus tipos más probables</h2>
+      <p class="nota">Ranking entre los 16 sociotipos; debajo de cada uno, cómo se reparte entre sus dos subtipos. Son estimaciones, no certezas.</p>${filas}</section>
     <section class="tarjeta bloque"><h2>Tu subtipo</h2>
+      ${emp ? `<p class="nota">Tus respuestas no bastaron para decidir entre ${s1.codigo} y ${s2.codigo}: son casi igual de probables. Lee las dos descripciones y quédate con la que más se parezca a ti.</p>` : ''}
       ${sub.sinDatos ? '<p class="nota">Hubo pocas preguntas sobre el matiz de subtipo: tómalo como una pista débil.</p>' : ''}
       <div class="sub" role="img" aria-label="${s1.codigo} ${pct(s1.prob)}, ${s2.codigo} ${pct(s2.prob)}"><div style="flex:${s1.prob}"></div><div style="flex:${s2.prob}"></div></div>
       <div class="leyenda"><span><i></i>${s1.codigo} ${pct(s1.prob)}</span><span><i></i>${s2.codigo} ${pct(s2.prob)}</span></div></section>
@@ -283,7 +287,7 @@ function resultado() {
 
   const colores = () => { const cs = getComputedStyle($app.firstElementChild); return { q: cs.getPropertyValue('--q').trim(), qd: cs.getPropertyValue('--qd').trim(), qt: cs.getPropertyValue('--qt').trim() }; };
   const imagen = async () => canvasABlob(await dibujarTarjeta(r, colores()));
-  const nombreArchivo = `socionica-${g.codigoSubtipo}.png`;
+  const nombreArchivo = `socionica-${etiqueta}.png`;
   const texto = textoCompartir(r);
   document.getElementById('descargar').onclick = async (e) => {
     e.target.disabled = true;

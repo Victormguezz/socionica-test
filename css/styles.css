@@ -103,9 +103,9 @@ code { font-size: .9em; background: var(--borde); padding: .1em .35em; border-ra
   font-size: 1.12rem; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums;
   background: var(--g); color: var(--gt, #fff); box-shadow: 0 4px 0 color-mix(in srgb, var(--g) 58%, #000); transition: transform .12s, box-shadow .12s, filter .12s; }
 .opciones.mbti .opcion span { overflow-wrap: normal; }
-.opciones.mbti .opcion.g-nt { --g: #8b5cf6; }
-.opciones.mbti .opcion.g-nf { --g: #22a55b; }
-.opciones.mbti .opcion.g-sj { --g: #12a5a5; }
+.opciones.mbti .opcion.g-nt { --g: #7443e6; } /* texto blanco ≥ 4,5:1 (WCAG AA) */
+.opciones.mbti .opcion.g-nf { --g: #1a8550; }
+.opciones.mbti .opcion.g-sj { --g: #0e8080; }
 .opciones.mbti .opcion.g-sp { --g: #e2ad1e; --gt: #2b2100; }
 .opciones.mbti .opcion:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .opciones.mbti .opcion:active, .opciones.mbti .opcion.elegida { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--g) 58%, #000); }

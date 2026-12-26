@@ -100,11 +100,11 @@ test('Pista MBTI: piso del Top 6: un sociotipo fuera de los 6 primeros no cobra 
   assert.equal(d[ix.ILE], 0);
 });
 
-test('Pista MBTI: recorrido normal de 46 (24 + 22) con tope 92', () => {
-  assert.equal(config.partes.general, 24); assert.equal(config.maximoTotal, 92);
+test('Pista MBTI: recorrido normal de 46 (24 + 22) con tope 64', () => {
+  assert.equal(config.partes.general, 24); assert.equal(config.maximoTotal + config.desempate.maximo, 64);
   const m = new Motor({ tipos, preguntas: banco, config, semilla: 1 });
   let q;
-  while ((q = m.siguiente())) { m.responder(q.id === 'G26' ? MBTI_CODIGOS.indexOf('ENTP') : respuestaComo(q, m.modelo.indice.ILE)); assert.ok(m.n <= 92); }
+  while ((q = m.siguiente())) { m.responder(q.id === 'G26' ? MBTI_CODIGOS.indexOf('ENTP') : respuestaComo(q, m.modelo.indice.ILE)); assert.ok(m.n <= 64); }
   assert.equal(m.finalizado, true);
   assert.equal(m.n, 46);
   assert.equal(m.resultado().ganador.codigo, 'ILE');

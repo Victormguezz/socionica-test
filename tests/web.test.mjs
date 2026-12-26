@@ -6,25 +6,33 @@ import { urlAvatar, VARIANTES } from '../js/avatars.js';
 import { validarBanco } from '../js/schema.js';
 import { tipos, config, nuevoMotor, responderComo } from './helpers.mjs';
 
-const resultado = () => responderComo(nuevoMotor(), 'ESI').resultado();
+const resultado = () => { const m = responderComo(nuevoMotor(), 'ESI'); m.ime.Fi = 5; return m.resultado(); }; // con evidencia de subtipo (Fi), sin empate
 
-test('Texto para compartir: subtipo, notación Jung, apodo y top 3 (nunca el tipo a secas)', () => {
+const empatado = (r, a, b) => ({ ...r, ganador: { ...r.ganador, empate: true, subtiposEmpatados: [a, b] } });
+test('Texto para compartir: subtipo, notación Jung, apodo y top 3 por TIPO (coincide con la carta)', () => {
   const r = resultado();
   const t = textoCompartir(r);
   assert.match(t, /ESI-(Fi|Se) \(ISFj\)/);
   assert.ok(t.includes(r.ganador.apodo));
-  r.top.slice(0, 3).forEach((v) => assert.ok(t.includes(`${pct(v.prob)} ${v.codigo}`)));
-  assert.equal(t.match(/\d+% [A-Z]{3}(?!-)/g), null, 'ninguna variante del top sin subtipo');
+  assert.equal(r.tipos[0].codigo, r.ganador.codigo);
+  r.tipos.slice(0, 3).forEach((v) => assert.ok(t.includes(`${pct(v.prob)} ${v.codigo}`)));
+  assert.equal(t.match(/\d+% [A-Z]{3}-/g), null, 'el top lista tipos, no variantes sueltas');
+  // con subtipo empatado se comparte el tipo, no un subtipo elegido al azar
+  const e = textoCompartir(empatado(r, 'ESI-Fi', 'ESI-Se'));
+  assert.match(e, /Test de Sociónica: ESI \(ISFj\)/); assert.ok(!/ESI-(Fi|Se) \(/.test(e));
 });
-test('Datos de la tarjeta: titular con subtipo, Jung, quadra, top 3 y crédito exacto', () => {
-  const L = lineasTarjeta(resultado());
+test('Datos de la tarjeta: titular con subtipo (o tipo si hay empate), Jung, quadra, top 3 por tipo y crédito exacto', () => {
+  const r = resultado();
+  const L = lineasTarjeta(r);
   assert.match(L.titulo, /^ESI-(Fi|Se)$/);
   assert.equal(L.jung, 'ISFj');
   assert.equal(L.quadra, 'Quadra Gamma');
   assert.equal(L.top.length, 3);
-  L.top.forEach((t) => assert.match(t.etiqueta, /^[A-Z]{3}-[NSTF][ei]$/));
+  L.top.forEach((t) => assert.match(t.etiqueta, /^[A-Z]{3}$/));
   assert.equal(L.credito, 'Ilustraciones de personajes por @binkybee_art. Proyecto comunitario sin fines de lucro.');
   assert.equal(CREDITO_TEXTO, L.credito);
+  const E = lineasTarjeta(empatado(r, 'ESI-Fi', 'ESI-Se'));
+  assert.equal(E.titulo, 'ESI'); assert.equal(E.subtipo, 'Fi o Se');
 });
 test('Personajes: tres por sociotipo con el nombre de archivo acordado y existentes en assets/avatars', () => {
   assert.deepEqual(VARIANTES, [1, 2, 3]);
@@ -107,4 +115,15 @@ test('Pregunta MBTI: cuadrícula 4×4 sin barajar, escape a ancho completo y sin
   assert.ok(app.includes("'INTJ INTP ENTJ ENTP INFJ INFP ENFJ ENFP ISTJ ISFJ ESTJ ESFJ ISTP ISFP ESTP ESFP'"), 'una fila por color');
   assert.match(app, /querySelector\('\.opciones\.mbti'\)\) return;/); // las teclas 1–5 no eligen casillas del MBTI
   assert.ok(css.includes('.opciones.mbti { grid-template-columns: repeat(4, 1fr)') && css.includes('.opcion.escape { grid-column: 1 / -1'));
+});
+
+test('Pregunta MBTI: el texto de las fichas cumple el contraste AA (≥ 4,5:1) sobre cada color de grupo', () => {
+  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
+  const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const g of ['nt', 'nf', 'sj', 'sp']) {
+    const fondo = css.match(new RegExp(`\\.g-${g} \\{ --g: (#[0-9a-f]{6});(?: --gt: (#[0-9a-f]{6});)?`))
+    assert.ok(fondo, g);
+    assert.ok(cr(fondo[1], fondo[2] ?? '#ffffff') >= 4.5, `${g}: contraste ${cr(fondo[1], fondo[2] ?? '#ffffff').toFixed(2)}`);
+  }
 });

@@ -301,6 +301,51 @@ test('El resultado expone subtipo y Jung (ESI-Fi / ISFj), nunca el tipo a secas'
   assert.equal(r.ganador.jung, 'ISFj');
   r.top.forEach((v) => assert.ok(v.jung && v.codigo.includes('-')));
 });
+test('Resultado por tipo: la primera fila de `tipos` es el ganador aunque otra VARIANTE suelta tenga más probabilidad; subtipo 50/50 = empate', () => {
+  const m = nuevoMotor({ preguntas: banco });
+  m.puntajes = m.puntajes.map(() => -30);
+  m.puntajes[m.modelo.indice.EIE] = 0; m.puntajes[m.modelo.indice.SEE] = -1.2;
+  m.ime.Ni = 0; m.ime.Fe = 0; // EIE: sus dos subtipos parejos
+  m.ime.Fi = -10; m.ime.Se = 0; // SEE: subtipo Base (Se) muy dominante
+  const r = m.resultado();
+  assert.equal(r.ganador.codigo, 'EIE');
+  assert.equal(r.top[0].tipo, 'SEE', 'como variante suelta, SEE-Se gana a cada mitad de EIE');
+  assert.equal(r.tipos[0].codigo, 'EIE'); assert.equal(r.tipos[1].codigo, 'SEE');
+  assert.ok(r.tipos[0].prob > r.tipos[1].prob);
+  assert.ok(Math.abs(r.tipos[0].subtipos.reduce((a, x) => a + x.prob, 0) - 1) < 1e-9);
+  assert.equal(r.ganador.empate, true);
+  assert.deepEqual([...r.ganador.subtiposEmpatados].sort(), ['EIE-Fe', 'EIE-Ni']);
+  assert.ok(r.otrosTipos > 0 && r.otrosTipos < 0.2, 'lo que queda fuera de los 5 mostrados');
+  // con un subtipo claro no hay empate
+  m.ime.Fe = 5;
+  assert.equal(m.resultado().ganador.empate, false);
+  assert.equal(m.resultado().ganador.subtiposEmpatados, null);
+});
+test('Resultado por tipo: en partidas reales `tipos[0]` coincide con el ganador y las probabilidades de los tipos suman ≤ 1', () => {
+  for (const real of ['ESI', 'ILE', 'SEE', 'EIE']) {
+    const r = responderComo(nuevoMotor({ preguntas: banco }), real, { ruido: 1.5 }).resultado();
+    assert.equal(r.tipos[0].codigo, r.ganador.codigo);
+    assert.ok(r.tipos.length === config.resultadosMostrados);
+    assert.ok(r.tipos.every((x, i) => i === 0 || x.prob <= r.tipos[i - 1].prob + 1e-12));
+    assert.ok(r.tipos.reduce((a, x) => a + x.prob, 0) + r.otrosTipos <= 1 + 1e-9);
+  }
+});
+test('Coherencia: quien responde al azar queda marcado como incoherente (confianza baja); quien responde con criterio, no', () => {
+  let x = 99; const rnd = () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296);
+  let marcados = 0; const N = 20;
+  for (let i = 0; i < N; i++) {
+    const m = nuevoMotor({ preguntas: banco, semilla: i + 1 }); let q;
+    while ((q = m.siguiente())) m.responder(Math.floor(rnd() * q.opc.length));
+    const r = m.resultado();
+    if (r.incoherente) { marcados++; assert.equal(r.confianza, 'baja'); }
+  }
+  assert.ok(marcados >= 16, `al azar, ${marcados} de ${N} marcados como incoherentes`);
+  for (const real of ['ESI', 'ILE', 'SEE', 'EIE']) {
+    const r = responderComo(nuevoMotor({ preguntas: banco }), real, { ruido: 1.5 }).resultado();
+    assert.equal(r.incoherente, false, `${real}: coherencia ${r.coherencia}`);
+    assert.ok(r.coherencia < 0.25);
+  }
+});
 test('Desglose del Modelo A y dicotomías clave', () => {
   const r = responderComo(nuevoMotor(), 'ESI').resultado();
   assert.equal(r.desglose.posiciones.length, 8);
@@ -604,7 +649,7 @@ const BLOQUES = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 
 
 test('Módulos de 22: los 16 sociotipos tienen 22 preguntas con orden 1–22 y ventana de 8 + subtipo ×5 + 2 + espejo ×3 + pariente ×4', () => {
   assert.equal(config.partes.especial, 22);
-  assert.equal(config.partes.extra, 22);
+  assert.equal(config.partes.extra, 8); // la Parte 3 es la ventana de 8 del rival
   for (const t of modelo.codigos) {
     const div = [...modulo(t)].sort((x, y) => x.orden - y.orden); // en el archivo van en el orden de la fuente; `orden` es el de servicio
     assert.equal(div.length, 22, t);
@@ -720,27 +765,31 @@ test('Corte temprano: sin ventaja suficiente, con dos rivales empatados o fuera 
   assert.equal(m.reubicaciones, 0);
   assert.equal(m.fase, 'especial');
 });
-test('Sondeo: cuatro cortes de 4 preguntas (16 en total); el quinto módulo se completa sin más cortes', () => {
+test('Sondeo: presupuesto de 8 preguntas: dos cortes de 4; el tercer módulo se completa sin más cortes', () => {
+  assert.equal(config.corteTemprano.presupuesto, 8);
   const m = enModulo('ILI');
-  saltar(m, 'ILI', 'ESI', 4); saltar(m, 'ESI', 'LSI', 4); saltar(m, 'LSI', 'SLI', 4); saltar(m, 'SLI', 'LII', 4);
-  assert.equal(m.reubicaciones, 4); assert.equal(m.sondeoGastado, 16); assert.equal(cod(m, m.moduloActual), 'LII');
-  for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { LII: 0, EII: 30 }); m.responder(neutra(m.siguiente())); }
-  assert.equal(m.reubicaciones, 4, 'sin presupuesto no hay más cortes ni a la 4.ª ni a la 8.ª');
-  assert.equal(cod(m, m.moduloActual), 'LII');
-  assert.equal(m.fase, 'especial');
-});
-test('Sondeo: 8+8 y 8+4+4 agotan el presupuesto de 16; con 8+4 aún cabe otro corte de 4', () => {
-  let m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 8); saltar(m, 'ESI', 'LSI', 8);
-  assert.equal(m.sondeoGastado, 16);
+  saltar(m, 'ILI', 'ESI', 4); saltar(m, 'ESI', 'LSI', 4);
+  assert.equal(m.reubicaciones, 2); assert.equal(m.sondeoGastado, 8); assert.equal(cod(m, m.moduloActual), 'LSI');
   for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { LSI: 0, SLI: 30 }); m.responder(neutra(m.siguiente())); }
-  assert.equal(m.reubicaciones, 2);
-  m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 8); saltar(m, 'ESI', 'LSI', 4); saltar(m, 'LSI', 'SLI', 4);
-  assert.equal(m.sondeoGastado, 16); assert.equal(m.reubicaciones, 3);
-  const k = enModulo('ILI'); saltar(k, 'ILI', 'ESI', 8); saltar(k, 'ESI', 'LSI', 4);
-  assert.equal(k.sondeoGastado, 12);
+  assert.equal(m.reubicaciones, 2, 'sin presupuesto no hay más cortes en la 4.ª pregunta');
+  for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { LSI: 0, SLI: 30 }); m.responder(neutra(m.siguiente())); }
+  assert.equal(m.reubicaciones, 2, 'ni en la 8.ª');
+  assert.equal(cod(m, m.moduloActual), 'LSI'); assert.equal(m.fase, 'especial');
+});
+test('Sondeo: un corte de 8 agota el presupuesto; tras un corte de 4 aún cabe otro de 4 pero no uno de 8', () => {
+  let m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 8);
+  assert.equal(m.sondeoGastado, 8);
+  for (let i = 0; i < 4; i++) { if (i === 3) fijar(m, { ESI: 0, LSI: 30 }); m.responder(neutra(m.siguiente())); }
+  assert.equal(m.reubicaciones, 1);
+  // tras un corte de 4 caben otros 4 en el siguiente módulo, pero no llegar a 8 (4 + 8 > 8)
+  m = enModulo('ILI'); saltar(m, 'ILI', 'ESI', 4);
+  for (let i = 0; i < 7; i++) m.responder(neutra(m.siguiente()));
+  fijar(m, { ESI: 0, LSI: 30 }); m.responder(neutra(m.siguiente())); // 8.ª pregunta del segundo módulo: 4 + 8 > 8
+  assert.equal(m.reubicaciones, 1);
+  const k = enModulo('ILI'); saltar(k, 'ILI', 'ESI', 4);
   for (let i = 0; i < 3; i++) k.responder(neutra(k.siguiente()));
-  fijar(k, { LSI: 0, SLI: 20 }); k.responder(neutra(k.siguiente()));
-  assert.equal(k.reubicaciones, 3, 'con 12 gastadas, otro corte de 4 cabe');
+  fijar(k, { ESI: 0, LSI: 20 }); k.responder(neutra(k.siguiente())); // 4.ª pregunta: 4 + 4 ≤ 8
+  assert.equal(k.reubicaciones, 2); assert.equal(k.sondeoGastado, 8);
 });
 test('Sondeo: un corte puede volver a un módulo ya visitado: retoma donde lo dejó, sin repetir preguntas', () => {
   const m = enModulo('ILI');
@@ -759,6 +808,7 @@ test('Parte 3: tras completar el módulo, si el resultado da la vuelta se abre e
   fijar(m, { ILE: 0, SLE: 20 });
   m.responder(neutra(m.siguiente()));
   assert.equal(m.ruta, 'vuelta'); assert.equal(m.fase, 'extra'); assert.equal(cod(m, m.extraTipo), 'SLE');
+  assert.equal(m.limExtra, 8, 'la Parte 3 es la ventana de 8 del rival');
   for (let i = 0; i < 3; i++) m.responder(neutra(m.siguiente()));
   fijar(m, { SLE: 0, ESE: 20 }); m.responder(neutra(m.siguiente())); // 4.ª de la Parte 3: corte
   assert.equal(m.reubExtra, 1); assert.equal(cod(m, m.extraTipo), 'ESE'); assert.equal(m.fase, 'extra');
@@ -768,7 +818,7 @@ test('Parte 3: tras completar el módulo, si el resultado da la vuelta se abre e
   let q; while ((q = m.siguiente())) m.responder(respuestaComo(q, modelo.indice.ESE));
   assert.equal(m.finalizado, true); assert.ok(m.n <= config.maximoTotal);
 });
-test('Corte temprano: ninguna combinación pasa del tope ni gasta más de 16 preguntas de sondeo', () => {
+test('Corte temprano: ninguna combinación pasa del tope (64) ni gasta más de 8 preguntas de sondeo', () => {
   for (const real of ['ILE', 'SEI', 'ESE', 'LII']) {
     for (const como of ['SLE', 'IEI', 'LSE', 'EII']) {
       for (const corte of [25, 33, 41]) {
@@ -776,7 +826,7 @@ test('Corte temprano: ninguna combinación pasa del tope ni gasta más de 16 pre
         let q; let i = 0;
         while ((q = m.siguiente())) { m.responder(respuestaComo(q, modelo.indice[i++ < corte ? real : como])); assert.ok(m.n <= config.maximoTotal); }
         assert.equal(m.finalizado, true);
-        assert.ok(m.sondeoGastado <= 16 && m.reubExtra <= 1);
+        assert.ok(m.sondeoGastado <= 8 && m.reubExtra <= 1);
         const ids = m.historial.map((h) => h.id); assert.equal(new Set(ids).size, ids.length);
       }
     }
