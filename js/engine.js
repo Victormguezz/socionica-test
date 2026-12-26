@@ -3,10 +3,10 @@
 //
 //   Parte 1 «general»   (23): orden fijo; deja probabilidades por sociotipo.
 //   Parte 2 «especial»  (22): el módulo del sociotipo más probable (tesis y antítesis). Suma y resta a TODOS los tipos.
-//                             Tras la 4.ª y la 8.ª pregunta de cada visita puede cortarse y pasar al módulo de otro tipo (hasta 16
+//                             Tras la 4.ª y la 8.ª pregunta de cada visita puede cortarse y pasar al módulo de otro tipo (hasta 8
 //                             preguntas de módulos abandonados en total); el módulo en que se termina se completa.
-//   Parte 3 «extra»     (hasta 22): si el módulo completo no confirma (el resultado da la vuelta o hay duda), se pasa al del otro tipo
-//                             más probable; ahí se permite un único corte más (4.ª u 8.ª pregunta). Tope total 91.
+//   Parte 3 «extra»     (hasta 8): si el módulo completo no confirma (el resultado da la vuelta o hay duda), se hace la ventana de 8 del otro tipo
+//                             más probable; ahí se permite un único corte más (4.ª u 8.ª pregunta). Tope total 64 (24 + 8 + 22 + 8 + 2 desempates).
 //   «desempate»         (+1, hasta 2): pregunta global por cuarteto (E/I y N/S), inactiva mientras no haya preguntas `parte: "desempate"`.
 import { IME, PARES_DIC, construirModelo } from './model.js';
 
@@ -151,7 +151,7 @@ export class Motor {
   get parteNumero() { return NUMERO_PARTE[this.fase]; }
   /** Tope duro: las tres partes más las preguntas globales de desempate permitidas. */
   get maximo() { return this.cfg.maximoTotal + (this.cfg.desempate?.maximo ?? 0); }
-  /** Total que se anuncia: 45 en el recorrido normal (más los desempates), 65 si se activa la Parte 3. */
+  /** Total que se anuncia: 46 en el recorrido normal (más los desempates); crece si hay cortes o Parte 3. */
   get totalEstimado() {
     if (this.totalRuta !== null) return this.totalRuta;
     const p = this.cfg.partes;
@@ -412,7 +412,7 @@ export class Motor {
     this.candidato = this.ranking()[0];
     this._abrirEspecial(this.candidato);
   }
-  /** Fin de la Parte 2: el algoritmo decide si se queda en 45, si el resultado da la vuelta o si hay duda. */
+  /** Fin de la Parte 2: el algoritmo decide si se queda en 46, si el resultado da la vuelta o si hay duda. */
   _cerrarEspecial() {
     const q = this._desempateDe(this.ranking()[0]);
     if (q) { this.pendiente = { q, despues: 'especial' }; return undefined; }
@@ -587,6 +587,21 @@ export class Motor {
     });
     return out.sort((a, b) => b.prob - a.prob || (a.codigo < b.codigo ? -1 : 1));
   }
+  /** Media, sobre las preguntas de opción puntuables, de (mejor − elegido) / rango para el tipo `i`. null si hay poca base (< 15). */
+  _coherencia(i) {
+    let suma = 0; let n = 0;
+    for (const h of this.historial) {
+      const q = this.porId.get(h.id);
+      if (q.tipo !== 'choice' || q.tema === 'mbti') continue;
+      const o = q.opc[h.valor];
+      if (!o || o.neutra === true) continue; // la neutra no aporta información
+      const d = q.opc.map((x) => x.d[i]);
+      const rango = Math.max(...d) - Math.min(...d);
+      if (rango <= 0) continue;
+      suma += (Math.max(...d) - o.d[i]) / rango; n++;
+    }
+    return n >= 15 ? suma / n : null;
+  }
   _desglose(i) {
     const t = this.modelo.tipos[i];
     const posiciones = t.posiciones.map((el, k) => {
@@ -610,17 +625,32 @@ export class Motor {
     const g = this.modelo.tipos[rk[0]];
     const st = this._subtipo(rk[0]);
     const ganadora = variantes.find((v) => v.tipo === g.codigo && v.funcion === st.principal);
+    // Lista por TIPO (probabilidad total del tipo, subtipos dentro): la primera fila es siempre el ganador. Las `variantes` sueltas pueden
+    // ordenarse distinto (un tipo con los dos subtipos parejos pierde frente a un subtipo muy dominante de otro tipo).
+    const tipos = rk.slice(0, this.cfg.resultadosMostrados).map((i) => {
+      const t = this.modelo.tipos[i];
+      return { codigo: t.codigo, jung: t.jung, apodo: t.apodo, quadra: t.quadra, prob: p[i],
+        subtipos: this._subtipo(i).opciones.map((o) => ({ codigo: o.codigo, funcion: o.funcion, rol: o.rol, prob: o.prob })) };
+    });
+    const [s1, s2] = st.opciones;
+    const empate = Math.abs(s1.prob - s2.prob) < (this.cfg.subtipoEmpate ?? 0.10); // subtipo sin definir: no hay uno claro
     const margen = p[rk[0]] - p[rk[1]];
     let confianza = p[rk[0]] >= 0.65 && margen >= 0.3 ? 'alta' : p[rk[0]] >= 0.45 && margen >= 0.15 ? 'media' : 'baja';
     if (this.contradicciones[rk[0]] > this.cfg.maxContradicciones) confianza = 'baja';
+    // Coherencia: cuánto se aleja lo que la persona eligió de lo mejor para el tipo ganador (0 = siempre lo mejor; ~0.44 = al azar).
+    // Quien contesta sin criterio no deja un perfil fiable aunque el motor «confirme» un tipo: se baja la confianza y se avisa.
+    const coherencia = this._coherencia(rk[0]);
+    const incoherente = coherencia !== null && coherencia > (this.cfg.coherenciaMax ?? 0.33);
+    if (incoherente) confianza = 'baja';
     const probados = this.visitados.map((x) => this.modelo.tipos[x].codigo);
     const hitos = [...this.hitos, { parte: 'final', n: this.n, top: this._top3() }];
     return {
-      ganador: { ...g, codigoSubtipo: ganadora.codigo, rol: ganadora.rol, funcion: ganadora.funcion, protagonista: this.modelo.tipos[this.modelo.indice[g.codigo]].protagonista ?? null },
+      ganador: { ...g, codigoSubtipo: ganadora.codigo, rol: ganadora.rol, funcion: ganadora.funcion, empate, subtiposEmpatados: empate ? [s1.codigo, s2.codigo] : null, protagonista: this.modelo.tipos[this.modelo.indice[g.codigo]].protagonista ?? null },
       descripcion: ganadora.descripcion || null,
-      subtipo: st, variantes, top, mejorVariante: variantes[0],
+      subtipo: st, variantes, top, mejorVariante: variantes[0], tipos,
       otros: Math.max(0, 1 - top.reduce((s, x) => s + x.prob, 0)),
-      confianza, preguntas: this.n, motivoFin: this.motivoFin, ruta: this.ruta,
+      otrosTipos: Math.max(0, 1 - tipos.reduce((s, x) => s + x.prob, 0)),
+      confianza, coherencia, incoherente, preguntas: this.n, motivoFin: this.motivoFin, ruta: this.ruta,
       // Recorrido de las dos partes: qué marcaba la Parte 1, qué probó la Parte 2 y si el resultado se mantuvo o cambió.
       trayectoria: {
         hitos, probados,

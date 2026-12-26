@@ -34,15 +34,17 @@ function jugar(i) {
     m.responder(v); n++;
     if (m.n !== n) fallo('m.n desincronizado', ctx);
     if (n === corte) guardado = m.guardar();
-    if (n > config.maximoTotal + 5) { fallo('no termina', ctx); break; }
+    if (n > config.maximoTotal + (config.desempate?.maximo ?? 0) + 5) { fallo('no termina', ctx); break; }
   }
   if (!m.finalizado) fallo('no finalizó', ctx);
-  if (n > config.maximoTotal) fallo('supera el máximo', `${ctx} n=${n}`);
+  if (n > config.maximoTotal + (config.desempate?.maximo ?? 0)) fallo('supera el máximo', `${ctx} n=${n}`);
   if (n < config.partes.general + 8) fallo('termina demasiado pronto', `${ctx} n=${n}`);
   const p = m.probabilidades(); const sp = p.reduce((a, b) => a + b, 0);
   if (Math.abs(sp - 1) > 1e-9 || p.some((x) => !(x >= 0) || Number.isNaN(x))) fallo('probabilidades inválidas', ctx);
   let r;
   try { r = m.resultado(); } catch (e) { fallo('resultado lanza', `${ctx} ${e.message}`); return; }
+  if (r.tipos[0].codigo !== r.ganador.codigo) fallo('la primera fila de tipos no es el ganador', ctx);
+  if (r.ganador.empate) estad.empates = (estad.empates ?? 0) + 1;
   if (!r.ganador?.codigo || r.ganador.codigo.length !== 3) fallo('ganador inválido', ctx);
   const s = r.subtipo; if (!s || !s.principal) fallo('subtipo inválido', ctx);
   const sub = JSON.stringify(r.subtipo);
@@ -54,10 +56,10 @@ function jugar(i) {
   else if (!m2.finalizado || m2.n !== m.n || m2.resultado().ganador.codigo !== r.ganador.codigo || m2.ruta !== m.ruta || m2.reubicaciones !== m.reubicaciones) fallo('cargar no reproduce', ctx);
   // recarga a mitad de partida
   if (guardado) { const m3 = new Motor({ tipos, preguntas, config, semilla: 1 }); if (!m3.cargar(guardado)) fallo('cargar parcial falla', ctx); else if (m3.n !== corte) fallo('cargar parcial n', ctx); }
-  estad.n.push(n); estad.rutas[m.ruta] = (estad.rutas[m.ruta] ?? 0) + 1; estad.reub[m.reubicaciones]++; if (m.sondeoGastado > 16 || m.reubExtra > 1) fallo('presupuesto de sondeo excedido', ctx); if (n >= config.maximoTotal) estad.tope++;
+  estad.n.push(n); estad.rutas[m.ruta] = (estad.rutas[m.ruta] ?? 0) + 1; estad.reub[m.reubicaciones]++; if (m.sondeoGastado > (config.corteTemprano?.presupuesto ?? 16) || m.reubExtra > 1) fallo('presupuesto de sondeo excedido', ctx); if (n >= config.maximoTotal + (config.desempate?.maximo ?? 0)) estad.tope++;
 }
 for (let i = 0; i < N; i++) jugar(i);
 const media = estad.n.reduce((a, b) => a + b, 0) / estad.n.length;
-console.log(`Partidas: ${N} | preguntas media ${media.toFixed(1)} mín ${Math.min(...estad.n)} máx ${Math.max(...estad.n)} | rutas ${JSON.stringify(estad.rutas)} | reubicaciones [0..5] = ${JSON.stringify(estad.reub)} | en el tope ${estad.tope}`);
+console.log(`Partidas: ${N} | preguntas media ${media.toFixed(1)} mín ${Math.min(...estad.n)} máx ${Math.max(...estad.n)} | rutas ${JSON.stringify(estad.rutas)} | reubicaciones [0..5] = ${JSON.stringify(estad.reub)} | en el tope ${estad.tope} | subtipo empatado ${(((estad.empates ?? 0) / N) * 100).toFixed(1)}%`);
 if (fallos.length) { console.log(`\n${fallos.length}${fallos.length >= 25 ? '+' : ''} FALLO(S):`); fallos.forEach((f) => console.log(' ✗', f)); process.exit(1); }
 console.log('Sin fallos de invariantes.');

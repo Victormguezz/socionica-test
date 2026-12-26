@@ -16,6 +16,7 @@
     "bustos": "node tools/encuadre-bustos.mjs",
     "importar": "node tools/importar-division.mjs",
     "generales": "node tools/importar-generales.mjs",
+    "desempates": "node tools/importar-desempates.mjs",
     "modulos": "node tools/importar-modulos.mjs",
     "calibrar": "node tools/calibrar.mjs",
     "fuzz": "node tools/fuzz.mjs",
